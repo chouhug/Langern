@@ -103,6 +103,9 @@ function pickRound(items, getRec, mode, size, randomOnly) {
   return shuffle(scored.slice(0, size).map(x => x.it));
 }
 
+// 「錯題・全部」混著單選錯和填空錯的字：不能照某一種模式排優先（另一種會一直抽不到），整堆隨機抽
+function pickMixed(items, size) { return shuffle(shuffle(items.slice()).slice(0, size)); }
+
 // ---- 合併兩份進度（每個字留修改時間比較新的那筆；每日題數見 sync.js 的 SyncDays）----
 function mergeState(a, b) {
   const out = { items: {}, days: {} };
@@ -134,9 +137,9 @@ function packState(st, todayStr) {
   for (const id in st.items || {}) {
     const r = st.items[id]; if (!r) continue;
     const w = r.w || {};
-    const blank = (r.s || 'new') === 'new' && !r.n && !w.mc && !w.fill && !w.kana;
+    const blank = (r.s || 'new') === 'new' && !r.n && !w.mc && !w.fill && !w.kana && !w.dict;
     if (blank && !r.t) continue;
-    const wc = (w.mc || 0) + 3 * (w.fill || 0) + 9 * (w.kana || 0);
+    const wc = (w.mc || 0) + 3 * (w.fill || 0) + 9 * (w.kana || 0) + 27 * (w.dict || 0);   // 聽寫放最高位，舊的備份碼照樣能讀
     const f = [b36(r.n), wc ? wc.toString(36) : '', b36(r.lv), r.due ? b36(dayNum(r.due) + 1) : '', b36(r.st), b36((r.t || 0) - PACK_EPOCH > 0 ? ((r.t - PACK_EPOCH) / 6e4) : 0), b36((r.q || 0) - PACK_EPOCH > 0 ? ((r.q - PACK_EPOCH) / 6e4) : 0)];
     while (f.length && f[f.length - 1] === '') f.pop();
     recs.push(shortKey(id) + (ST2C[r.s] || 'n') + f.join(','));
@@ -157,7 +160,7 @@ function unpackState(code, allIds) {
     if (!id || !C2ST[rec[4]]) { unknown++; continue; }
     const [n, wc, lv, due, st, t, q] = rec.slice(5).split(',');
     const wv = p(wc), w = {};
-    if (wv % 3) w.mc = wv % 3; if (Math.floor(wv / 3) % 3) w.fill = Math.floor(wv / 3) % 3; if (Math.floor(wv / 9) % 3) w.kana = Math.floor(wv / 9) % 3;
+    if (wv % 3) w.mc = wv % 3; if (Math.floor(wv / 3) % 3) w.fill = Math.floor(wv / 3) % 3; if (Math.floor(wv / 9) % 3) w.kana = Math.floor(wv / 9) % 3; if (Math.floor(wv / 27) % 3) w.dict = Math.floor(wv / 27) % 3;
     items[id] = { s: C2ST[rec[4]], n: p(n), w, lv: p(lv), due: due ? numDay(p(due) - 1) : '', st: p(st), t: t ? PACK_EPOCH + p(t) * 6e4 : 0 };
     if (q) items[id].q = PACK_EPOCH + p(q) * 6e4;
   }
