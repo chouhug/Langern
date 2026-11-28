@@ -6795,7 +6795,7 @@ function nextPronQ() {
 // ================= 單選 =================
 const MC_MODES = [['it2zh', LC.short + '→中'], ['zh2it', '中→' + LC.short], ['listen', '聽→中'], ['verb', '動詞變化'], ['art', LC.artLabel]];
 function mcPool(src) {
-  let pool = srcPool(src);
+  let pool = cardPool(src);
   if (UI.mcMode === 'verb') pool = pool.filter(w => isVerbPos(w.pos));
   if (UI.mcMode === 'art') pool = pool.filter(w => !w.custom && IT.makeArtQuestion(w.e, LOOK));
   return pool;
@@ -6820,16 +6820,25 @@ const mcWordAfter = w => `<div class="example"><div class="row" style="gap:12px;
 //   question(R, item, c) 特殊題型（日文：漢字讀音；語言頁：冠詞、動詞變化），有處理就回傳 true、
 //   word：基本題型 { distractors(w, mode), prompt(w, mode), option(o, mode), after(w), speak(w, mode) }
 let mcRound = null;
-const MC_SRCS = [['learn', '待考'], ['recent', '最近學過'], ['mcWrong', '單選錯題'], ['mcReview', '錯題複習'], ['learned', '複習已學會']];
+const MC_SRCS = [['learn', '待考'], ['recent', '最近學過'], ['wrong', '錯題'], ['wrongReview', '錯題複習'], ['learned', '複習已學會']];
 // 隨機抽的來源（錯題複習、複習已學會；五十音的錯題複習是 'review'）：題目是從一大堆裡輪流或隨機抽的，
 // 選單和題目上方都不顯示題數（使用者要求）。單選、填空、字卡、聽寫、五十音共用。
-const RANDOM_SRCS = ['mcReview', 'fillReview', 'wrongReview', 'learned', 'review'];
+const RANDOM_SRCS = ['fillReview', 'wrongReview', 'learned', 'review'];
 const srcText = (k, l, n) => RANDOM_SRCS.includes(k) ? l : `${l} ${n}`;
+// 單選的錯題和字卡一樣合併：單選錯的和填空錯的都能在這裡看、用選擇題作答（「全部／單選／填空」）
+// 答題照單選記錄，所以填空錯題在這裡答對不會被清掉（只有「填空錯題」答對才清，見 core.js）
+const mcRecSrc = k => ({ wrong: 'wrong', wrongReview: 'review', learned: 'learned' })[k] || 'learn';
+// 這一輪的範圍：錯題看種類、最近學過不看詞性、其他看詞性
+const mcSrcKey = () => UI.mcSrc + ':' + (isWrongSrc(UI.mcSrc) ? wrongKind() : UI.mcSrc === 'recent' ? '' : UI.pos);
 function renderMC() {
   const P = PAGE.mc;
   const host = $('#tab-mc');
-  const counts = Object.fromEntries(MC_SRCS.map(([k]) => [k, srcPool(k).length]));
-  const srcCtl = () => `${pillSelect('mcSrc', '題目來源', MC_SRCS.map(([k, l]) => [k, srcText(k, l, counts[k])]), UI.mcSrc)}${UI.mcSrc === 'recent' ? recentCtl().html : posChips()}`;
+  const old = { mcWrong: 'wrong', mcReview: 'wrongReview' }[UI.mcSrc];   // 以前存的來源
+  if (old) { UI.mcSrc = old; saveUI(); }
+  const counts = Object.fromEntries(MC_SRCS.map(([k]) => [k, cardCount(k)]));
+  const redo = () => { mcRound = null; renderMC(); };
+  const kindCtl = wrongKindCtl(UI.mcSrc === 'wrongReview' ? 2 : 1, redo, 'mcWrongKind');
+  const srcCtl = () => `${pillSelect('mcSrc', '題目來源', MC_SRCS.map(([k, l]) => [k, srcText(k, l, counts[k])]), UI.mcSrc)}${UI.mcSrc === 'recent' ? recentCtl().html : isWrongSrc(UI.mcSrc) ? kindCtl.html : posChips()}`;
   host.innerHTML = `
     <div class="ctl">${pillSelect('mcMode', '題型', P.modes, UI.mcMode)}${P.ctl ? P.ctl(srcCtl) : srcCtl()}</div>
     <div id="mcq"></div>`;
@@ -6837,6 +6846,7 @@ function renderMC() {
   if (P.bind) P.bind(host);
   const srcEl = $('#mcSrc', host); if (srcEl) srcEl.onchange = e => { UI.mcSrc = e.target.value; saveUI(); mcRound = null; renderMC(); };
   recentCtl(renderMC).bind(host);
+  kindCtl.bind(host);
   bindPos(host, () => { mcRound = null; renderMC(); });
   if (mcRound && mcRound.done) { mcRound.idx++; mcRound.done = false; }
   const key = P.roundKey();
@@ -6846,7 +6856,7 @@ function renderMC() {
     const pool = P.pool(UI.mcSrc);
     if (P.special && P.special(key, pool)) return;
     if (!pool.length) { if (P.emptyPool && P.emptyPool()) return; return emptyWords($('#mcq'), UI.mcSrc); }
-    const isRev = UI.mcSrc === 'mcReview';
+    const isRev = UI.mcSrc === 'wrongReview';
     const queue = UI.mcSrc === 'recent'
       ? P.recentQueue(pool)
       : pickRound(pool, getRec, 'mc', isRev ? REVIEW_ROUND : roundSize(), isRev);
@@ -6858,7 +6868,12 @@ function renderMC() {
 // 以前要等這一輪做完、重畫分頁才會變，答錯了「填空錯題」還是顯示 0，看起來像沒記進錯題。
 // record() 每次記錄完都會呼叫；畫面上沒有那個選單就跳過。
 function refreshSrcCounts() {
-  const pills = [['mcSrc', MC_SRCS, srcPool], ['fillSrc', FILL_SRCS, srcPool]];
+  const kindEl = document.getElementById('mcWrongKind');
+  if (kindEl) for (const [k, l] of WRONG_KINDS) {
+    const o = kindEl.querySelector(`option[value="${k}"]`), txt = `${l} ${wrongPool(UI.mcSrc === 'wrongReview' ? 2 : 1, k).length}`;
+    if (o && o.dataset.src !== txt) { o.dataset.src = txt; o.textContent = txt; }
+  }
+  const pills = [['mcSrc', MC_SRCS, k => cardPool(k, 'all')], ['fillSrc', FILL_SRCS, srcPool]];
   if (typeof DICT_SRCS !== 'undefined') pills.push(['dictSrc', DICT_SRCS, dictPool]);   // 只有日文頁有聽寫
   for (const [id, srcs, pool] of pills) {
     const el = document.getElementById(id); if (!el) continue;
@@ -6875,8 +6890,8 @@ function emptyWords(host, src) {
   const goCard = () => { UI.cardSrc = 'new'; saveUI(); deck = null; showTab('card'); };
   const m = {
     learn: ['還沒有待考的字。先到「字卡」把想練的字「列入考題」。', '去字卡挑字', goCard],
-    mcWrong: ['目前沒有單選錯題。', '練習待考的字', () => { UI.mcSrc = 'learn'; saveUI(); renderMC(); }],
-    mcReview: ['目前沒有單選錯題複習。', '練習待考的字', () => { UI.mcSrc = 'learn'; saveUI(); renderMC(); }],
+    wrong: [{ all: '目前沒有錯題。', mc: '目前沒有單選錯題。', fill: '目前沒有填空錯題。' }[wrongKind()], '練習待考的字', () => { UI.mcSrc = 'learn'; saveUI(); renderMC(); }],
+    wrongReview: [{ all: '目前沒有錯題複習。', mc: '目前沒有單選錯題複習。', fill: '目前沒有填空錯題複習。' }[wrongKind()], '練習待考的字', () => { UI.mcSrc = 'learn'; saveUI(); renderMC(); }],
     learned: ['還沒有已學會的字。填空答對就算學會。', '去填空', () => showTab('fill')],
     recent: [`「${recentLabel()}」範圍內還沒有學過的字。可以在上方把範圍調大，或先到字卡把字列入考題。`, '去字卡挑字', goCard],
     fillWrong: ['目前沒有填空錯題。', '練習待考的字', () => { UI.fillSrc = 'learn'; saveUI(); renderFill(); }],
@@ -6885,7 +6900,7 @@ function emptyWords(host, src) {
     dictWrong: ['目前沒有聽寫錯題。', '練習待考的字', () => { UI.dictSrc = 'learn'; saveUI(); renderFill(); }]
   }[src] || ['這個分類沒有題目。', '去字卡挑字', goCard];
   // 「最近學過」不看詞性，就不提詞性
-  const posNote = UI.pos !== 'all' && src !== 'recent' ? `<p>目前只顯示「${POS_FILTERS.find(x => x[0] === UI.pos)[1]}」，可以改選「全部」。</p>` : '';
+  const posNote = UI.pos !== 'all' && src !== 'recent' && !isWrongSrc(src) ? `<p>目前只顯示「${POS_FILTERS.find(x => x[0] === UI.pos)[1]}」，可以改選「全部」。</p>` : '';
   host.innerHTML = `<div class="card empty"><p>${m[0]}</p>${posNote}<button class="btn solid" id="emptyGo">${m[1]}</button></div>`;
   $('#emptyGo', host).onclick = m[2];
 }
@@ -6893,7 +6908,7 @@ function nextMCQ() {
   const R = mcRound, host = $('#mcq'); if (!R || !host) return;   // 自動跳下一題前範圍被換掉了（R 已清空）
   if (R.idx >= R.queue.length) return roundDone(host, R, () => { mcRound = null; renderMC(); });
   const item = R.queue[R.idx];
-  const src = { mcWrong: 'wrong', mcReview: 'review' }[R.src] || (R.src === 'learned' ? 'learned' : 'learn');
+  const src = mcRecSrc(R.src);
   const head = `<div class="qhead">${progressLine(R, R.total)}</div>`;
   const next = () => { R.idx++; R.done = false; nextMCQ(); };
   if (PAGE.mc.question(R, item, { host, src, head, next })) return;
@@ -6940,9 +6955,9 @@ const cardPool = (k, kind = wrongKind()) => k === 'wrong' ? wrongPool(1, kind) :
 const cardCount = k => cardPool(k, 'all').length;
 // 以前分開的四個來源（存在 UI.cardSrc 裡的舊值）改成合併後的來源＋種類
 const OLD_WRONG_SRCS = { mcWrong: ['wrong', 'mc'], fillWrong: ['wrong', 'fill'], mcReview: ['wrongReview', 'mc'], fillReview: ['wrongReview', 'fill'] };
-function wrongKindCtl(lv, onChange) {
+function wrongKindCtl(lv, onChange, id = 'wrongKind') {
   const opts = WRONG_KINDS.map(([k, l]) => [k, `${l} ${wrongPool(lv, k).length}`]);
-  return { html: pillSelect('wrongKind', '錯題種類', opts, wrongKind()), bind: host => { const s = $('#wrongKind', host); if (s) s.onchange = () => { UI.wrongKind = s.value; saveUI(); onChange(); }; } };
+  return { html: pillSelect(id, '錯題種類', opts, wrongKind()), bind: host => { const s = $('#' + id, host); if (s) s.onchange = () => { UI.wrongKind = s.value; saveUI(); onChange(); }; } };
 }
 function renderCard() {
   const host = $('#tab-card');
@@ -7567,17 +7582,17 @@ const PAGE = {
   mc: {
     get modes() { return MC_MODES; },
     resetOnMode: true,
-    roundKey: () => UI.mcMode + ':' + UI.mcSrc + ':' + (UI.mcSrc === 'recent' ? '' : UI.pos),
+    roundKey: () => UI.mcMode + ':' + mcSrcKey(),
     // 冠詞題：範圍裡的例句挖不出冠詞時（或語言包只用練習句），改出固定的介係詞練習句
     special(key, pool) {
-      if (UI.mcMode !== 'art' || !(IT.DRILLS_ONLY || (!pool.length && srcPool(UI.mcSrc).length))) return false;
+      if (UI.mcMode !== 'art' || !(IT.DRILLS_ONLY || (!pool.length && cardPool(UI.mcSrc).length))) return false;
       const queue = shuffle(IT.PREP_DRILLS).slice(0, Math.min(10, roundSize())).map(d => ({ drill: d }));
       mcRound = { key, mode: 'art', queue, idx: 0, total: IT.PREP_DRILLS.length, src: UI.mcSrc, pos: UI.pos, right: 0 };
       nextMCQ(); return true;
     },
     pool: src => mcPool(src),
     emptyPool() {
-      if (UI.mcMode !== 'verb' || !srcPool(UI.mcSrc).length) return false;
+      if (UI.mcMode !== 'verb' || !cardPool(UI.mcSrc).length) return false;
       $('#mcq').innerHTML = '<div class="card empty"><p>這個來源裡沒有動詞。可以換一個題目來源，或先到字卡把動詞列入考題。</p></div>';
       return true;
     },
@@ -7855,7 +7870,7 @@ function renderLib() {
   $$('[data-go]', host).forEach(b => b.onclick = () => {
     const [tab, src] = b.dataset.go.split(':');
     UI.pos = 'all';
-    if (tab === 'mc') { UI.mcSrc = src; if (P.onEntryMc) P.onEntryMc(); mcRound = null; }
+    if (tab === 'mc') { UI.mcSrc = src; if (OLD_WRONG_SRCS[src]) [UI.mcSrc, UI.wrongKind] = OLD_WRONG_SRCS[src]; if (P.onEntryMc) P.onEntryMc(); mcRound = null; }
     if (tab === 'fill') { UI.fillSrc = src; fillRound = null; }
     if (tab === 'card') { UI.cardSrc = src; deck = null; }
     saveUI(); showTab(tab);
