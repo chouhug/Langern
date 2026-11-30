@@ -1,7 +1,7 @@
 {
   "id": "./index.html",
-  "name": "Langgern",
-  "short_name": "Langgern",
+  "name": "Langern",
+  "short_name": "Langern",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

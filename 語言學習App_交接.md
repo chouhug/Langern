@@ -4,7 +4,7 @@
 
 ## 專案是什麼
 
-- 原本是日語 N5 學習 PWA（GitHub：`chouhug/Vocablearn`，用 GitHub Pages 發布），現在擴充成多語言學習 App，名稱「Langgern」（2026-11-12 從「Vocablearn」改名，更早叫「語言學習」；GitHub repo 名稱還是 `Vocablearn`）。
+- 原本是日語 N5 學習 PWA（GitHub：`chouhug/Vocablearn`，用 GitHub Pages 發布），現在擴充成多語言學習 App，名稱「Langern」（2026-11-30 從「Langgern」改名；2026-11-12 從「Vocablearn」改成 Langgern，更早叫「語言學習」；GitHub repo 名稱還是 `Vocablearn`）。
 - 已完成的語言：**日語 N5**（index.html）、**義大利文 A1**（it.html）、**西班牙文 A1**（es.html）、**德文 A1**（de.html）、**俄文 A1**（ru.html）、**英文 B2**（en.html）。
 - 選單裡的語言全部都能用了。
 - 介面是繁體中文，外觀、音效、震動、每輪題數、單字意思、介面語言這些設定，各語言共用。
@@ -37,7 +37,7 @@
 | ui.js | 所有頁共用的介面零件：esc、store、ICON、playBtn、iconPlay、verdict(ok, extra, warn)、toast、pillSelect、Sfx（音效）、buzz／testBuzz（震動）、Picker（下拉選單面板）、滑動開關動畫。放在 `<body>` 裡、主程式前面載入；頁面用 `UIKit.bind({ SET, t })` 接上設定（音效 sfx、震動 vib）和介面翻譯（日文頁傳 L，語言頁不傳） |
 | sync.js | 所有頁共用的雲端同步（`makeCloud(hooks)`，各頁用 `const Cloud = makeCloud({...})` 建立）。index.html 和 lang-template.html 都在 Firebase 程式庫後面載入 |
 | sw.js | 離線快取。自己網站的檔案「網路優先、3 秒逾時用快取」；字體和 Firebase 程式庫「快取優先」。目前 `CACHE = 'n5-v132'`（CORE 含 sync.js、core.js、ui.js、apple-touch-icon.png） |
-| manifest.json | 名稱「Langgern」（原「Vocablearn」、「語言學習」），`id: ./index.html`（和 start_url 一樣，改了會被當成另一個 App）；圖示 any 和 maskable 分開寫（圖案在安全區內，同一張圖可以兩用） |
+| manifest.json | 名稱「Langern」（原「Langgern」「Vocablearn」、「語言學習」），`id: ./index.html`（和 start_url 一樣，改了會被當成另一個 App）；圖示 any 和 maskable 分開寫（圖案在安全區內，同一張圖可以兩用） |
 | icon-192.png、icon-512.png、apple-touch-icon.png | 藍底＋白色對話框「A」＋黃色對話框「文」 |
 
 ## 原始碼（n5-src.zip 解開後）
@@ -203,6 +203,7 @@ n5work/               目前網站上的所有檔案（build.js 的輸出）
   - 筆順資料在 `n5src/ja/kana-strokes.js`（`KANA_STROKES`：假名 → 每一筆的 SVG path，約 35 KB），從 KanjiVG 的 kanji/030xx.svg 轉出（Claude 用 git 稀疏 clone `KanjiVG/kanjivg` 拿到）。授權 CC BY-SA 3.0，卡片下方有註明來源，不要拿掉。
   - 動畫：`playStrokes` 用 Web Animations 一筆一筆畫（stroke-dashoffset），每一筆起點標數字；點練字格或「重播筆順」重播；系統設定「減少動態效果」時直接畫好。程式在 ja/app.js（renderKanaStep、stepKana），樣式在 base.css 的 `.kstep`、`.kstroke`。
 - **App 改名 Langgern**（2026-11-12 使用者要求）：manifest.json 的 name／short_name、所有頁面的 `<title>` 和 apple-mobile-web-app-title、English 介面的標題（ja/i18n.js、lang-i18n.js）。原始檔在 ja/page.html、lang-template.html。manifest 的 `id` 沒動，已經裝到主畫面的 App 不會被當成新的 App；主畫面上的名字有些手機要重新加到主畫面才會換。GitHub repo 名稱和網址沒改。
+- **App 改名 Langern**（2026-11-30 使用者要求，拿掉一個 g）：改的地方和上次一樣，manifest 的 `id`、GitHub repo 名稱和網址沒改。
   - 那次的 zip 是在 Windows 用 pack.py 打包的，檔案被標成 Windows 系統（create_system 0），Actions 的 unzip 把中文檔名解成亂碼，多出一個亂碼檔名的交接文件。已修：pack.py 一律標成 Unix（create_system 3），並刪掉亂碼檔。**在 Windows 打包一定要用新版 pack.py**（不要用 Windows 內建的壓縮）。
 
 - **英文介面套用到所有語言頁**（2026-11-11，第一步：介面）：設定裡的「介面語言」選 English 會套用到整個 App（日文頁和義、西、德、俄、英頁一起換，換了會重新載入；別的分頁換了也會跟著重新載入）。
