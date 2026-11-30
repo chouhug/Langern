@@ -7444,7 +7444,12 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
   </div>`;
   const inp = $('#fillIn', host), blank = $('#blank', host);
   let answered = false;
-  inp.addEventListener('input', () => q.live(inp, blank));
+  // 用輸入法組字時（底下有虛線）先不更新空格和預覽，組完再一次更新：
+  // 組字中一直改畫面，電腦的日文輸入法可能會把還沒組好的拼音直接送出（變成「nいgい」）
+  let composing = false;
+  inp.addEventListener('compositionstart', () => { composing = true; });
+  inp.addEventListener('compositionend', () => { composing = false; q.live(inp, blank); });
+  inp.addEventListener('input', e => { if (composing || e.isComposing) return; q.live(inp, blank); });
   const hb = $('#fillHintBtn');
   if (hb) hb.onclick = () => {
     const h = $('#fillHint'), on = h.hidden;

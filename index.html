@@ -1669,7 +1669,10 @@ const R2K = {};   // 羅馬拼音 → 平假名
 
 // 羅馬拼音 → 平假名。final=false 時，結尾還沒拼完的字母保留原樣（給即時顯示用）
 function romaToKana(input, final = true) {
-  const s = input.toLowerCase();
+  // 電腦的日文輸入法有時候只把母音換成假名、子音留著（例：nigiyaka 變成「nいgいやか」）：
+  // 子音後面直接接假名母音時，先把母音換回拼音再一起轉（nい → ni → に）
+  const s = input.toLowerCase().replace(/([bcdfghjklmnpqrstvwxyz]+)([あいうえおアイウエオ])/g,
+    (m, c, v) => c + 'aiueo'['あいうえお'.indexOf(v) >= 0 ? 'あいうえお'.indexOf(v) : 'アイウエオ'.indexOf(v)]);
   let out = '', i = 0;
   while (i < s.length) {
     const c = s[i], n1 = s[i + 1], n2 = s[i + 2];
@@ -6595,7 +6598,12 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
   </div>`;
   const inp = $('#fillIn', host), blank = $('#blank', host);
   let answered = false;
-  inp.addEventListener('input', () => q.live(inp, blank));
+  // 用輸入法組字時（底下有虛線）先不更新空格和預覽，組完再一次更新：
+  // 組字中一直改畫面，電腦的日文輸入法可能會把還沒組好的拼音直接送出（變成「nいgい」）
+  let composing = false;
+  inp.addEventListener('compositionstart', () => { composing = true; });
+  inp.addEventListener('compositionend', () => { composing = false; q.live(inp, blank); });
+  inp.addEventListener('input', e => { if (composing || e.isComposing) return; q.live(inp, blank); });
   const hb = $('#fillHintBtn');
   if (hb) hb.onclick = () => {
     const h = $('#fillHint'), on = h.hidden;
@@ -6736,7 +6744,11 @@ function nextDictQ(keepFocus) {
   $('#dictSlow').onclick = () => say(true);
   $('#dictHint').onclick = e => { e.currentTarget.hidden = true; $('#dictMean').hidden = false; };
   let answered = false;
-  inp.addEventListener('input', () => { const v = inp.value, conv = /[a-z]/i.test(v) ? romaToKana(v, false) : v; prev.textContent = v && conv !== v ? `→ ${conv}` : ''; });
+  const showPrev = () => { const v = inp.value, conv = /[a-z]/i.test(v) ? romaToKana(v, false) : v; prev.textContent = v && conv !== v ? `→ ${conv}` : ''; };
+  let composing = false;   // 輸入法組字中先不更新預覽（同填空，見 shared/fill-tab.js）
+  inp.addEventListener('compositionstart', () => { composing = true; });
+  inp.addEventListener('compositionend', () => { composing = false; showPrev(); });
+  inp.addEventListener('input', e => { if (!composing && !e.isComposing) showPrev(); });
   const target = { ans: w.word, ansR: w.reading, word: w.word, reading: w.reading, romaji: w.romaji };
   const finish = (ok, shown) => {
     answered = true; R.done = true;
