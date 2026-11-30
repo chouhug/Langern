@@ -177,6 +177,7 @@ n5work/               目前網站上的所有檔案（build.js 的輸出）
   - 程式在 `n5src/shared/verb-tip.js`（showTab 最後呼叫 `VerbTip.tab()`，MutationObserver 看 #main），各頁的 `PAGE.vtip`；日文頁的「看更多」在 app-end.js 的 `[data-vtip-conj]`；樣式 base.css 最後。
   - 順便修：語言頁的 `<body>` 一直有瀏覽器預設的 8px margin（日文頁的 page.html 有 body{margin:0}，語言頁沒有），base.css 加上 `body{margin:0}`。
   - 測試：`node n5src/vtip-e2e.js n5work`（日 385×827 深色、義 360×740、俄 412×915、德 390×844 深色）：提醒或置中、不用捲動、答完不跳、看更多、設定關掉。
+- **題目偏上**（2026-12-01 使用者覺得置中太中間）：沒放動詞變化時，分頁 `padding-top` 從剩下空間的一半改成兩成（`shared/verb-tip.js`）。上面舊紀錄寫的「置中」以這條為準。
 
 - **連勝＋每日目標可以自己選**（2026-11-14 使用者要求，全部語言共用一個連勝）：
   - 規則（core.js 的 `streakOf(days, today)`，`STREAK_MIN = 5`）：一天的題數（`S.days`，所有語言加總，單選不算）達到 5 題就算有練；沒練的一天如果前一天有練、而且前 6 天內沒用過休息日，連勝不斷（不加天數）；連兩天沒練歸零；今天還沒練到不算斷。回傳 cur、best、today、rest、marks。core-test.js 有 9 項。
