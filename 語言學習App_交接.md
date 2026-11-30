@@ -4,7 +4,7 @@
 
 ## 專案是什麼
 
-- Langern 是多語言學習 PWA，原本只有日語 N5（GitHub：`chouhug/Vocablearn`，用 GitHub Pages 發布）。名稱「Langern」（2026-11-30 從「Langgern」改名；2026-11-12 從「Vocablearn」改成 Langgern，更早叫「語言學習」；GitHub repo 名稱還是 `Vocablearn`）。
+- Langern 是多語言學習 PWA，原本只有日語 N5（GitHub：`chouhug/Langern`，用 GitHub Pages 發布）。名稱「Langern」（2026-11-30 從「Langgern」改名；2026-11-12 從「Vocablearn」改成 Langgern，更早叫「語言學習」；2026-11-30 repo 也改名為 `Langern`，網址 https://chouhug.github.io/Langern/，舊網址不會轉址）。
 - 已完成的語言：**日語 N5**（index.html）、**義大利文 A1**（it.html）、**西班牙文 A1**（es.html）、**德文 A1**（de.html）、**俄文 A1**（ru.html）、**英文 B2**（en.html）。
 - 選單裡的語言全部都能用了。
 - 介面是繁體中文，外觀、音效、震動、每輪題數、單字意思、介面語言這些設定，各語言共用。
@@ -17,7 +17,7 @@
   3. `node n5src/build.js n5work --check`：確認網站上的檔案和原始檔一致（有人直接改了 .html 時會列出來）
   4. 把 n5src 和 n5work 重新打包成 n5-src.zip，連同改過的網站檔案一起 commit。
 - 網站上的檔案全部平放在 repo 根目錄（GitHub Pages）。原始碼在 repo 根目錄的 `n5-src.zip`（使用者用 iPad 的 GitHub 網頁版上傳時不能上傳資料夾，所以原始碼用 zip 放）。
-- 2026-11 起 Claude 可以直接 commit／push 到 `chouhug/Vocablearn` 的 main（使用者要求的）；推完要用 `git ls-remote` 確認 main 真的是新的 commit，並看 GitHub Pages 有沒有部署成功。
+- 2026-11 起 Claude 可以直接 commit／push 到 `chouhug/Langern` 的 main（使用者要求的）；推完要用 `git ls-remote` 確認 main 真的是新的 commit，並看 GitHub Pages 有沒有部署成功。
 - **GitHub Actions**（`.github/workflows/site.yml`「檢查並更新網站」）：每次推到 main 都會解開 n5-src.zip、跑 test-all.js、用 n5src/deploy.js 產生頁面並和網站檔案比對：
   - 一樣 → 不動作（Claude 同時改了 zip 和網站檔案時）。
   - 這次有改 zip、網站檔案不一樣 → 把 zip 產生的檔案複製到根目錄、sw.js 快取版本號加一、用 n5src/pack.py 重新打包 zip（中文檔名用 UTF-8）、commit「自動更新網站：…」、請 GitHub Pages 部署。
@@ -204,6 +204,7 @@ n5work/               目前網站上的所有檔案（build.js 的輸出）
   - 動畫：`playStrokes` 用 Web Animations 一筆一筆畫（stroke-dashoffset），每一筆起點標數字；點練字格或「重播筆順」重播；系統設定「減少動態效果」時直接畫好。程式在 ja/app.js（renderKanaStep、stepKana），樣式在 base.css 的 `.kstep`、`.kstroke`。
 - **App 改名 Langgern**（2026-11-12 使用者要求）：manifest.json 的 name／short_name、所有頁面的 `<title>` 和 apple-mobile-web-app-title、English 介面的標題（ja/i18n.js、lang-i18n.js）。原始檔在 ja/page.html、lang-template.html。manifest 的 `id` 沒動，已經裝到主畫面的 App 不會被當成新的 App；主畫面上的名字有些手機要重新加到主畫面才會換。GitHub repo 名稱和網址沒改。
 - **App 改名 Langern**（2026-11-30 使用者要求，拿掉一個 g）：改的地方和上次一樣，manifest 的 `id`、GitHub repo 名稱和網址沒改。
+- **repo 改名 Langern**（2026-11-30 使用者在 GitHub 設定改的）：網址變成 https://chouhug.github.io/Langern/。網域沒變，Firebase 授權網域不用改。上面較舊的紀錄提到 `Vocablearn` 是當時的名稱。
   - 那次的 zip 是在 Windows 用 pack.py 打包的，檔案被標成 Windows 系統（create_system 0），Actions 的 unzip 把中文檔名解成亂碼，多出一個亂碼檔名的交接文件。已修：pack.py 一律標成 Unix（create_system 3），並刪掉亂碼檔。**在 Windows 打包一定要用新版 pack.py**（不要用 Windows 內建的壓縮）。
 
 - **英文介面套用到所有語言頁**（2026-11-11，第一步：介面）：設定裡的「介面語言」選 English 會套用到整個 App（日文頁和義、西、德、俄、英頁一起換，換了會重新載入；別的分頁換了也會跟著重新載入）。
