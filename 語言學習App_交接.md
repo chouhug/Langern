@@ -133,6 +133,7 @@ n5work/               目前網站上的所有檔案（build.js 的輸出）
 - 日文頁（index.html）和語言頁（lang-app.js）用同一套規則（core.js）；新欄位 `rv`、`dd` 會跟著 Firestore 同步，但備份碼不含（匯入備份只會少了輪流的順序）。
 
 ## 最近做過的改動
+- **時態按鈕移到意思下面、「現在」都能按**（2026-12-07 使用者要求）：按鈕從單字下面移到中／英文意思下面（`PAGE.card.afterMean`）。完成體的「現在」改成未完成體（pair）的 я 形（сделать → делаю），下面加一行小字「完成體沒有現在式，這是未完成體 делать 的現在式」（`presVia`）；沒寫 pair 的完成體用 engine.js 的 `NOW_PAIR`；быть 的現在是 есть。測試改成每個動詞三個時態都要有。
 - **俄文字卡的時態按鈕**（2026-12-07 使用者要求，只有俄文頁）：動詞字卡的單字下面多了三顆小按鈕「過去／現在／未來」（English 介面是 past／now／future），按了上面的字換成那個時態的樣子，再按一次同一顆（或按別的）就換回原型；下一張會重設。過去＝陽性單數（делал）、現在＝я 的形（делаю）、未來＝буду＋原形；完成體沒有現在式（按鈕灰掉），未來顯示 я 的將來式（сделаю）；быть 這類本身是將來式的字只有過去和未來。換掉的字不帶重音記號，喇叭會念換過的字。
   - 程式：ru/engine.js 的 `RU.tenseForms(lemma, type)`（回傳 { past, pres, fut }）；ru/config.js 的 `LANGCFG.tenseBtns: true` 才會出現；lang-app.js 的 `PAGE.card.word` 加 `tenseBtns(w)`、`bind` 呼叫 `bindTenseBtns`；樣式在 lang-style.css 的 `.tense-btns`／`.tbtn`；English 在 lang-i18n.js（現在→Now、未來→Future，過去用 i18n-ui.js 原本的 Past，按鈕用 CSS 轉小寫）。
   - 測試：`node n5src/ru/test.js` 加了 tenseForms 檢查（所有動詞都算得出來）；`node n5src/tense-e2e.js n5work`（要 playwright 和 Chrome，390px、中文淺色和 English 深色）。

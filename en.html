@@ -920,7 +920,8 @@ body.hide-gen .sent{line-height:1.75}
 .cursv-note{margin:4px 0 0;display:flex;flex-wrap:wrap;gap:2px 8px}
 .cursv-note span:last-child{color:var(--muted)}
 
-.fc .tense-btns{display:flex;justify-content:center;gap:8px;margin:8px 0 2px}
+.fc .tense-btns{display:flex;justify-content:center;gap:8px;margin:4px 0 2px}
+.fc .tense-note{text-align:center;font-size:13px}
 .fc .tbtn{min-height:32px;min-width:56px;padding:0 12px;border:1px solid var(--pri-mid);border-radius:8px;background:var(--surface);color:var(--pri);font-size:13px;font-weight:600;font-family:var(--font-ui);text-transform:lowercase}
 .fc .tbtn[aria-pressed="true"]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
 .fc .tbtn:disabled{opacity:.4}
@@ -4308,6 +4309,7 @@ const LD = {
 };
 const LR = [];
 const R = (r, f) => LR.push([r, f]);
+R(/^完成體沒有現在式，這是未完成體 (\S+) 的現在式$/, 'Perfective verbs have no present; this is the present of the imperfective $1');
 const NM = { '日語': 'Japanese', '日文': 'Japanese', '義大利文': 'Italian', '西班牙文': 'Spanish', '德文': 'German', '俄文': 'Russian', '英文': 'English' };
 const SH = { '義': 'IT', '西': 'ES', '德': 'DE', '俄': 'RU', '英': 'EN' };
 const N = x => NM[x] || x;
@@ -5316,13 +5318,15 @@ const TENSE_LABELS = [['past', '過去'], ['pres', '現在'], ['fut', '未來']]
 const tenseOf = w => (LC.tenseBtns && isVerbPos(w.pos) && IT.tenseForms) ? IT.tenseForms(w.word, w.pos) : null;
 function tenseBtns(w) {
   const f = tenseOf(w); if (!f) return '';
-  return `<div class="tense-btns" role="group" aria-label="動詞時態">${TENSE_LABELS.map(([k, z]) => `<button type="button" class="tbtn" data-tense-form="${k}" aria-pressed="false"${f[k] ? '' : ' disabled'}>${esc(z)}</button>`).join('')}</div>`;
+  return `<div class="tense-btns" role="group" aria-label="動詞時態">${TENSE_LABELS.map(([k, z]) => `<button type="button" class="tbtn" data-tense-form="${k}" aria-pressed="false"${f[k] ? '' : ' disabled'}>${esc(z)}</button>`).join('')}</div><div class="tense-note meta" id="fcTenseNote" hidden></div>`;
 }
 function bindTenseBtns(host) {
   const wd = $('#fcWord', host), pl = $('#fcPlay', host), w = deck && deck.cards[0];
   if (!wd || !w) return;
   const f = tenseOf(w); if (!f) return;
-  const set = text => {
+  const note = $('#fcTenseNote', host);
+  const set = (text, k) => {
+    if (note) { const v = k === 'pres' && f.presVia; note.hidden = !v; note.textContent = v ? `完成體沒有現在式，這是未完成體 ${f.presVia} 的現在式` : ''; }
     wd.textContent = text; wd.className = 'word' + lenCls(text);
     pl.innerHTML = iconPlay(text, '播放單字');
   };
@@ -5331,7 +5335,7 @@ function bindTenseBtns(host) {
     $$('[data-tense-form]', host).forEach(x => x.setAttribute('aria-pressed', 'false'));
     if (on) { set(w.title); return; }
     b.setAttribute('aria-pressed', 'true');
-    set(f[b.dataset.tenseForm]);
+    set(f[b.dataset.tenseForm], b.dataset.tenseForm);
   });
 }
 const lenCls = t => { const n = String(t).replace(/[\u0300-\u036f]/g, '').length; return n > 14 ? ' xlong' : n > 10 ? ' long' : ''; };
@@ -6704,8 +6708,8 @@ const PAGE = {
     pos: w => posBadge(w),
     headRight: () => '',
     afterHead: () => '',
-    word: w => `<div class="word-row"><div class="word${lenCls(w.title)}" lang="${LC.id}" id="fcWord">${esc(w.title)}</div><span id="fcPlay">${iconPlay(w.title, '播放單字')}</span></div>${tenseBtns(w)}`,
-    afterMean: w => { const fl = formsLine(w); return fl ? `<div class="forms">${fl}</div>` : ''; },
+    word: w => `<div class="word-row"><div class="word${lenCls(w.title)}" lang="${LC.id}" id="fcWord">${esc(w.title)}</div><span id="fcPlay">${iconPlay(w.title, '播放單字')}</span></div>`,
+    afterMean: w => { const fl = formsLine(w); return tenseBtns(w) + (fl ? `<div class="forms">${fl}</div>` : ''); },
     bind: host => bindTenseBtns(host)
   },
   mine: {
