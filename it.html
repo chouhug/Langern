@@ -738,6 +738,15 @@ body.hide-furi #gloss rt,body.hide-furi .furibtn rt{visibility:visible}
 .recent-err{margin:0;min-height:1.2em;font-size:14px;color:var(--ng);text-align:center}
 .fc-ago{white-space:nowrap}
 
+/* 電腦版放大（2026-12-07）：大螢幕＋滑鼠時把整個介面放大。只放大版面容器和固定在畫面上的面板，
+   導覽（tour.js）的框框和卡片是用 getBoundingClientRect 定位，留在原本的比例才對得準。
+   --dz 也給 main 的底部留白用（底部分頁變高了） */
+:root{--dz:1}
+@media (hover:hover) and (pointer:fine) and (min-width:1000px) and (min-height:720px){:root{--dz:1.2}}
+@media (hover:hover) and (pointer:fine) and (min-width:1400px) and (min-height:860px){:root{--dz:1.35}}
+.top>.wrap,main>.wrap,.tabbar,.gloss,.toast,.pk,.pop-in{zoom:var(--dz)}
+main{padding-bottom:calc(var(--tabh)*var(--dz) + env(safe-area-inset-bottom,0px) + 24px)}
+
 /* 語言頁（義大利文、西班牙文、德文、俄文…）：沿用日文 App 的樣式（建置時從 ../index.html 抽出），這裡只補語言頁需要的部分 */
 :root{--font-ja:var(--font-ui);--font-kana:var(--font-ui)}
 [lang="it"],[lang="es"],[lang="de"],[lang="ru"],[lang="en"]{font-family:var(--font-ui)}
@@ -925,6 +934,12 @@ body.hide-gen .sent{line-height:1.75}
 .fc .tbtn{min-height:32px;min-width:56px;padding:0 12px;border:1px solid var(--pri-mid);border-radius:8px;background:var(--surface);color:var(--pri);font-size:13px;font-weight:600;font-family:var(--font-ui);text-transform:lowercase}
 .fc .tbtn[aria-pressed="true"]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
 .fc .tbtn:disabled{opacity:.4}
+
+/* 重音符號（lang-app.js 的 Stress）：藏起真的 U+0301，在字母正上方畫 ´ */
+.stv{position:relative;display:inline}
+.stv>.stm{display:none}
+.stv::after{content:"\B4";content:"\B4" / "";position:absolute;left:0;right:0;top:0;text-align:center;line-height:normal;font-weight:inherit;pointer-events:none}
+.stv.up::after{top:-.22em}
 
 :root{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 900' preserveAspectRatio='xMidYMax slice'%3E%3Ccircle cx='330' cy='150' r='46' fill='%23f7e6cc'/%3E%3Crect x='40' y='120' width='90' height='12' rx='6' fill='%23e6ebf3'/%3E%3Crect x='70' y='140' width='60' height='12' rx='6' fill='%23e6ebf3'/%3E%3Crect x='250' y='250' width='110' height='12' rx='6' fill='%23e6ebf3'/%3E%3Crect x='290' y='270' width='70' height='12' rx='6' fill='%23e6ebf3'/%3E%3Cpath d='M80 210 q6 -6 12 0 q6 -6 12 0' fill='none' stroke='%23cdd5e2' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M110 232 q6 -6 12 0 q6 -6 12 0' fill='none' stroke='%23cdd5e2' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M-10 640 C 60 585 130 585 200 610 C 260 630 320 580 430 600 L430 910 L-10 910Z' fill='%23e6ebf3'/%3E%3Cg fill='%23dde4ef'%3E%3Crect x='238' y='548' width='9' height='44'/%3E%3Cpath d='M236 548 l6.5 -10 l6.5 10z'/%3E%3Crect x='252' y='572' width='18' height='22'/%3E%3Crect x='272' y='566' width='14' height='28'/%3E%3Crect x='288' y='576' width='20' height='18'/%3E%3Crect x='218' y='578' width='16' height='16'/%3E%3Cpath d='M200 594 a16 16 0 0 1 32 0z'/%3E%3C/g%3E%3Cg fill='%23d3dbe8'%3E%3Cpath d='M251 572 l10 -7 l10 7z'/%3E%3Cpath d='M271 566 l8 -6 l8 6z'/%3E%3Cpath d='M287 576 l11 -6 l11 6z'/%3E%3Cpath d='M217 578 l9 -6 l9 6z'/%3E%3C/g%3E%3Cpath d='M-10 720 C 70 670 150 690 220 705 C 290 720 350 670 430 685 L430 910 L-10 910Z' fill='%23d8e0ec'/%3E%3Cpath d='M40 706 q8 -35.2 8 -64 q0 28.8 8 64z' fill='%23c3cede'/%3E%3Cpath d='M62 708 q6.5 -25.3 6.5 -46 q0 20.7 6.5 46z' fill='%23c3cede'/%3E%3Cpath d='M338 690 q8 -38.5 8 -70 q0 31.5 8 70z' fill='%23c3cede'/%3E%3Cpath d='M360 694 q6.5 -27.500000000000004 6.5 -50 q0 22.5 6.5 50z' fill='%23c3cede'/%3E%3Cpath d='M-10 800 C 60 760 150 770 230 785 C 320 802 370 760 430 768 L430 910 L-10 910Z' fill='%23cfd8e6'/%3E%3Cpath d='M286 790 q9 -44 9 -80 q0 36 9 80z' fill='%23c3cede'/%3E%3Cpath d='M310 792 q7.5 -31.900000000000002 7.5 -58 q0 26.1 7.5 58z' fill='%23c3cede'/%3E%3Cpath d='M330 794 q6 -22 6 -40 q0 18 6 40z' fill='%23c3cede'/%3E%3Cpath d='M150 900 C 175 870, 230 860, 222 835 S 255 800, 300 790 L 308 795 C 270 806, 240 820, 245 840 S 200 875, 190 900 Z' fill='%23eef3fa'/%3E%3C/svg%3E")}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 900' preserveAspectRatio='xMidYMax slice'%3E%3Ccircle cx='330' cy='150' r='46' fill='%23252d3a'/%3E%3Crect x='40' y='120' width='90' height='12' rx='6' fill='%23161c26'/%3E%3Crect x='70' y='140' width='60' height='12' rx='6' fill='%23161c26'/%3E%3Crect x='250' y='250' width='110' height='12' rx='6' fill='%23161c26'/%3E%3Crect x='290' y='270' width='70' height='12' rx='6' fill='%23161c26'/%3E%3Cpath d='M80 210 q6 -6 12 0 q6 -6 12 0' fill='none' stroke='%232a3342' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M110 232 q6 -6 12 0 q6 -6 12 0' fill='none' stroke='%232a3342' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M-10 640 C 60 585 130 585 200 610 C 260 630 320 580 430 600 L430 910 L-10 910Z' fill='%23141a23'/%3E%3Cg fill='%231a212c'%3E%3Crect x='238' y='548' width='9' height='44'/%3E%3Cpath d='M236 548 l6.5 -10 l6.5 10z'/%3E%3Crect x='252' y='572' width='18' height='22'/%3E%3Crect x='272' y='566' width='14' height='28'/%3E%3Crect x='288' y='576' width='20' height='18'/%3E%3Crect x='218' y='578' width='16' height='16'/%3E%3Cpath d='M200 594 a16 16 0 0 1 32 0z'/%3E%3C/g%3E%3Cg fill='%23202836'%3E%3Cpath d='M251 572 l10 -7 l10 7z'/%3E%3Cpath d='M271 566 l8 -6 l8 6z'/%3E%3Cpath d='M287 576 l11 -6 l11 6z'/%3E%3Cpath d='M217 578 l9 -6 l9 6z'/%3E%3C/g%3E%3Cpath d='M-10 720 C 70 670 150 690 220 705 C 290 720 350 670 430 685 L430 910 L-10 910Z' fill='%2318202b'/%3E%3Cpath d='M40 706 q8 -35.2 8 -64 q0 28.8 8 64z' fill='%23111720'/%3E%3Cpath d='M62 708 q6.5 -25.3 6.5 -46 q0 20.7 6.5 46z' fill='%23111720'/%3E%3Cpath d='M338 690 q8 -38.5 8 -70 q0 31.5 8 70z' fill='%23111720'/%3E%3Cpath d='M360 694 q6.5 -27.500000000000004 6.5 -50 q0 22.5 6.5 50z' fill='%23111720'/%3E%3Cpath d='M-10 800 C 60 760 150 770 230 785 C 320 802 370 760 430 768 L430 910 L-10 910Z' fill='%231c2531'/%3E%3Cpath d='M286 790 q9 -44 9 -80 q0 36 9 80z' fill='%23111720'/%3E%3Cpath d='M310 792 q7.5 -31.900000000000002 7.5 -58 q0 26.1 7.5 58z' fill='%23111720'/%3E%3Cpath d='M330 794 q6 -22 6 -40 q0 18 6 40z' fill='%23111720'/%3E%3Cpath d='M150 900 C 175 870, 230 860, 222 835 S 255 800, 300 790 L 308 795 C 270 806, 240 820, 245 840 S 200 875, 190 900 Z' fill='%2310151d'/%3E%3C/svg%3E")}}
@@ -6208,6 +6223,48 @@ function renderVoiceBox() {
 }
 
 // ================= 顯示工具 =================
+// 重音符號（U+0301，俄文單字原形用）：Windows 的 Segoe UI 這類字型沒有把組合用重音對準前一個字母，
+// 會變成斜斜壓在下一個字母上的一撇。所以畫面上所有「字母＋U+0301」都換成 <span class="stv">字母<span class="stm">U+0301</span></span>：
+// 真的 U+0301 藏起來（textContent 不變，比對、念出來都照舊），重音改用 CSS 在字母正上方畫一個 ´（lang-style.css 的 .stv）。
+// 用 MutationObserver，各分頁、面板 innerHTML 換掉時自動處理；input、select、textarea 裡的字不動。
+const Stress = {
+  SKIP: /^(SCRIPT|STYLE|TEXTAREA|OPTION|SELECT|INPUT|TITLE|NOSCRIPT)$/,
+  fixNode(t) {
+    const p = t.parentNode;
+    if (!p || p.nodeType !== 1 || this.SKIP.test(p.nodeName) || p.classList.contains('stm') || p.closest('svg,[contenteditable]')) return;
+    const s = t.nodeValue, re = /(\p{L})́/gu;
+    if (!re.test(s)) return;
+    re.lastIndex = 0;
+    const frag = document.createDocumentFragment(); let i = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > i) frag.append(s.slice(i, m.index));
+      const v = document.createElement('span'), mk = document.createElement('span');
+      v.className = m[1] !== m[1].toLowerCase() ? 'stv up' : 'stv';
+      mk.className = 'stm'; mk.textContent = '́';
+      v.append(m[1], mk); frag.append(v);
+      i = m.index + m[0].length;
+    }
+    if (i < s.length) frag.append(s.slice(i));
+    p.replaceChild(frag, t);
+  },
+  fix(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { if (root.nodeValue.includes('́')) this.fixNode(root); return; }
+    if (root.nodeType !== 1 && root.nodeType !== 11) return;
+    if (!(root.textContent || '').includes('́')) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.includes('́') ? 1 : 3 });
+    const list = []; let n; while ((n = w.nextNode())) list.push(n);
+    list.forEach(x => this.fixNode(x));
+  },
+  start() {
+    this.fix(document.body);
+    new MutationObserver(ms => ms.forEach(m => {
+      if (m.type === 'characterData') this.fix(m.target);
+      else m.addedNodes.forEach(x => this.fix(x));
+    })).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+};
+Stress.start();
 function revealAboveTabbar(el) {
   requestAnimationFrame(() => {
     const bar = $('.tabbar'), r = el.getBoundingClientRect();
@@ -7527,7 +7584,9 @@ const VerbTip = {
     const top = host.getBoundingClientRect().top + window.scrollY;
     const main = $('#main'), wrap = main && main.firstElementChild;
     const pad = el => el ? parseFloat(getComputedStyle(el).paddingBottom) || 0 : 0;
-    const space = Math.floor(window.innerHeight - pad(main) - pad(wrap) - top - h);
+    // 電腦版的 .wrap 有 zoom（base.css 的 --dz）：getBoundingClientRect 是放大後的畫面像素，offsetHeight／scrollHeight 是放大前的，換算成放大前再算
+    const z = wrap && wrap.offsetWidth ? (wrap.getBoundingClientRect().width / wrap.offsetWidth) || 1 : 1;
+    const space = Math.floor((window.innerHeight - pad(main) - top) / z - pad(wrap) - h);
     let placed = false;
     if (this.on() && this.w && space - 16 > 40) {
       slot.hidden = false; slot.style.height = (space - 16) + 'px';

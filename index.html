@@ -735,6 +735,15 @@ body.hide-furi #gloss rt,body.hide-furi .furibtn rt{visibility:visible}
 .recent-row input:focus{outline:2px solid var(--pri);outline-offset:1px;border-color:var(--pri)}
 .recent-err{margin:0;min-height:1.2em;font-size:14px;color:var(--ng);text-align:center}
 .fc-ago{white-space:nowrap}
+
+/* 電腦版放大（2026-12-07）：大螢幕＋滑鼠時把整個介面放大。只放大版面容器和固定在畫面上的面板，
+   導覽（tour.js）的框框和卡片是用 getBoundingClientRect 定位，留在原本的比例才對得準。
+   --dz 也給 main 的底部留白用（底部分頁變高了） */
+:root{--dz:1}
+@media (hover:hover) and (pointer:fine) and (min-width:1000px) and (min-height:720px){:root{--dz:1.2}}
+@media (hover:hover) and (pointer:fine) and (min-width:1400px) and (min-height:860px){:root{--dz:1.35}}
+.top>.wrap,main>.wrap,.tabbar,.gloss,.toast,.pk,.pop-in{zoom:var(--dz)}
+main{padding-bottom:calc(var(--tabh)*var(--dz) + env(safe-area-inset-bottom,0px) + 24px)}
 </style>
 </head><body>
 <header class="top"><div class="wrap">
@@ -8423,7 +8432,9 @@ const VerbTip = {
     const top = host.getBoundingClientRect().top + window.scrollY;
     const main = $('#main'), wrap = main && main.firstElementChild;
     const pad = el => el ? parseFloat(getComputedStyle(el).paddingBottom) || 0 : 0;
-    const space = Math.floor(window.innerHeight - pad(main) - pad(wrap) - top - h);
+    // 電腦版的 .wrap 有 zoom（base.css 的 --dz）：getBoundingClientRect 是放大後的畫面像素，offsetHeight／scrollHeight 是放大前的，換算成放大前再算
+    const z = wrap && wrap.offsetWidth ? (wrap.getBoundingClientRect().width / wrap.offsetWidth) || 1 : 1;
+    const space = Math.floor((window.innerHeight - pad(main) - top) / z - pad(wrap) - h);
     let placed = false;
     if (this.on() && this.w && space - 16 > 40) {
       slot.hidden = false; slot.style.height = (space - 16) + 'px';
