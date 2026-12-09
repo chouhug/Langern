@@ -1,0 +1,12 @@
+name = "langern-dict"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[ai]
+binding = "AI"
+
+# 翻過的字存這裡（所有使用者共用）。第一次部署前要先建一個 KV，把指令印出來的 id 貼到下面：
+#   npx wrangler kv namespace create DICT
+[[kv_namespaces]]
+binding = "DICT"
+id = "貼上你的 KV id"

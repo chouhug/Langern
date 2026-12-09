@@ -3875,10 +3875,10 @@ const D = {
 '例句的讀法（整句用平假名；填了例句的漢字才有振り仮名）': 'Sentence reading (the whole sentence in hiragana; adds furigana to its kanji)',
 '例句裡的寫法（通常不用填，App 會自己找；找錯了再填）': 'Form used in the sentence (usually not needed — the app finds it; fill in only if it picks the wrong one)',
 '儲存': 'Save', '刪除': 'Delete', '確定刪除？': 'Delete for sure?', '編輯': 'Edit', '已儲存': 'Saved', '已刪除': 'Deleted', '已加到我的單字，並列入考題': 'Added to My words and to your quiz',
-'存好就列入考題。打完單字會自動查字典（Wiktionary、MyMemory），填好的意思可以自己改。': 'Saved words go straight into your quiz. After you type a word, the app looks it up (Wiktionary, MyMemory); you can edit the meaning it fills in.',
+'存好就列入考題。打完單字會自動查字典（維基詞典，查不到再用 AI 翻譯），填好的意思可以自己改。': 'Saved words go straight into your quiz. After you type a word, the app looks it up (Wiktionary, or AI translation if it’s not there); you can edit the meaning it fills in.',
 '請輸入單字。': 'Please enter a word.', '請輸入意思（也可以等字典查完自動填）。': 'Please enter a meaning (or wait for the dictionary to fill it in).',
 '連不上字典，意思請自己填。': 'Can’t reach the dictionary — enter the meaning yourself.', '再查一次': 'Try again', '連不上字典。': 'Can’t reach the dictionary.', '字典查到的（不在單字庫裡）': 'From the dictionary (not in the word list)', '中文是機器翻譯，可能不準': 'Chinese is machine-translated and may be inaccurate', '單字庫裡找不到符合的字。': 'No matching words in the word list.', '單字庫裡沒有這個字。': 'This word isn’t in the word list.',
-'中文（機器翻譯，可能不準）': 'Chinese (machine translation, may be inaccurate)', '英文解釋（Wiktionary）': 'English definitions (Wiktionary)',
+'中文（機器翻譯，可能不準）': 'Chinese (machine translation, may be inaccurate)', '中文（維基詞典）': 'Chinese (Wiktionary)', '中文（AI 翻譯，可能不準）': 'Chinese (AI translation, may be inaccurate)', '中文來自維基詞典': 'Chinese is from Wiktionary', '中文是 AI 翻譯，可能不準': 'Chinese is AI-translated and may be inaccurate', '英文解釋（Wiktionary）': 'English definitions (Wiktionary)',
 '讀音請全部用假名（平假名或片假名）。': 'Write the reading in kana only (hiragana or katakana).',
 '「例句的讀法」和例句對不起來。請把整句用平假名寫一次（片假名和標點照原樣），或先留空。': '“Sentence reading” doesn’t match the sentence. Write the whole sentence in hiragana (keep katakana and punctuation as they are), or leave it empty.',
 '專有名詞': 'Proper noun', '介係詞': 'Preposition', '代名詞': 'Pronoun', '連接詞': 'Conjunction', '感嘆詞': 'Interjection', '限定詞': 'Determiner', '冠詞': 'Article', '數詞': 'Numeral',
@@ -8355,8 +8355,10 @@ function fillList(d) {
   });
 }
 // ================= 線上查字典（n5src/shared/dict.js） =================
-// 給「我的單字」表單用：查英文解釋（英文版 Wiktionary 的 REST API，依語言分好）和中文翻譯（MyMemory，機器翻譯）。
-// 兩個服務都不用金鑰、允許網頁直接連（CORS）；sw.js 不會快取這些連線，沒網路就查不到。
+// 給「我的單字」表單和點字查詢用：查英文解釋（英文版 Wiktionary 的 REST API，依語言分好）和中文意思。
+// 中文意思依序找：① 中文版維基詞典（人寫的，最準）② AI 翻譯（自己的 Cloudflare Worker，見 repo 的 dict-worker/；
+// 翻過的字存在 Worker 的 KV，大家共用）③ MyMemory 機器翻譯（最後的備案）。回傳的 zhSrc 標出用了哪一個。
+// 這些服務都不用金鑰、允許網頁直接連（CORS）；sw.js 不會快取這些連線，沒網路就查不到。
 // 這個檔不用頁面的變數（只用 fetch），所以 n5src/dict-test.js 可以直接測。
 const DICT_POS = { Noun: ['名詞', 'n'], 'Proper noun': ['專有名詞', 'n'], Verb: ['動詞', 'v'], Adjective: ['形容詞', 'adj'], Adverb: ['副詞', 'o'], Preposition: ['介係詞', 'o'], Pronoun: ['代名詞', 'o'], Conjunction: ['連接詞', 'o'], Interjection: ['感嘆詞', 'o'], Determiner: ['限定詞', 'o'], Article: ['冠詞', 'o'], Numeral: ['數詞', 'o'], Particle: ['助詞', 'o'], Phrase: ['片語', 'o'], Idiom: ['慣用語', 'o'], 'Prepositional phrase': ['介係詞片語', 'o'], Proverb: ['諺語', 'o'] };
 // Wiktionary 的解釋是 HTML：拿掉標籤，留下文字
@@ -8369,28 +8371,59 @@ async function dictFetch(url, ms = 8000) {
   catch (e) { return undefined; }
   finally { clearTimeout(timer); }
 }
-// 回傳 { defs: [{ pos, zh 詞性中文, p 詞性分組, defs: [英文解釋…] }], zh: [中文翻譯…], offline: 兩個服務都連不上 }
-async function dictLookup(word, lang) {
-  word = String(word).trim().replace(/\s+/g, ' ');
-  // Wiktionary 的條目分大小寫（德文名詞大寫、句首的字小寫），照打的、全小寫、首字大寫各試一次
-  const forms = [...new Set([word, word.toLowerCase(), word.charAt(0).toUpperCase() + word.slice(1)])];
-  const wik = (async () => {
-    for (const f of forms) {
-      const j = await dictFetch('https://en.wiktionary.org/api/rest_v1/page/definition/' + encodeURIComponent(f.replace(/ /g, '_')));
-      if (j === undefined) return undefined;
-      if (j && Array.isArray(j[lang]) && j[lang].length) return j[lang];
+// AI 翻譯的 Worker 網址（dict-worker/ 部署好之後填上）；空字串就跳過 AI，直接用機器翻譯
+const DICT_AI_URL = '';
+// 中文維基詞典裡各語言段落的標題（variant=zh-tw 會轉成繁體，但有些頁面標題還是簡體，兩種都收）
+const DICT_ZH_LANG = { ja: ['日語', '日语'], en: ['英語', '英语'], it: ['意大利語', '義大利語', '意大利语'], es: ['西班牙語', '西班牙语'], de: ['德語', '德语'], ru: ['俄語', '俄语'], fr: ['法語', '法语'] };
+// 從中文維基詞典的 HTML 取出這個語言的釋義：該語言 <h2> 之後、下一個 <h2> 之前，最外層 <ol> 的每個 <li>（不含裡面的例句清單）。
+// 不用 DOMParser，讓 node 的測試也能跑。回傳整理過的中文意思陣列（最多 3 個）。
+function dictZhParse(html, lang) {
+  const names = DICT_ZH_LANG[lang] || [];
+  html = String(html || '').replace(/<(style|script|sup)\b[\s\S]*?<\/\1>/gi, '').replace(/<span[^>]*class="[^"]*HQToggle[^"]*"[^>]*>[\s\S]*?<\/span>/gi, '');
+  const parts = html.split(/<h2\b/i).slice(1), out = [];
+  for (const part of parts) {
+    const head = dictText(part.slice(part.indexOf('>') + 1, part.search(/<\/h2>/i)));
+    if (!names.includes(head)) continue;
+    const stack = []; let buf = null, last = 0;
+    const re = /<(\/?)(ol|ul|dl|li)\b[^>]*>/gi; let m;
+    while ((m = re.exec(part))) {
+      if (buf != null && stack.length === 2) buf += part.slice(last, m.index);
+      const tag = m[2].toLowerCase();
+      // 參考資料的 <ol class="references"> 不算釋義
+      if (!m[1]) { stack.push(tag === 'ol' && /references/.test(m[0]) ? 'ref' : tag); if (tag === 'li' && stack.length === 2 && stack[0] === 'ol') buf = ''; }
+      else {
+        if (tag === 'li' && stack.length === 2 && buf != null) { out.push(buf); buf = null; }
+        const i = Math.max(stack.lastIndexOf(tag), tag === 'ol' ? stack.lastIndexOf('ref') : -1); if (i >= 0) stack.length = i;
+      }
+      last = re.lastIndex;
     }
-    return [];
-  })();
-  const mm = dictFetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(word) + '&langpair=' + lang + '|zh-TW');
-  const [w, m] = await Promise.all([wik, mm]);
-  const defs = [];
-  for (const e of w || []) {
-    const ds = (e.definitions || []).map(d => dictText(d.definition)).filter(Boolean).slice(0, 3);
-    const info = DICT_POS[e.partOfSpeech] || [e.partOfSpeech || '', 'o'];
-    if (ds.length) defs.push({ pos: e.partOfSpeech || '', zh: info[0], p: info[1], defs: ds });
   }
-  // 中文：只留真的有中文字、不太長的；同一個字的翻譯記憶先看品質分數，最後才是整句的機器翻譯
+  const zh = [];
+  for (let t of out) {
+    t = dictText(t).replace(/^(\([^)]*\)\s*)+/, '').replace(/\s*（[^（）]*）/g, '').replace(/[：:。；;，,\s]+$/, '').trim();
+    if (/[一-鿿]/.test(t) && t.length <= 24 && !zh.includes(t)) zh.push(t);
+  }
+  return zh.slice(0, 3);
+}
+async function dictZhWiki(word, lang) {
+  const j = await dictFetch('https://zh.wiktionary.org/w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&variant=zh-tw&origin=*&page=' + encodeURIComponent(word));
+  if (j === undefined) return undefined;
+  return j && j.parse && j.parse.text ? dictZhParse(j.parse.text, lang) : [];
+}
+// AI 翻譯：把英文解釋一起送過去當參考，Worker 回傳 { zh: [...] }
+async function dictAI(word, lang, defs) {
+  if (!DICT_AI_URL) return null;
+  const en = defs.flatMap(d => d.defs.map(x => (d.pos ? d.pos + ': ' : '') + x)).slice(0, 6).join(' | ').slice(0, 600);
+  const j = await dictFetch(DICT_AI_URL + '?l=' + encodeURIComponent(lang) + '&w=' + encodeURIComponent(word) + (en ? '&en=' + encodeURIComponent(en) : ''), 15000);
+  if (!j || !Array.isArray(j.zh)) return j === undefined ? undefined : null;
+  const zh = [];
+  for (const s of j.zh) { const t = String(s || '').trim(); if (/[一-鿿]/.test(t) && t.length <= 24 && !zh.includes(t)) zh.push(t); }
+  return zh.slice(0, 4);
+}
+// MyMemory 機器翻譯：只留真的有中文字、不太長的；同一個字的翻譯記憶先看品質分數，最後才是整句的機器翻譯
+async function dictMT(word, lang) {
+  const m = await dictFetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(word) + '&langpair=' + lang + '|zh-TW');
+  if (m === undefined) return undefined;
   const zh = [], han = s => /[一-鿿]/.test(s) && s.length <= 20;
   const add = s => { s = String(s || '').trim().replace(/\s+/g, ''); if (han(s) && !zh.includes(s)) zh.push(s); };
   if (m && Array.isArray(m.matches)) {
@@ -8399,8 +8432,43 @@ async function dictLookup(word, lang) {
       .forEach(x => add(x.translation));
   }
   if (m && m.responseData) add(m.responseData.translatedText);
-  return { defs: defs.slice(0, 4), zh: zh.slice(0, 3), offline: w === undefined && m === undefined };
+  return zh.slice(0, 3);
 }
+// 回傳 { defs: [{ pos, zh 詞性中文, p 詞性分組, defs: [英文解釋…] }], zh: [中文意思…], zhSrc: 'wiki'／'ai'／'mt'／''，offline: 全部都連不上 }
+async function dictLookup(word, lang) {
+  word = String(word).trim().replace(/\s+/g, ' ');
+  // Wiktionary 的條目分大小寫（德文名詞大寫、句首的字小寫），照打的、全小寫、首字大寫各試一次
+  const forms = [...new Set([word, word.toLowerCase(), word.charAt(0).toUpperCase() + word.slice(1)])];
+  const tryForms = async get => {
+    for (const f of forms) {
+      const r = await get(f);
+      if (r === undefined) return undefined;
+      if (r && r.length) return r;
+    }
+    return [];
+  };
+  const wik = tryForms(async f => {
+    const j = await dictFetch('https://en.wiktionary.org/api/rest_v1/page/definition/' + encodeURIComponent(f.replace(/ /g, '_')));
+    return j === undefined ? undefined : j && Array.isArray(j[lang]) ? j[lang] : [];
+  });
+  // 中維三種大小寫同時查（比一個一個查快），取第一個有結果的；機器翻譯也先送出去，用不到就丟掉（免費），AI 要花錢所以用到才問
+  const zw = Promise.all(forms.map(f => dictZhWiki(f, lang))).then(rs => rs.every(r => r === undefined) ? undefined : rs.find(r => r && r.length) || []);
+  const mtP = dictMT(word, lang);
+  const [w, z] = await Promise.all([wik, zw]);
+  const defs = [];
+  for (const e of w || []) {
+    const ds = (e.definitions || []).map(d => dictText(d.definition)).filter(Boolean).slice(0, 3);
+    const info = DICT_POS[e.partOfSpeech] || [e.partOfSpeech || '', 'o'];
+    if (ds.length) defs.push({ pos: e.partOfSpeech || '', zh: info[0], p: info[1], defs: ds });
+  }
+  let zh = z || [], zhSrc = zh.length ? 'wiki' : '', ai = null, mt;
+  if (!zh.length) { ai = await dictAI(word, lang, defs); if (ai && ai.length) { zh = ai; zhSrc = 'ai'; } }
+  if (!zh.length) { mt = await mtP; if (mt && mt.length) { zh = mt; zhSrc = 'mt'; } }
+  return { defs: defs.slice(0, 4), zh, zhSrc, offline: w === undefined && z === undefined && !zh.length && mt === undefined };
+}
+// 畫面上中文意思的來源標籤
+const DICT_SRC = { wiki: '中文（維基詞典）', ai: '中文（AI 翻譯，可能不準）', mt: '中文（機器翻譯，可能不準）' };
+const DICT_NOTE = { wiki: '中文來自維基詞典', ai: '中文是 AI 翻譯，可能不準', mt: '中文是機器翻譯，可能不準' };
 // 日文的讀音：從 Wiktionary 條目原始碼的 {{ja-pos|noun|ひげ}}、{{ja-noun|ひげ}}、{{ja-verb|type=1|そる}} 這類標籤找假名。
 // 回傳候選讀音（可能是空陣列）；連不上回傳 undefined。這裡不檢查對不對得上，由頁面用 align() 確認後才填。
 async function dictReading(word) {
@@ -8458,7 +8526,7 @@ function editMine(id, preset, look_) {
     </div></details>
     <div class="hl-warn" id="myMsg" role="alert" hidden></div>
     <div class="btnrow${old ? '' : ' one'}">${old ? '<button class="btn quiet" type="button" id="myDel">刪除</button>' : ''}<button class="btn solid" type="submit">儲存</button></div>
-    <p class="meta" style="margin:0">存好就列入考題。${M.dict ? '打完單字會自動查字典（Wiktionary、MyMemory），填好的意思可以自己改。' : ''}</p>
+    <p class="meta" style="margin:0">存好就列入考題。${M.dict ? '打完單字會自動查字典（維基詞典，查不到再用 AI 翻譯），填好的意思可以自己改。' : ''}</p>
   </form>`);
   const val = k => { const x = $('#my-' + k, el); return x ? x.value.trim().replace(/\s+/g, ' ') : ''; };
   const more = $('#myMore', el);
@@ -8511,7 +8579,7 @@ function editMine(id, preset, look_) {
       const first = (M.meanEn ? enFirst || r.zh[0] : r.zh[0] || enFirst) || '';
       if (first && !zhIn.value.trim()) { zhIn.value = first; notes.push('意思'); }
       dbox.innerHTML = (notes.length ? `<p class="meta dict-auto" style="margin:0">已自動填入${notes.join('和')}，不對可以直接改，或點下面其他的意思。</p>` : '') +
-        (r.zh.length ? `<div class="label">中文（機器翻譯，可能不準）</div><div class="chips dict-zh">${r.zh.map(z => `<button type="button" class="chip" data-fill="${esc(z)}"${z === zhIn.value.trim() ? ' aria-pressed="true"' : ''}>${esc(z)}</button>`).join('')}</div>` : '') +
+        (r.zh.length ? `<div class="label">${DICT_SRC[r.zhSrc] || '中文'}</div><div class="chips dict-zh">${r.zh.map(z => `<button type="button" class="chip" data-fill="${esc(z)}"${z === zhIn.value.trim() ? ' aria-pressed="true"' : ''}>${esc(z)}</button>`).join('')}</div>` : '') +
         (r.defs.length ? `<details class="dict-en"${r.zh.length && !M.meanEn ? '' : ' open'}><summary>英文解釋（Wiktionary）</summary>${r.defs.map(d => `<div class="dict-pos">${esc(d.zh)}${d.zh !== d.pos && d.pos ? ` <span lang="en">${esc(d.pos)}</span>` : ''}</div>${d.defs.map(x => `<button type="button" class="dict-def" lang="en" data-fill="${esc(x)}">${esc(x)}</button>`).join('')}`).join('')}</details>` : '');
       // 點一下：換成這個意思；按住已經填好的再點別的，會接在後面
       $$('[data-fill]', dbox).forEach(b => b.onclick = () => {
@@ -8566,7 +8634,7 @@ function dictInline(host, word, delay) {
     if (r.offline) host.innerHTML = '<p class="meta" style="margin:0">連不上字典。</p><button type="button" class="linkbtn" data-dictre style="align-self:flex-start">再查一次</button>' + add;
     else if (!r.defs.length && !r.zh.length) host.innerHTML = '<p class="meta" style="margin:0">字典裡也查不到「' + esc(word) + '」（可以檢查拼字，或改查原形）。</p>' + add;
     else {
-      const zh = !r.zh.length ? '' : M.meanEn ? `<div class="meta">中文：${esc(r.zh.join('；'))}</div>` : `<p class="dict-mean">${esc(r.zh.join('；'))}</p><div class="meta">中文是機器翻譯，可能不準</div>`;
+      const zh = !r.zh.length ? '' : M.meanEn ? `<div class="meta">中文：${esc(r.zh.join('；'))}</div>` : `<p class="dict-mean">${esc(r.zh.join('；'))}</p><div class="meta">${DICT_NOTE[r.zhSrc] || ''}</div>`;
       const en = r.defs.map(d => `<div class="dict-pos">${esc(d.zh)}${d.zh !== d.pos && d.pos ? ` <span lang="en">${esc(d.pos)}</span>` : ''}</div><ol class="dict-list">${d.defs.map(x => `<li lang="en">${esc(x)}</li>`).join('')}</ol>`).join('');
       host.innerHTML = `<div class="label">字典查到的（不在單字庫裡）</div>${rd ? `<div class="dict-rd" lang="ja">${esc(rd)}</div>` : ''}${M.meanEn ? '' : zh}${en ? `<details class="dict-en"${M.meanEn || !r.zh.length ? ' open' : ''}><summary>英文解釋（Wiktionary）</summary>${en}</details>` : ''}${M.meanEn ? zh : ''}` + add;
     }

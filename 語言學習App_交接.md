@@ -76,7 +76,7 @@ n5work/               目前網站上的所有檔案（build.js 的輸出）
   - `shared/gram-tab.js`：文法關卡（gxKey、gxNeed、gxStages、gxNext、gxRecord、gxPathHTML、gxWhere）、練習題流程（startGxQuiz）、文法點頁（renderGramPoint：說明／看範例／練習題、例句卡片）、openGram 和 data-gram 的點擊。文法列表、變化規則頁、範例拆解（gxExamplesHTML）還是各頁自己的；一題練習題怎麼畫在 `PAGE.gram.quizQ`。gramPane、gramPaneId、gramShow 由各頁宣告。
   - `shared/sheet.js`：拉起式面板 Sheet（open、close、isOpen）。
   - `shared/recent.js`：「最近學過」的範圍（選單＝目前的範圍＋自訂天數／字數的面板、recentIds、recentCtl）。
-  - `shared/dict.js`：線上查字典（給 mine.js 的表單用）。
+  - `shared/dict.js`：線上查字典（給 mine.js 的表單用）：英文解釋（英文維基詞典）＋中文（中文維基詞典 → AI → 機器翻譯）。
   - `shared/mine.js`：「我的單字」的新增／編輯表單（editMine）。頁面有 `PAGE.mine` 才會出現入口（prefix、lang、name、posOpts、builtin、check、changed）。語言頁和日文頁都有。
   - `shared/tour.js`：首次使用導覽（Tour），各頁的步驟和文字在 `PAGE.tour`。
   - `shared/verb-tip.js`：動詞變化小提醒＋題目置中（VerbTip：tab、check、layout），各頁的 `PAGE.vtip`（pick、html、more）。
@@ -133,6 +133,11 @@ n5work/               目前網站上的所有檔案（build.js 的輸出）
 - 日文頁（index.html）和語言頁（lang-app.js）用同一套規則（core.js）；新欄位 `rv`、`dd` 會跟著 Firestore 同步，但備份碼不含（匯入備份只會少了輪流的順序）。
 
 ## 最近做過的改動
+- **查字典的中文改成先查維基詞典，查不到再問 AI**（2026-12-09 使用者要求，全部語言）：以前中文意思只有 MyMemory 機器翻譯，常常不準。現在依序：① **中文版維基詞典**（人寫的；`zh.wiktionary.org/w/api.php?action=parse&prop=text&variant=zh-tw&origin=*&page=<字>`，照打的、全小寫、首字大寫同時查，取該語言 `<h2>` 段落最外層 `<ol>` 的 `<li>`，拿掉例句、注腳、參考資料、開頭的 (標籤)、（說明），最多 3 個）② **AI 翻譯**（自己的 Cloudflare Worker，repo 的 `dict-worker/`；把英文解釋一起送去當參考；翻過的字存 KV 大家共用）③ **MyMemory**（最後的備案，和中維同時送出，用不到就丟掉）。
+  - 回傳多了 `zhSrc`：'wiki'／'ai'／'mt'；畫面標出來源（`DICT_SRC` 標題「中文（維基詞典）」等、`DICT_NOTE` 小字「中文來自維基詞典」等），English 介面的翻譯在 i18n-ui.js。
+  - 程式：shared/dict.js 的 `dictZhParse`（不用 DOMParser，node 測得到）、`dictZhWiki`、`dictAI`、`dictMT`、`dictLookup`；`DICT_AI_URL` 是 Worker 網址，**空字串時跳過 AI**（Worker 部署好之後才填）。
+  - Worker：`dict-worker/worker.js`（Workers AI `@cf/meta/llama-3.3-70b-instruct-fp8-fast`，不用金鑰；只收 chouhug.github.io 和 localhost 的請求；KV binding `DICT`）、`wrangler.toml`、`README.md`（部署步驟）。dict-worker/ 只在 repo 根目錄，不在 zip 裡。
+  - 測試：dict-test.js 加了中維解析、來源、AI、退回機器翻譯的檢查；mine-e2e.js 加了中維的假回應（zhwiki 這個字）。2026-12-09 在真的中維上試過 Hund、собака、perro、cane、ragazzo、犬、食べる、勉強、give up、serendipity 等都有中文；casa（義、西）、bello 中維沒有，要靠 AI。
 - **時態按鈕移到意思下面、「現在」都能按**（2026-12-07 使用者要求）：按鈕從單字下面移到中／英文意思下面（`PAGE.card.afterMean`）。完成體的「現在」改成未完成體（pair）的 я 形（сделать → делаю），下面加一行小字「完成體沒有現在式，這是未完成體 делать 的現在式」（`presVia`）；沒寫 pair 的完成體用 engine.js 的 `NOW_PAIR`；быть 的現在是 есть。測試改成每個動詞三個時態都要有。
 - **俄文字卡的時態按鈕**（2026-12-07 使用者要求，只有俄文頁）：動詞字卡的單字下面多了三顆小按鈕「過去／現在／未來」（English 介面是 past／now／future），按了上面的字換成那個時態的樣子，再按一次同一顆（或按別的）就換回原型；下一張會重設。過去＝陽性單數（делал）、現在＝я 的形（делаю）、未來＝буду＋原形；完成體沒有現在式（按鈕灰掉），未來顯示 я 的將來式（сделаю）；быть 這類本身是將來式的字只有過去和未來。換掉的字不帶重音記號，喇叭會念換過的字。
   - 程式：ru/engine.js 的 `RU.tenseForms(lemma, type)`（回傳 { past, pres, fut }）；ru/config.js 的 `LANGCFG.tenseBtns: true` 才會出現；lang-app.js 的 `PAGE.card.word` 加 `tenseBtns(w)`、`bind` 呼叫 `bindTenseBtns`；樣式在 lang-style.css 的 `.tense-btns`／`.tbtn`；English 在 lang-i18n.js（現在→Now、未來→Future，過去用 i18n-ui.js 原本的 Past，按鈕用 CSS 轉小寫）。
