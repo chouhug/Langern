@@ -2,6 +2,10 @@
 
 以前做過的改動，新的在最上面。**平常不用整份讀**：先看 `語言學習App_交接.md`，要查某個功能為什麼這樣做時，再用關鍵字搜尋這裡（例如 `grep -n "錯題" 語言學習App_改動紀錄.md`）。
 
+- **後台 admin.html 和功能使用次數**（2026-12-16 使用者要求）：https://chouhug.github.io/Langern/admin.html ，App 裡沒有連結。看每天使用人數、題數、分頁打開次數、作答次數、各語言人數、最多人答錯的字、使用者列表（匿名代號）。只讀不寫。
+  - 使用者選的：只用匿名代號（uid 的雜湊），不收名字和 email；功能只記每日次數，不記內容；設定「同步與備份 → 功能使用次數」可以關，並有一段說明。自己新增的單字（my:）後台不顯示。
+  - 記錄：sync.js 的 `Usage.hit(語言, 鍵)`，鍵是分頁名（kana／pron、mc、card、fill、gram、lib）、`<模式>A`＝作答（mcA、fillA、dictA、kanaA、gramA）、dict＝查線上字典、pop＝突擊測驗。新功能要統計就加一行 hit，並在 admin.html 的 OPEN／ACT 加名稱。
+  - 測試：`node n5src/admin-e2e.js n5work`（假的 Firebase；規則要在真的 Firebase 上確認）。
 - **修正兩個版面小問題**（2026-12-16）：
   - 單選答完，題目有時往下移（390×844 最多 18px）：說明讓內容變長、動詞變化放不下被收起來時，原本會改成把題目往下推；現在答完一律留在原位（verb-tip.js 的 `layout(still)`）。測試：`node n5src/mc-still-e2e.js n5work`。
   - 電腦版「有新版本」按鈕蓋到分頁列 1px：改成量分頁列的實際高度（lang.js 的 `place`）。測試：update-e2e.js。

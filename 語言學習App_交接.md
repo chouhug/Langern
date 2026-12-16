@@ -40,6 +40,7 @@
 | sync.js | 所有頁共用的雲端同步（`makeCloud(hooks)`，各頁用 `const Cloud = makeCloud({...})` 建立）。index.html 和 lang-template.html 都在 Firebase 程式庫後面載入 |
 | sw.js | 離線快取。自己網站的檔案「網路優先、3 秒逾時用快取」；字體和 Firebase 程式庫「快取優先」。`CACHE = 'n5-vNNN'`（版本號看 sw.js）（CORE 含 sync.js、core.js、ui.js、apple-touch-icon.png；英文對照表 i18n-*.js 不在裡面，用過英文介面才整組存） |
 | i18n-ui.js、i18n-lang.js、i18n-<代碼>.js | 英文介面的對照表，由 build.js 從 n5src 的 i18n-ui.js、lang-i18n.js、<代碼>/i18n.js 產生（不要直接改）。**只有介面語言選 English 才載入**；中文介面沒有 `I18N` 變數，程式一律用 `I18`（中文時是 null）。測試：`node n5src/i18n-e2e.js n5work` |
+| admin.html | 後台（原始檔 n5src/admin.html，build.js 填入 Firebase 設定）。誰能看由 Firestore 規則的 email 決定，**email 不要寫進 repo**；沒權限時頁面會顯示要貼的規則。測試：`node n5src/admin-e2e.js n5work` |
 | manifest.json | 名稱「Langern」（原「Langgern」「Vocablearn」、「語言學習」），`id: ./index.html`（和 start_url 一樣，改了會被當成另一個 App）；圖示 any 和 maskable 分開寫（圖案在安全區內，同一張圖可以兩用） |
 | icon-192.png、icon-512.png、apple-touch-icon.png | 藍底＋白色對話框「A」＋黃色對話框「文」 |
 
@@ -119,6 +120,7 @@ n5work/               目前網站上的所有檔案（build.js 的輸出）
 - 進度存在 localStorage `n5:progress`，Google 登入後同步到 Firestore（程式在 sync.js）：
   - `users/{uid}`：`days`（每天題數）、`dv`（每台裝置每天的題數）、`v: 2`、`updated`。
   - `users/{uid}/p/{語言}-{0~3}`：該語言的單字紀錄 `items`。每個語言分 4 份（id 的 FNV 雜湊 % 4；日文和沒有語言前綴的 id 放 `ja-*`），一份大約只有幾十 KB，離 1 MB 上限很遠。
+  - `users/{uid}/use/{YYYY-MM}`：`d.{DD}.{語言_功能}`＝次數（sync.js 的 `Usage`，用 increment 累加；設定 `SET.use === 'off'` 就不記）。只給後台看，不會下載到 App。需要後台規則裡的 use 那一段，沒有也不影響同步。
   - 每次只寫有改到的字（`batch.set(..., { mergeFields: [FieldPath('items', id)] })`，整筆換掉），不再先 get 再整份 set。
   - 舊格式（v1，所有紀錄放在 `users/{uid}.items`）：新版連上時會把它收進分開的文件，再刪掉 `items`；舊版頁面之後又寫回來，也會再搬一次。
   - Firestore 規則如果不允許讀寫 `users/{uid}/p/…`，會自動退回舊的整份格式（console 會出現 `[sync]` 警告）。需要的規則：`match /users/{uid}/{document=**} { allow read, write: if request.auth != null && request.auth.uid == uid; }`（rules_version = '2'）。
