@@ -313,6 +313,9 @@
       'font:600 15px var(--font-ui,system-ui,sans-serif);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;max-width:calc(100vw - 24px)';
     b.addEventListener('click', reload);
     (document.body || document.documentElement).appendChild(b);
+    // 放在分頁列上面 12px：電腦版的分頁列有放大（zoom），量實際高度，不用固定的 --tabh；分頁列藏起來（打字中）時維持原本的位置
+    const place = () => { const n = document.querySelector('.tabbar'), h = n ? n.getBoundingClientRect().height : 0; if (h) b.style.bottom = Math.ceil(h + 12) + 'px'; };
+    place(); window.addEventListener('resize', place);
   };
   sw.addEventListener('controllerchange', () => {
     if (!had) { had = true; return; }   // 第一次安裝，不是更新

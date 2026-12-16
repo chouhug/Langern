@@ -5359,7 +5359,7 @@ document.addEventListener('click', e => {
 //   - 放得下：在分頁最後面放一個 .vtip-slot 撐滿空白，最下面（靠近底部分頁）放一小段「動詞變化」，題目照常在上面。
 //   - 放不下或設定關掉（SET.vtip === 'off'）：題目偏上（分頁上面加剩下空間兩成的 padding-top）。
 // 動詞從「待考」和「已學會」的動詞裡抽（沒有就從常用動詞抽），換分頁時換一個。
-// 什麼時候重新排：換分頁、轉螢幕、內容高度變了；但有往下推時答完題目（出現說明）內容變長不重排，題目才不會往上跳。
+// 什麼時候重新排：換分頁、轉螢幕、內容高度變了；但答完題目（出現說明）內容變長時，題目一律留在原位：有往下推就不重排；沒往下推就只縮小或收起動詞變化，不加 padding-top。
 // 各頁要給 PAGE.vtip = { pick(): 動詞或 null, html(w, short): 變化的 HTML（short＝精簡版）, more(w): 「看更多」按鈕的屬性 }。
 const VerbTip = {
   TABS: ['card', 'mc', 'fill'],
@@ -5380,10 +5380,11 @@ const VerbTip = {
     const h = host.scrollHeight - (slot && !slot.hidden ? slot.offsetHeight + 16 : 0) - (parseFloat(host.style.paddingTop) || 0);
     if (Math.abs(h - this.lastH) <= 2) return;
     const answered = (Quiz.active && Quiz.active.answered && host.contains(Quiz.active.host)) || !!host.querySelector('#fillIn[readonly]');
-    if (h > this.lastH && answered && host.style.paddingTop) return;
+    if (h > this.lastH && answered) { if (!host.style.paddingTop) this.layout(true); return; }
     this.layout();
   },
-  layout() {
+  // still：題目留在原位（答完題目時），放不下提醒也不往下推
+  layout(still) {
     const host = this.host(); if (!host || host.hidden || this.busy) return;
     this.busy = true;
     // 其他分頁的 slot、置中拿掉
@@ -5412,7 +5413,7 @@ const VerbTip = {
       if (!placed) { slot.innerHTML = ''; slot.hidden = true; slot.style.height = '0px'; }
     }
     // 沒放提醒：題目偏上（上面只留剩下空間的兩成，不放正中間）
-    if (!placed && space > 8) host.style.paddingTop = Math.floor(space * 0.2) + 'px';
+    if (!placed && !still && space > 8) host.style.paddingTop = Math.floor(space * 0.2) + 'px';
     this.busy = false;
   }
 };
