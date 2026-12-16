@@ -3748,6 +3748,7 @@ function record(w, mode, correct, source) {
   S.items[w.id] = rec;
   // 單選不算進每日題數（只記錄對錯）；其他（填空、聽寫…）照常加一題
   if (mode !== 'mc') bumpDay(); else saveLocal();
+  Usage.hit(LC.id, mode + 'A');   // 後台：作答次數
   Cloud.schedule();
   refreshSrcCounts();
   // 做了 10～25 題就跳出突擊測驗（shared/pop-quiz.js）；單選不算每日題數，也不算進突擊測驗的題數
@@ -4364,7 +4365,7 @@ function pickWordDistractors(target, qmode, n = 3) {
 const TABS = ['pron', 'mc', 'card', 'fill', 'gram', 'lib'];
 function showTab(t) {
   if (!TABS.includes(t)) t = 'card';
-  UI.tab = t; saveUI();
+  UI.tab = t; saveUI(); Usage.hit(LC.id, t);
   TABS.forEach(x => { $('#tab-' + x).hidden = x !== t; });
   $$('.tabbar button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'));
   document.body.classList.remove('typing');
@@ -5097,7 +5098,7 @@ function startGxQuiz(box, gx, id) {
       head: `<div class="qhead"><span class="meta">文法練習 ${i} / ${qs.length}</span></div>${q.head || ''}`,
       promptHTML: q.prompt,
       options: q.options,
-      onAnswer: ok => { if (ok) right++; bumpDay(); const b = $('#blank', box); if (b) { b.textContent = q.ans; b.classList.add(ok ? 'ok' : 'ng'); } },
+      onAnswer: ok => { if (ok) right++; bumpDay(); Usage.hit(PAGE.mine.lang, 'gramA'); const b = $('#blank', box); if (b) { b.textContent = q.ans; b.classList.add(ok ? 'ok' : 'ng'); } },
       explain: q.explain,
       noAuto: true
     }, next);
@@ -5556,6 +5557,9 @@ function renderLib() {
           <div class="row"><button class="btn quiet" id="exp">匯出進度</button><button class="btn quiet" id="imp">匯入進度</button></div>
           ${P.syncNote ? `<div class="meta">${P.syncNote}</div>` : ''}
           <div id="bk"></div>
+          <label class="label" for="useSel" style="margin-top:6px">功能使用次數</label>
+          <select id="useSel"><option value="on"${SET.use !== 'off' ? ' selected' : ''}>傳送給開發者</option><option value="off"${SET.use === 'off' ? ' selected' : ''}>不傳送</option></select>
+          <div class="meta">登入 Google 後，每天各功能用了幾次會傳給開發者，用來改進 App。開發者的後台用匿名代號顯示這些次數、每天題數和單字進度，不顯示你的名字、email 和自己新增的單字。</div>
         </section>
         ${P.endHTML ? P.endHTML() : ''}
       </div>
@@ -5580,6 +5584,7 @@ function renderLib() {
   $('#dueCapSel').onchange = e => { SET.dueCap = e.target.value === 'all' ? 'all' : Number(e.target.value); saveSet(); fillRound = null; toast(SET.dueCap === 'all' ? '到期複習：不限' : `到期複習：每天最多 ${SET.dueCap} 個`); };
   $('#goalSel').onchange = e => { SET.goal = Number(e.target.value); saveSet(); renderGoal(); toast(`每日目標：${SET.goal} 題`); };
   $('#vtipSel').onchange = e => { SET.vtip = e.target.value; saveSet(); toast(SET.vtip === 'off' ? '動詞變化：不顯示' : '動詞變化：顯示'); };
+  $('#useSel').onchange = e => { SET.use = e.target.value; saveSet(); if (SET.use === 'off') Usage.clear(); toast(SET.use === 'off' ? '功能使用次數：不傳送' : '功能使用次數：傳送給開發者'); };
   $('#popSel').onchange = e => { SET.pop = e.target.value; saveSet(); toast(SET.pop === 'off' ? '突擊測驗：關閉' : '突擊測驗：開'); };
   $('#hintSel').onchange = e => { SET.fillHint = e.target.value; saveSet(); fillRound = null; toast(SET.fillHint === 'show' ? '填空提示：一開始就顯示' : '填空提示：按了才顯示'); };
   $('#recentSet').onchange = e => { const custom = e.target.value[0] === '+'; recentChange(e.target, renderLib); if (!custom) toast(`最近學過：${recentLabel()}`); };
@@ -5914,7 +5919,7 @@ const DICT_CACHE = new Map();
 function dictCached(word) {
   word = String(word || '').trim().replace(/\s+/g, ' ');
   let p = DICT_CACHE.get(word);
-  if (!p) { p = dictLookup(word, PAGE.mine.dict).then(r => { if (r.offline) DICT_CACHE.delete(word); return r; }); DICT_CACHE.set(word, p); }
+  if (!p) { Usage.hit(PAGE.mine.lang, 'dict'); p = dictLookup(word, PAGE.mine.dict).then(r => { if (r.offline) DICT_CACHE.delete(word); return r; }); DICT_CACHE.set(word, p); }
   return p;
 }
 let dictTimer = 0;
@@ -6170,6 +6175,7 @@ const Pop = {
   },
   show(why, days) {
     const qs = this.plan(); if (!qs.length) return;
+    Usage.hit(PAGE.mine.lang, 'pop');
     const title = why === 'away' ? '好久不見！先考你一組' : '突擊測驗！';
     const sub = why === 'away' ? `你已經 ${days} 天沒來練習了，看看還記不記得這些字。` : '兩題選擇、一題填空，考考你學過的字。';
     // 整個畫面蓋住、不能直接關掉（沒有叉叉，點旁邊、Esc 都不會關），做完三題才回去。

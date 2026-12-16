@@ -6,6 +6,7 @@
    分開之後每份只有一兩百 KB，而且每次只寫有改到的字，不再整份重傳。
    舊版頁面寫在 users/{uid}.items 的紀錄，新版會收進分開的文件後刪掉（舊頁之後再寫進來也會再搬一次）。
    如果 Firestore 規則還不允許寫 users/{uid}/p/…，會自動退回舊的整份格式，不會壞掉。
+   - users/{uid}/use/{YYYY-MM}  每天各功能用了幾次（見下面的 Usage），後台 admin.html 用
    用法：const Cloud = makeCloud({ getS, setS, saveLocal, merge, refresh, toast, renderAuth, reload }) */
 (function () {
   'use strict';
@@ -52,6 +53,51 @@
       for (const [k, max] of [['days', 800], ['dv', 90]]) { const keys = Object.keys(S[k]).sort(); while (keys.length > max) delete S[k][keys.shift()]; }
     }
   };
+
+  // ---- 功能使用次數（給後台 admin.html 統整）----
+  // 只記「哪一天、哪個語言、哪個功能、幾次」，不記內容。登入 Google 的人才會送，設定「功能使用次數」可以關（SET.use === 'off'）。
+  // 先存在 localStorage n5:use（{日期: {'de_card': 次數}}），再用 increment 加到 users/{uid}/use/{YYYY-MM} 的 d.{DD}.{鍵}；送成功才扣掉本機的。
+  // 規則不允許或送失敗都不影響進度同步。
+  window.Usage = {
+    uid: null, db: null, out: false, denied: false, timer: 0, busy: false,
+    on() { try { return (JSON.parse(localStorage.getItem('n5:settings') || '{}') || {}).use !== 'off'; } catch (e) { return false; } },
+    load() { try { return JSON.parse(localStorage.getItem('n5:use') || '{}') || {}; } catch (e) { return {}; } },
+    save(o) { try { if (isEmpty(o)) localStorage.removeItem('n5:use'); else localStorage.setItem('n5:use', JSON.stringify(o)); } catch (e) {} },
+    clear() { this.save({}); },
+    hit(lang, key) {
+      if (this.out || !this.on()) return;
+      const o = this.load(), n = new Date(), p = x => String(x).padStart(2, '0'), d = `${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())}`, k = lang + '_' + key;
+      o[d] = o[d] || {}; o[d][k] = (o[d][k] || 0) + 1;
+      const ds = Object.keys(o).sort(); while (ds.length > 30) delete o[ds.shift()];   // 一直送不出去也不會越積越多
+      this.save(o); this.later();
+    },
+    // 登入狀態變了：沒登入就不記，已經記的也丟掉（不會算到下一個登入的人）
+    user(uid, db) { this.uid = uid; this.db = db; this.out = !uid; this.denied = false; if (uid) this.later(5000); else this.clear(); },
+    later(ms = 30000) { if (!this.uid || this.timer) return; this.timer = setTimeout(() => { this.timer = 0; this.flush(); }, ms); },
+    // 兩個分頁同時開著時只讓一個送，才不會算兩次
+    flush() {
+      if (!this.uid || this.busy || this.denied || !this.on() || navigator.onLine === false) return Promise.resolve();
+      const go = () => this.send();
+      return navigator.locks ? navigator.locks.request('n5:use', { ifAvailable: true }, l => l ? go() : null) : go();
+    },
+    async send() {
+      const sent = this.load(), uid = this.uid; if (isEmpty(sent)) return;
+      this.busy = true;
+      try {
+        const inc = firebase.firestore.FieldValue.increment, months = {};
+        for (const d in sent) { const m = months[d.slice(0, 7)] = months[d.slice(0, 7)] || {}, x = m[d.slice(8)] = {}; for (const k in sent[d]) x[k] = inc(sent[d][k]); }
+        const batch = this.db.batch(), col = this.db.collection('users').doc(uid).collection('use');
+        for (const m in months) batch.set(col.doc(m), { d: months[m] }, { merge: true });
+        await batch.commit();
+        if (this.uid !== uid) return;
+        const o = this.load();
+        for (const d in sent) if (o[d]) { for (const k in sent[d]) if (!((o[d][k] -= sent[d][k]) > 0)) delete o[d][k]; if (isEmpty(o[d])) delete o[d]; }
+        this.save(o);
+      } catch (e) { if (e && e.code === 'permission-denied') this.denied = true; }
+      finally { this.busy = false; }
+    }
+  };
+  if (document.addEventListener) document.addEventListener('visibilitychange', () => { if (document.hidden) window.Usage.flush(); });
 
   window.makeCloud = function (h) {
     const $ = (sel, root) => (root || document).querySelector(sel);
@@ -109,6 +155,7 @@
           this.set('signedout');
           this.fb.auth.getRedirectResult().catch(e => this.authError(e));
           this.fb.auth.onAuthStateChanged(u => {
+            window.Usage.user(u ? u.uid : null, this.fb.db);
             if (u) {
               this.user = u;
               const ref = this.fb.db.collection('users').doc(u.uid);
