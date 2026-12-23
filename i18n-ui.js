@@ -14,6 +14,8 @@ const D = {
 '外觀：淺色（點一下切換）': 'Appearance: light (tap to switch)', '外觀：深色（點一下切換）': 'Appearance: dark (tap to switch)',
 '顯示漢字的假名': 'Showing furigana', '已隱藏假名，點單字可以看讀音': 'Furigana hidden — tap a word to see its reading',
 '單字意思': 'Word meaning', '選擇': 'Choose', '關閉': 'Close', '收起': 'Collapse',
+'先自己想一下': 'Try to recall it first', '字卡的意思': 'Meaning on cards', '先遮住，按了才顯示': 'Hidden until you tap', '直接顯示': 'Shown right away',
+'先自己想一下意思再看答案，會比直接看記得牢。': 'Recalling the meaning before you see it helps you remember it better.', '字卡的意思：直接顯示': 'Card meaning: shown', '字卡的意思：先遮住': 'Card meaning: hidden first',
 // ---- 通用 ----
 '答對了': 'Correct', '答錯了': 'Wrong', '答錯了（看了答案）': 'Wrong (answer shown)', '（看了答案）': ' (answer shown)', '答對': 'Correct', '答錯': 'Wrong',
 '下一題（Enter）': 'Next (Enter)', '下一題': 'Next', '送出': 'Submit', '看答案': 'Show answer', '正確答案：': 'Answer: ',
@@ -88,7 +90,7 @@ const D = {
 '動詞變化': 'Verb forms', '看更多 ›': 'More ›', '題目下面的動詞變化': 'Verb forms below questions', '顯示': 'Show', '不顯示（題目偏上）': 'Hide (question near the top)', '字卡、單選、填空的題目下面有空位時，放一個你學過的動詞的變化。': 'When there is room below a card, choice or fill-in question, show the forms of a verb you have studied.', '動詞變化：不顯示': 'Verb forms: hidden', '動詞變化：顯示': 'Verb forms: shown', '本輪進度': 'Round progress', '連勝': 'Streak', '（ます形・禮貌）': '(-masu form, polite)', '（否定・禮貌）': '(negative, polite)', '（過去否定・禮貌）': '(past negative, polite)', '（過去式・禮貌）': '(past, polite)', '（ましょう：…吧）': '(-mashou, let’s…)', '（ませんか：邀請）': '(-masen ka, invitation)', '（〜たい：想要）': '(-tai, want to)', '（ます形＋に：去做…）': '(masu stem + ni, go to do…)', '（て形）': '(te-form)', '（ています：正在…）': '(-te imasu, …ing)', '（ていました）': '(-te imashita)', '（ていません：還沒…）': '(-te imasen, not yet)', '（てください：請…）': '(-te kudasai, please…)', '（てもいいですか）': '(-te mo ii desu ka)', '（ても）': '(-te mo)', '（過去式・た形）': '(past, ta-form)', '（たり）': '(-tari)', '（否定・ない形）': '(negative, nai-form)', '（ないでください：請不要…）': '(-nai de kudasai, please don’t)', '（ないで）': '(-nai de)', '（なくて）': '(-nakute)', '（ます形去掉ます）': '(masu stem)', '（ない形去掉ない）': '(nai stem)', '（て形的一部分）': '(part of te-form)', '（過去否定）': '(past negative)', '（過去式）': '(past)', '（副詞形：…く）': '(adverb, -ku)', '（否定）': '(negative)', '（〜くなりました：變得…）': '(-ku narimashita, became…)', '（變化形）': '(conjugated form)', '你寫的': 'You wrote', '是另一個字：': 'is a different word: ', '今日': 'Today', '題': '', '每日目標': 'Daily goal', '有練': 'Practiced', '休息日': 'Rest day', '沒練': 'Missed', '天': 'days', '休': 'R',
 '一': 'M', '二': 'T', '三': 'W', '四': 'T', '五': 'F', '六': 'S', '日': 'S',
 '最近五週的練習紀錄': 'Practice over the last five weeks', '休息日：可以用（漏練一天連勝不會斷）': 'Rest day: available (missing one day won’t break your streak)', '三題做完才會回到原本的練習': 'Finish all three to get back to your practice', '準備一下…': 'Get ready…', '開始作答': 'Start',
-'到期的字很多時，先出到期最久的；今天沒做到的明天接著做。答錯一次只降兩級，不會整個重來。': 'When many words are due, the most overdue come first; whatever you don’t finish today carries over. A wrong answer drops a word two levels instead of starting over.',
+'到期的字很多時，先出最容易忘的（剛學的、晚很多天的）；今天沒做到的明天接著做。每天學 10 個新字，大約要選 50 個才不會一直積。答錯一次只降兩級，不會整個重來；想超過 10 秒才答對，下次間隔不會拉長。': 'When many words are due, the ones you are most likely to forget come first (just learned, or long overdue); the rest carry over to tomorrow. If you learn 10 new words a day, 50 keeps reviews from piling up. A wrong answer drops a word two levels instead of starting over; if you take over 10 seconds to start answering, the interval stays the same.',
 '每輪題數會套用到五十音、單選、字卡和填空。「最近學過」一輪會出完範圍內的全部字；錯題複習每輪 10 題，從以前錯過的字輪流抽，抽過的要等其他字都出過才會再出現。': 'Round size applies to Kana, Choice, Cards and Fill-in. A “Recently learned” round covers every word in the range; mistake review always uses 10 random questions.',
 '介面語言 Language': 'Language 介面語言', '介面語言': 'Interface language',
 '切換後會重新載入。日文內容不變；選 English 時，單字意思和例句翻譯也會換成英文。': 'The app reloads after switching. Japanese stays the same; in English, word meanings and sentence translations switch to English too.',
@@ -166,7 +168,7 @@ const D = {
 '上一步': 'Back', '下一步': 'Next', '略過': 'Skip', '開始學習': 'Start learning',
 '歡迎使用 Langern': 'Welcome to Langern', '從五十音開始，一路學到 N5 的單字和文法。先選介面語言，接下來用 30 秒認識每個分頁。': 'Start with kana and work up to N5 vocabulary and grammar. Pick a language first, then take 30 seconds to meet each tab.',
 '平假名、片假名的表，點一個字可以聽發音、看例字；切到「練習」做認字測驗。': 'Hiragana and katakana charts. Tap a kana to hear it and see an example word; switch to “Practice” to quiz yourself.',
-'字卡：挑要學的字': 'Cards: pick words to learn', '新字一張一張看：已經會的按「已經會了」，想練的按「列入考題」，之後單選和填空就會出這些字。': 'Go through new words one by one: tap “I know this” for words you know and “Add to quiz” for ones to practice. Choice and Fill-in will then quiz you on them.',
+'字卡：挑要學的字': 'Cards: pick words to learn', '新字一張一張看：先想想意思再按「看意思」。已經會的按「已經會了」，想練的按「列入考題」，之後單選和填空就會出這些字。': 'Think of the meaning first, then tap “Show meaning”. Go through new words one by one: tap “I know this” for words you know and “Add to quiz” for ones to practice. Choice and Fill-in will then quiz you on them.',
 '日→中、中→日、聽發音、漢字讀音、助詞填空、詞性變化，左上角可以換題型和題目來源。': 'Japanese → meaning, meaning → Japanese, listening, kanji readings, particles and conjugation. Change the question type and source at the top left.',
 '填空・聽寫': 'Fill-in & dictation', '看例句打出空格裡的字，答對才算「已學會」，之後照時間排到期複習。切到「聽寫」可以練聽力。': 'Type the missing word in a sentence. Getting it right marks the word as learned, and it comes back for review on a schedule. Switch to “Dictation” to train your ear.',
 '每個文法點都有說明和例句，也有動詞、形容詞的變化規則。': 'Every grammar point has an explanation and examples, plus conjugation rules for verbs and adjectives.',
@@ -324,6 +326,8 @@ R(/^下一個：(.+)$/, (m, x) => `Next: ${tc(x)}`);
 R(/^已過關 (\d+) \/ (\d+)$/, 'Passed $1 / $2');
 R(/^完成上一關就會打開・先偷看這關的 (\d+) 個文法$/, 'Opens when you finish the previous stage · peek at its $1 grammar points');
 R(/^練習題答對 (\d+) 題就過關$/, 'Get $1 right to pass');
+R(/^想了 (\d+) 秒才開始寫，這次先不拉長間隔。下次複習：(.+)$/, 'Took $1 s to start, so the interval stays the same. Next review: $2');
+R(/^答錯的 (\d+) 個字，這一輪已經再考過了$/, 'Missed words asked again this round: $1');
 R(/^答對 (\d+) 題才算過關。(.*)$/, (m, n, x) => `You need ${n} right to pass. ${x ? tc(x) : ''}`.trim());
 R(/^全對，(.+)$/, (m, x) => `Perfect! ${tc(x)}`);
 R(/^第 (\d+) 關完成！第 (\d+) 關打開了$/, 'Stage $1 complete! Stage $2 is open');

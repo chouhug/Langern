@@ -51,10 +51,13 @@ const SRS = [1, 3, 7, 14, 30, 60];
 const spread = n => n < 7 ? n : Math.max(1, n + Math.round((Math.random() * 0.3 - 0.15) * n));
 function blankRec() { return { s: 'new', n: 0, w: {}, lv: 0, due: '', st: 0, t: 0 }; }
 // 只有填空（日文還有五十音）答對才算學會；到期複習答對才延長間隔；學會的字答錯降兩級
-function applyAnswer(rec, mode, correct, source, today, now) {
+// opt.slow：想很久才答對（見 isSlow）。到期複習時不升級，照同樣的間隔再考一次
+// opt.again：這一輪答錯過、又再考一次的字（見 redoLater）。第一次答錯已經降級了，再考又錯不會一直往下降
+function applyAnswer(rec, mode, correct, source, today, now, opt = {}) {
   rec = JSON.parse(JSON.stringify(rec || blankRec()));
   rec.w = rec.w || {};
   rec.n = (rec.n || 0) + 1;
+  if (!correct && opt.cf) rec.cf = [opt.cf, ...(rec.cf || []).filter(x => x !== opt.cf)].slice(0, 3);   // 單選選錯成哪個字：之後拿它當選項
   rec.t = now;
   // w：1＝錯題（現在還不會）、2＝以前錯過（錯題複習會輪流抽）
   // 答錯 → 錯題；答對一次 → 離開錯題，留在錯題複習；錯題複習答錯 → 回到錯題
@@ -68,12 +71,12 @@ function applyAnswer(rec, mode, correct, source, today, now) {
 
   const learn = () => { rec.s = 'learned'; rec.lv = 0; rec.due = addDays(today, SRS[0]); };
   // 學會的字答錯：降兩級（不是直接打回第一級），避免複習量一下子爆掉
-  const reset = () => { rec.lv = Math.max(0, (rec.lv || 0) - 2); rec.due = addDays(today, SRS[rec.lv]); };
+  const reset = () => { if (opt.again) return; rec.lv = Math.max(0, (rec.lv || 0) - 2); rec.due = addDays(today, SRS[rec.lv]); };
 
   if (mode === 'fill') {
     if (correct) {
       if (rec.s === 'learned') {
-        if (source === 'due' && rec.due && rec.due <= today) { rec.lv = Math.min((rec.lv || 0) + 1, SRS.length - 1); rec.due = addDays(today, spread(SRS[rec.lv])); }
+        if (source === 'due' && rec.due && rec.due <= today) { if (!opt.slow) rec.lv = Math.min((rec.lv || 0) + 1, SRS.length - 1); rec.due = addDays(today, spread(SRS[rec.lv || 0])); }
       } else if (rec.s !== 'excluded') learn();
     } else if (rec.s === 'learned') reset();
   }
@@ -91,6 +94,23 @@ function applyAnswer(rec, mode, correct, source, today, now) {
   return rec;
 }
 
+// ---- 想太久 ----
+// 填空從題目出現到開始打字超過 SLOW_MS 算想很久（打字時間不算）；超過 SLOW_MAX 多半是去做別的事，不算
+const SLOW_MS = 10000, SLOW_MAX = 90000;
+const isSlow = (ms, away) => !away && ms >= SLOW_MS && ms <= SLOW_MAX;
+
+// ---- 今天要做的到期複習 ----
+// 做不完時誰先：看「晚了幾天」佔原本間隔的比例。剛學的字（間隔 1 天）晚一天就快忘光，間隔 60 天的字晚一天幾乎沒差，
+// 所以剛學的先出；間隔長的晚太久，比例變大後也會輪到，不會永遠排不到。同分時到期早的先出
+function dueUrgency(rec, today) {
+  const late = Math.max(0, Math.round((Date.parse(today) - Date.parse(rec.due)) / 864e5));
+  return (late + 1) / SRS[Math.min(rec.lv || 0, SRS.length - 1)];
+}
+function sortDue(list, getRec, today) {
+  return list.map(w => { const r = getRec(w.id); return { w, u: dueUrgency(r, today), due: r.due }; })
+    .sort((a, b) => b.u - a.u || (a.due < b.due ? -1 : a.due > b.due ? 1 : 0)).map(x => x.w);
+}
+
 // ---- 出題：先錯題，再作答次數少的，同分隨機；選好再打亂 ----
 // randomOnly（錯題複習）：照上次在錯題複習出現的時間由舊到新輪流抽
 function pickRound(items, getRec, mode, size, randomOnly) {
@@ -102,6 +122,54 @@ function pickRound(items, getRec, mode, size, randomOnly) {
   scored.sort((a, b) => a.wrong - b.wrong || a.n - b.n || a.rnd - b.rnd);
   return shuffle(scored.slice(0, size).map(x => x.it));
 }
+
+// ---- 答錯的字，同一輪隔幾題再考 ----
+// 答錯後插到 3～5 題之後（剩下的題目不夠就排最後），直到答對為止；同一個字一輪最多再考 REDO_MAX 次，免得卡住。
+// R.first：這一輪原本幾題（成績用第一次作答算）；R.redo[id]：答錯幾次
+const REDO_MAX = 3;
+const isRedo = (R, id) => !!(R.redo && R.redo[id]);
+function redoLater(R, item) {
+  R.first = R.first || R.queue.length;
+  R.redo = R.redo || {};
+  const n = R.redo[item.id] = (R.redo[item.id] || 0) + 1;
+  if (n > REDO_MAX) return false;
+  R.queue.splice(Math.min(R.idx + 4 + Math.floor(Math.random() * 3), R.queue.length), 0, item);
+  return true;
+}
+
+// ---- 單選的錯誤選項：挑容易搞混的 ----
+// 兩個寫法有多像（0～1）：改幾個字母會變成對方
+function likeness(a, b) {
+  if (!a || !b) return 0;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0]; row[0] = i;
+    for (let j = 1; j <= b.length; j++) { const t = row[j]; row[j] = Math.min(t + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; }
+  }
+  return 1 - row[b.length] / Math.max(a.length, b.length);
+}
+const KANJI = /[\u3400-\u9fff々]/;
+// 回傳最多 max 個「最容易和 target 搞混」的字：以前選錯過的（rec.cf）優先，再來是長得像或讀音像的；學過的字加一點分。
+// forms(w)：拿來比的寫法（日文：漢字和假名；其他語言：去掉重音的字）；usable(w)：可以當選項（意思不能相同或包含）
+const HARD_MIN = 0.5;
+function hardOptions(target, words, getRec, { forms, usable, max = 2 }) {
+  const cf = (getRec(target.id) || {}).cf || [], tf = forms(target);
+  const seen = w => { const s = (getRec(w.id) || {}).s; return s === 'queued' || s === 'learned'; };
+  const out = cf.map(id => words.find(w => w.id === id)).filter(w => w && w.id !== target.id && usable(w));
+  const scored = [];
+  for (const w of words) {
+    if (w.id === target.id || w.pg !== target.pg || cf.includes(w.id)) continue;
+    const f = forms(w);
+    let s = 0;
+    tf.forEach((x, i) => { s = Math.max(s, likeness(x, f[i])); });
+    if (s < 0.6 && [...tf[0]].some(c => KANJI.test(c) && f[0].includes(c))) s = 0.6;   // 有一樣的漢字
+    if (s >= HARD_MIN && usable(w)) scored.push({ w, s: s + (seen(w) ? 0.2 : 0) + Math.random() * 0.25 });
+  }
+  scored.sort((a, b) => b.s - a.s);
+  return out.concat(scored.map(x => x.w)).slice(0, max);
+}
+// 一個意思包含另一個（讀／讀完、開／打開）：當選項會模稜兩可
+const meaningOverlap = (A, B) => A.some(x => B.some(y => x.includes(y) || y.includes(x)));
 
 // 「錯題・全部」混著單選錯和填空錯的字：不能照某一種模式排優先（另一種會一直抽不到），整堆隨機抽
 function pickMixed(items, size) { return shuffle(shuffle(items.slice()).slice(0, size)); }

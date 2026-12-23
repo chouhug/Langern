@@ -83,7 +83,7 @@ const LD = {
 // ---- 導覽 ----
 '切換語言': 'Switch language', '點左上角的語言名稱可以換到別的語言；也可以鎖定只學其中幾個語言，避免一次學太多。': 'Tap the language name at the top left to switch languages. You can also lock it to just a few languages so you don’t take on too many at once.',
 '字母表點一下可以聽發音、看例字；「規則」整理拼字怎麼唸，「練習」有聽音選拼字、看拼字選讀法。': 'Tap a letter to hear it and see an example word. “Rules” explains how spelling is pronounced; “Practice” has listen → spelling and spelling → sound.',
-'字卡：挑要學的字': 'Cards: pick words to learn', '新字一張一張看：已經會的按「已經會了」，想練的按「列入考題」，之後單選和填空就會出這些字。': 'Go through new words one card at a time: tap “I know it” for ones you know and “Add to quiz” for ones to practice — Choice and Fill-in will then quiz you on them.',
+'字卡：挑要學的字': 'Cards: pick words to learn', '新字一張一張看：先想想意思再按「看意思」。已經會的按「已經會了」，想練的按「列入考題」，之後單選和填空就會出這些字。': 'Think of the meaning first, then tap “Show meaning”. Go through new words one card at a time: tap “I know it” for ones you know and “Add to quiz” for ones to practice — Choice and Fill-in will then quiz you on them.',
 '看例句打出空格裡的字，答對才算「已學會」，之後照時間排到期複習。': 'Type the missing word in the example sentence. A word only counts as “Learned” once you get it right here; after that it comes back for review on schedule.',
 '文法分成好幾關，照順序學：每個文法點有說明、拆開的範例和練習題，答對八成就過關。下面還有詞性變化規則。': 'Grammar is split into stages to learn in order: each point has an explanation, broken-down examples and practice — get 80% right to pass. Word-form rules are further down.',
 '單字庫・設定': 'Words & settings', '看進度、搜尋單字、進入錯題和到期複習。下面的「設定」可以調音效、選語音、用 Google 登入同步進度。': 'See your progress, search words, and jump into mistakes and due reviews. “Settings” below lets you adjust sounds, choose a voice and sign in with Google to sync.',

@@ -222,6 +222,11 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 .fc .sub{text-align:center;display:flex;flex-direction:column;gap:2px}
 .fc .zh{font-size:22px;font-weight:700;text-align:center}
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:13px;border-radius:999px;padding:2px 10px;border:1px solid var(--ng);color:var(--ng)}
+.fc-back{display:flex;flex-direction:column;gap:14px}
+.fc-back[hidden]{display:none}
+.fc-flip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:120px;border:1.5px dashed var(--pri-mid);border-radius:12px;background:transparent;color:var(--pri);font:inherit;cursor:pointer}
+.fc-flip b{font-size:18px}
+.fc-flip span{font-size:14px;color:var(--muted)}
 .fcbtns{display:grid;gap:8px;grid-template-columns:1fr 1fr}
 .fcbtns .wide{grid-column:1/-1}
 
@@ -3602,10 +3607,10 @@ function bumpDay() {
   saveLocal(); renderGoal(); Cloud.schedule();   // 只有題數變了（文法練習等）也要同步
   dayToast(d);   // 達到連勝門檻或每日目標時提示（shared/streak.js）
 }
-function record(w, mode, correct, source) {
+function record(w, mode, correct, source, opt) {
   reloadShared();
   const old = getRec(w.id), now = Date.now();
-  const rec = applyAnswer(old, mode, correct, source, today(), now);
+  const rec = applyAnswer(old, mode, correct, source, today(), now, opt);
   if (!rec.q && (rec.s === 'queued' || rec.s === 'learned')) rec.q = (old.s === 'queued' || old.s === 'learned') && old.t ? old.t : now;
   S.items[w.id] = rec;
   // 單選不算進每日題數（只記錄對錯）；其他（填空、聽寫…）照常加一題
@@ -4036,15 +4041,16 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 const POS_FILTERS = [['all', '全部'], ['n', '名詞'], ['v', '動詞'], ['adj', '形容詞'], ['o', '其他']];
 const posOK = w => UI.pos === 'all' || w.pg === UI.pos;
 const wrongOf = (id, m) => (getRec(id).w || {})[m] || 0;
-// 今天要做的到期複習：到期越久、等級越低的先出；每天最多 SET.dueCap 個（做過的也算在內）
+// 今天要做的到期複習：最容易忘的先出（core.js 的 sortDue）；每天最多 SET.dueCap 個（做過的也算在內）
 const DUE_CAPS = [10, 20, 30, 50, 'all'];
-const dueCap = () => SET.dueCap === 'all' ? Infinity : (Number(SET.dueCap) || 30);
+const DUE_DEF = 50;   // 沒選過時的上限：每天學 10 個新字，穩定後每天大約要複習 40 個，30 會一直積
+const dueCap = () => SET.dueCap === 'all' ? Infinity : (Number(SET.dueCap) || DUE_DEF);
 function dueAll() { const t = today(); return WORDS.filter(w => { const r = getRec(w.id); return r.s === 'learned' && r.due && r.due <= t; }); }
 function dueToday() {
   const t = today();
   const done = WORDS.filter(w => getRec(w.id).dd === t).length;
   const left = Math.max(0, dueCap() - done);
-  const list = dueAll().sort((a, b) => { const x = getRec(a.id), y = getRec(b.id); return x.due < y.due ? -1 : x.due > y.due ? 1 : (x.lv || 0) - (y.lv || 0); });
+  const list = sortDue(dueAll(), getRec, t);
   return new Set(list.slice(0, left).map(w => w.id));
 }
 function wordPool(src) {
@@ -4170,7 +4176,7 @@ function tickProg(host) {
 function roundDone(host, R, again) {
   Quiz.active = null;
   Sfx.done(); if (SET.vib === 'on' && canVibrate) try { navigator.vibrate([20, 40, 20, 40, 70]); } catch (e) {}
-  host.innerHTML = `<div class="card empty"><p style="color:var(--fg);font-size:18px;font-weight:700">這一輪完成了</p><p>答對 ${R.right} / ${R.queue.length} 題</p><button class="btn solid" id="again">再來一輪</button></div>`;
+  host.innerHTML = `<div class="card empty"><p style="color:var(--fg);font-size:18px;font-weight:700">這一輪完成了</p>${roundScore(R)}<button class="btn solid" id="again">再來一輪</button></div>`;
   $('#again', host).onclick = again;
 }
 
@@ -4218,6 +4224,9 @@ function pickWordDistractors(target, qmode, n = 3) {
   const ok = w => w.id !== target.id && w.word !== target.word && w.title !== target.title && !sameMeaning(w.zh, target.zh) && !sameMeaning(w.en, target.en);
   const chosen = [];
   const accept = w => { if (chosen.length >= n) return; if (chosen.some(c => c.title === w.title || sameMeaning(c.zh, w.zh) || sameMeaning(c.en, w.en))) return; chosen.push(w); };
+  // 先放最多兩個容易搞混的（core.js 的 hardOptions），剩下的照舊隨機
+  const mk = meaningKeys(target.zh);
+  hardOptions(target, WORDS, getRec, { forms: w => [IT.stripAccents(w.word).toLowerCase()], usable: w => ok(w) && !meaningOverlap(mk, meaningKeys(w.zh)) }).forEach(accept);
   shuffle(WORDS.filter(w => w.pg === target.pg && ok(w))).forEach(accept);
   if (chosen.length < n) shuffle(WORDS.filter(ok)).forEach(accept);
   return chosen;
@@ -4408,7 +4417,7 @@ function renderMC() {
       ? P.recentQueue(pool)
       : UI.mcSrc === 'wrong' && wrongKind() === 'all' ? pickMixed(pool, roundSize())
       : pickRound(pool, getRec, 'mc', isRev ? REVIEW_ROUND : roundSize(), isRev);
-    mcRound = { key, mode: UI.mcMode, queue, idx: 0, total: pool.length, src: UI.mcSrc, pos: UI.pos, right: 0 };
+    mcRound = { key, mode: UI.mcMode, queue, idx: 0, total: pool.length, src: UI.mcSrc, pos: UI.pos, right: 0, canRedo: true };
   }
   P.start();
 }
@@ -4452,6 +4461,20 @@ function emptyWords(host, src) {
   host.innerHTML = `<div class="card empty"><p>${m[0]}</p>${posNote}<button class="btn solid" id="emptyGo">${m[1]}</button></div>`;
   $('#emptyGo', host).onclick = m[2];
 }
+// 答完一題（單選、填空、聽寫共用）：算成績、答錯的字排到後面再考（core.js 的 redoLater）。回傳這題是不是再考的。
+// 成績只算第一次作答；突擊測驗的 R 沒有 canRedo，不會再考。要在 tickProg 之前呼叫，「剩 N」才會對
+function markRound(R, w, ok, host) {
+  const again = isRedo(R, w.id);
+  R.done = true;
+  if (ok && !again) R.right++;
+  if (!ok && R.canRedo && redoLater(R, w)) { const p = host && host.querySelector('.qprog[data-n]'); if (p) p.dataset.n = R.queue.length; }
+  return again;
+}
+// 一輪結束的成績
+function roundScore(R) {
+  const k = Object.keys(R.redo || {}).length;
+  return `<p>答對 ${R.right} / ${R.first || R.queue.length} 題</p>${k ? `<p class="meta">答錯的 ${k} 個字，這一輪已經再考過了</p>` : ''}`;
+}
 function nextMCQ() {
   const R = mcRound, host = $('#mcq'); if (!R || !host) return;   // 自動跳下一題前範圍被換掉了（R 已清空）
   if (R.idx >= R.queue.length) return roundDone(host, R, () => { mcRound = null; renderMC(); });
@@ -4467,7 +4490,7 @@ function nextMCQ() {
     head,
     promptHTML: W.prompt(w, mode),
     options: opts.map(o => Object.assign(W.option(o, mode), { correct: o.id === w.id })),
-    onAnswer: ok => { if (ok) R.right++; R.done = true; record(w, 'mc', ok, src); },
+    onAnswer: (ok, i) => { record(w, 'mc', ok, src, { again: markRound(R, w, ok, host), cf: ok ? '' : opts[i].id }); },
     afterHTML: () => W.after(w)
   }, next);
   if (W.speak) W.speak(w, mode);
@@ -4491,6 +4514,8 @@ function formsLine(w) {
 //   afterMean(w) 意思下面（語言頁：變化形）、bind(host) 綁定上面這些的按鈕
 // 左上角也會顯示這個字幾天前開始學的（learnedAgo，shared/recent.js；新字不顯示）
 // 錯題：單選和填空的錯題合在「錯題」「錯題複習」兩個來源，選了之後「詞性」那格換成「全部／單選／填空」（UI.wrongKind，單字庫的清單也共用）
+// 先遮住意思（SET.flip，預設開）：只看到單字和喇叭，自己想一下，按「看意思」（或點卡片）才出現意思、變化和例句。
+// 先回想再看答案，比直接看記得牢。設定在「單字庫 → 設定 → 練習」
 let deck = null;
 const CARD_SRCS = [['new', '新字'], ['queued', '待考'], ['recent', '最近學過'], ['wrong', '錯題'], ['wrongReview', '錯題複習'], ['learned', '複習已學會']];
 const WRONG_KINDS = [['all', '全部'], ['mc', '單選'], ['fill', '填空']];
@@ -4555,6 +4580,7 @@ function showFlash() {
   const tags = [];
   if (r.w && r.w.mc) tags.push(`單選${r.w.mc === 1 ? '答錯' : '錯題複習中'}`);
   if (r.w && r.w.fill) tags.push(`填空${r.w.fill === 1 ? '答錯' : '錯題複習中'}`);
+  const flip = SET.flip !== 'off';
   const btns = deck.src === 'new'
     ? `<button class="btn known" data-a="known">${ICON.ok}已經會了</button><button class="btn solid" data-a="queue">列入考題</button>`
     : `<button class="btn solid wide" data-a="next">下一張</button>`;
@@ -4563,11 +4589,15 @@ function showFlash() {
     ${P.afterHead(w)}
     ${isWrong && tags.length ? `<div class="row">${tags.map(t => `<span class="tag">${ICON.ng.replace('<svg', '<svg width="14" height="14"')}${t}</span>`).join('')}</div>` : ''}
     ${P.word(w)}
+    ${flip ? `<button class="fc-flip" id="fcFlip"><b>看意思</b><span>先自己想一下</span></button>` : ''}
+    <div class="fc-back" id="fcBack"${flip ? ' hidden' : ''}>
     <div class="zh">${meanW(w)}</div>
     ${P.afterMean(w)}
     ${exampleBlock(w)}
     <div class="fcbtns">${btns}</div>
+    </div>
   </div>`;
+  if (flip) $('#fcFlip').onclick = () => { $('#fcFlip').remove(); const k = $('#fcBack'); k.dataset.flipped = '1'; k.hidden = false; const b = $('.fcbtns .solid', host); if (b && fineInput()) b.focus({ preventScroll: true }); };
   P.bind(host);
   $$('[data-a]', host).forEach(b => b.onclick = () => {
     const a = b.dataset.a;
@@ -4675,7 +4705,7 @@ function renderFill() {
     const pool = srcPool(UI.fillSrc);
     if (!pool.length) return emptyWords($('#fq'), UI.fillSrc);
     const isRev = UI.fillSrc === 'fillReview';
-    fillRound = { queue: UI.fillSrc === 'recent' ? P.recentQueue(pool) : pickRound(pool, getRec, 'fill', isRev ? REVIEW_ROUND : roundSize(), isRev), idx: 0, total: pool.length, src: UI.fillSrc, pos: UI.pos, right: 0 };
+    fillRound = { queue: UI.fillSrc === 'recent' ? P.recentQueue(pool) : pickRound(pool, getRec, 'fill', isRev ? REVIEW_ROUND : roundSize(), isRev), idx: 0, total: pool.length, src: UI.fillSrc, pos: UI.pos, right: 0, canRedo: true };
   }
   nextFillQ();
 }
@@ -4695,6 +4725,13 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
   </div>`;
   const inp = $('#fillIn', host), blank = $('#blank', host);
   let answered = false;
+  // 想了多久：題目出現 → 開始打字（還沒打字就看送出的時間）；中途離開 App 就不算（core.js 的 isSlow）
+  const t0 = performance.now(); let think = 0, away = false;
+  const leave = () => { if (!inp.isConnected) document.removeEventListener('visibilitychange', leave); else if (document.hidden && !think) away = true; };
+  document.addEventListener('visibilitychange', leave);
+  const began = () => { if (!think) think = performance.now() - t0; };
+  inp.addEventListener('compositionstart', began);
+  inp.addEventListener('input', began);
   // 用輸入法組字時（底下有虛線）先不更新空格和預覽，組完再一次更新：
   // 組字中一直改畫面，電腦的日文輸入法可能會把還沒組好的拼音直接送出（變成「nいgい」）
   let composing = false;
@@ -4709,11 +4746,12 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
   };
   const finish = (res, shown) => {
     answered = true;
-    R.done = true;
-    tickProg(host);
     const ok = res !== 'wrong';
-    if (ok) R.right++;
-    record(w, 'fill', ok, src);
+    const again = markRound(R, w, ok, host);
+    tickProg(host);
+    began(); document.removeEventListener('visibilitychange', leave);
+    const slow = ok && src === 'due' && !again && isSlow(think, away);
+    record(w, 'fill', ok, src, { again, slow });
     ok ? Sfx.ok() : Sfx.ng(); buzz(ok);
     q.reveal(blank);
     blank.classList.add(ok ? 'ok' : 'ng');
@@ -4727,7 +4765,7 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
       ${!ok ? q.correct(inp.value, shown) : ''}
       ${!ok && !shown && q.other ? q.other(inp.value) : ''}
       ${learnedNow ? `<div class="meta">已學會，明天（${r.due.slice(5).replace('-', '/')}）會出現在到期複習。</div>` : ''}
-      ${ok && src === 'due' ? `<div class="meta">下次複習：${r.due.slice(5).replace('-', '/')}</div>` : ''}
+      ${ok && src === 'due' ? `<div class="meta">${slow ? `想了 ${Math.round(think / 1000)} 秒才開始寫，這次先不拉長間隔。` : ''}下次複習：${r.due.slice(5).replace('-', '/')}</div>` : ''}
       ${q.wordRow()}
       ${exampleBlock(w)}
     </div>`;
@@ -5023,7 +5061,7 @@ const VerbTip = {
     const slot = this.slotOf(host);
     const h = host.scrollHeight - (slot && !slot.hidden ? slot.offsetHeight + 16 : 0) - (parseFloat(host.style.paddingTop) || 0);
     if (Math.abs(h - this.lastH) <= 2) return;
-    const answered = (Quiz.active && Quiz.active.answered && host.contains(Quiz.active.host)) || !!host.querySelector('#fillIn[readonly]');
+    const answered = (Quiz.active && Quiz.active.answered && host.contains(Quiz.active.host)) || !!host.querySelector('#fillIn[readonly], .fc-back[data-flipped]');   // 字卡按了「看意思」也算
     if (h > this.lastH && answered) { if (!host.style.paddingTop) this.layout(true); return; }
     this.layout();
   },
@@ -5181,7 +5219,7 @@ const PAGE = {
         renderChoice(host, {
           head, promptHTML: `<div class="mid" lang="${LC.id}">${esc(q.subj)} ＋ ${esc(w.word)}</div><span class="meta">${esc(q.label || (q.tense === 'passato' ? LC.pastLabel : '現在式'))}・${esc(meanPlain(w))}</span>`,
           options: q.options.map(o => ({ html: esc(o), correct: o === q.answer, lang: LC.id })),
-          onAnswer: ok => { if (ok) R.right++; R.done = true; record(w, 'mc', ok, src); },
+          onAnswer: ok => { record(w, 'mc', ok, src, { again: markRound(R, w, ok, host) }); },
           afterHTML: () => `<div class="hint"><span>正確答案：<b lang="${LC.id}">${esc(q.answer)}</b></span><button class="linkbtn" data-word="${esc(w.id)}" style="align-self:flex-start">看完整變化表</button></div>`
         }, next);
         return true;
@@ -5393,9 +5431,12 @@ function renderLib() {
           <label class="label" for="hintSel">填空的提示（第一個${P.hintUnit}、${P.hintUnit}數）</label>
           <select id="hintSel"><option value="tap"${SET.fillHint !== 'show' ? ' selected' : ''}>按「提示」才顯示</option><option value="show"${SET.fillHint === 'show' ? ' selected' : ''}>一開始就顯示</option></select>
           <div class="meta">每輪題數會套用到${P.roundTabs}。「最近學過」一輪會出完範圍內的全部字；錯題複習每輪 10 題，從以前錯過的字輪流抽，抽過的要等其他字都出過才會再出現。</div>
+          <label class="label" for="flipSel">字卡的意思</label>
+          <select id="flipSel"><option value="on"${SET.flip !== 'off' ? ' selected' : ''}>先遮住，按了才顯示</option><option value="off"${SET.flip === 'off' ? ' selected' : ''}>直接顯示</option></select>
+          <div class="meta">先自己想一下意思再看答案，會比直接看記得牢。</div>
           <label class="label" for="dueCapSel">每天到期複習最多幾個字</label>
-          <select id="dueCapSel">${DUE_CAPS.map(n => `<option value="${n}"${String(SET.dueCap || 30) === String(n) ? ' selected' : ''}>${n === 'all' ? '不限' : n + ' 個'}</option>`).join('')}</select>
-          <div class="meta">到期的字很多時，先出到期最久的；今天沒做到的明天接著做。答錯一次只降兩級，不會整個重來。</div>
+          <select id="dueCapSel">${DUE_CAPS.map(n => `<option value="${n}"${String(SET.dueCap || DUE_DEF) === String(n) ? ' selected' : ''}>${n === 'all' ? '不限' : n + ' 個'}</option>`).join('')}</select>
+          <div class="meta">到期的字很多時，先出最容易忘的（剛學的、晚很多天的）；今天沒做到的明天接著做。每天學 10 個新字，大約要選 50 個才不會一直積。答錯一次只降兩級，不會整個重來；想超過 10 秒才答對，下次間隔不會拉長。</div>
           <label class="label" for="goalSel">每日目標</label>
           <select id="goalSel">${GOAL_OPTS.map(n => `<option value="${n}"${goalN() === n ? ' selected' : ''}>${n} 題</option>`).join('')}</select>
           <div class="meta">上方「今日」的目標題數（單選不算）。連勝只要一天做 ${STREAK_MIN} 題就算，跟目標無關。</div>
@@ -5444,6 +5485,7 @@ function renderLib() {
   renderVoiceBox(); renderAuthBox();
   $('#roundSel').onchange = e => { SET.round = e.target.value === 'all' ? 'all' : Number(e.target.value); saveSet(); mcRound = null; fillRound = null; deck = null; if (P.resetRounds) P.resetRounds(); toast(SET.round === 'all' ? '每輪：全部' : `每輪 ${SET.round} 題`); };
   $('#dueCapSel').onchange = e => { SET.dueCap = e.target.value === 'all' ? 'all' : Number(e.target.value); saveSet(); fillRound = null; toast(SET.dueCap === 'all' ? '到期複習：不限' : `到期複習：每天最多 ${SET.dueCap} 個`); };
+  $('#flipSel').onchange = e => { SET.flip = e.target.value; saveSet(); toast(SET.flip === 'off' ? '字卡的意思：直接顯示' : '字卡的意思：先遮住'); };
   $('#goalSel').onchange = e => { SET.goal = Number(e.target.value); saveSet(); renderGoal(); toast(`每日目標：${SET.goal} 題`); };
   $('#vtipSel').onchange = e => { SET.vtip = e.target.value; saveSet(); toast(SET.vtip === 'off' ? '動詞變化：不顯示' : '動詞變化：顯示'); };
   $('#useSel').onchange = e => { SET.use = e.target.value; saveSet(); if (SET.use === 'off') Usage.clear(); toast(SET.use === 'off' ? '功能使用次數：不傳送' : '功能使用次數：傳送給開發者'); };
@@ -5886,7 +5928,7 @@ PAGE.tour = {
     { t: `歡迎使用${LC.name} ${LC.level}`, d: LC.tourIntro || `從字母和發音開始，學${LC.name} ${LC.level} 的單字和文法。用 30 秒認識每個分頁。` },
     { el: '.brand', t: '切換語言', d: '點左上角的語言名稱可以換到別的語言；也可以鎖定只學其中幾個語言，避免一次學太多。' },
     { el: '[data-tab="pron"]', tab: 'pron', t: '發音', d: LC.tourPron || '字母表點一下可以聽發音、看例字；「規則」整理拼字怎麼唸，「練習」有聽音選拼字、看拼字選讀法。' },
-    { el: '[data-tab="card"]', tab: 'card', t: '字卡：挑要學的字', d: '新字一張一張看：已經會的按「已經會了」，想練的按「列入考題」，之後單選和填空就會出這些字。' },
+    { el: '[data-tab="card"]', tab: 'card', t: '字卡：挑要學的字', d: '新字一張一張看：先想想意思再按「看意思」。已經會的按「已經會了」，想練的按「列入考題」，之後單選和填空就會出這些字。' },
     { el: '[data-tab="mc"]', tab: 'mc', t: '單選', d: `${MC_MODES.map(m => m[1]).join('、')}，左上角可以換題型和題目來源。` },
     { el: '[data-tab="fill"]', tab: 'fill', t: '填空', d: '看例句打出空格裡的字，答對才算「已學會」，之後照時間排到期複習。' + (LC.tourFill || '') },
     { el: '[data-tab="gram"]', tab: 'gram', t: '文法', d: '文法分成好幾關，照順序學：每個文法點有說明、拆開的範例和練習題，答對八成就過關。下面還有詞性變化規則。' },
@@ -6108,7 +6150,7 @@ const Pop = {
         head: '',
         promptHTML: spec ? spec.prompt : W.prompt(w, q.mode),
         options: spec ? spec.options : opts.map(o => Object.assign(W.option(o, q.mode), { correct: o.id === w.id })),
-        onAnswer: ok => { record(w, 'mc', ok, src); answered(ok); },
+        onAnswer: (ok, n) => { record(w, 'mc', ok, src, { cf: ok || !opts ? '' : opts[n].id }); answered(ok); },
         afterHTML: () => spec ? spec.after : W.after(w),
         noAuto: isLast()
       }, go);
