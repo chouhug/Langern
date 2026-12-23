@@ -92,6 +92,18 @@ function applyAnswer(rec, mode, correct, source, today, now, opt = {}) {
   return rec;
 }
 
+// ---- 今天要做的到期複習 ----
+// 做不完時誰先：看「晚了幾天」佔原本間隔的比例。剛學的字（間隔 1 天）晚一天就快忘光，間隔 60 天的字晚一天幾乎沒差，
+// 所以剛學的先出；間隔長的晚太久，比例變大後也會輪到，不會永遠排不到。同分時到期早的先出
+function dueUrgency(rec, today) {
+  const late = Math.max(0, Math.round((Date.parse(today) - Date.parse(rec.due)) / 864e5));
+  return (late + 1) / SRS[Math.min(rec.lv || 0, SRS.length - 1)];
+}
+function sortDue(list, getRec, today) {
+  return list.map(w => { const r = getRec(w.id); return { w, u: dueUrgency(r, today), due: r.due }; })
+    .sort((a, b) => b.u - a.u || (a.due < b.due ? -1 : a.due > b.due ? 1 : 0)).map(x => x.w);
+}
+
 // ---- 出題：先錯題，再作答次數少的，同分隨機；選好再打亂 ----
 // randomOnly（錯題複習）：照上次在錯題複習出現的時間由舊到新輪流抽
 function pickRound(items, getRec, mode, size, randomOnly) {

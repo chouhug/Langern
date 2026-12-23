@@ -3986,15 +3986,16 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 const POS_FILTERS = [['all', '全部'], ['n', '名詞'], ['v', '動詞'], ['adj', '形容詞'], ['o', '其他']];
 const posOK = w => UI.pos === 'all' || w.pg === UI.pos;
 const wrongOf = (id, m) => (getRec(id).w || {})[m] || 0;
-// 今天要做的到期複習：到期越久、等級越低的先出；每天最多 SET.dueCap 個（做過的也算在內）
+// 今天要做的到期複習：最容易忘的先出（core.js 的 sortDue）；每天最多 SET.dueCap 個（做過的也算在內）
 const DUE_CAPS = [10, 20, 30, 50, 'all'];
-const dueCap = () => SET.dueCap === 'all' ? Infinity : (Number(SET.dueCap) || 30);
+const DUE_DEF = 50;   // 沒選過時的上限：每天學 10 個新字，穩定後每天大約要複習 40 個，30 會一直積
+const dueCap = () => SET.dueCap === 'all' ? Infinity : (Number(SET.dueCap) || DUE_DEF);
 function dueAll() { const t = today(); return WORDS.filter(w => { const r = getRec(w.id); return r.s === 'learned' && r.due && r.due <= t; }); }
 function dueToday() {
   const t = today();
   const done = WORDS.filter(w => getRec(w.id).dd === t).length;
   const left = Math.max(0, dueCap() - done);
-  const list = dueAll().sort((a, b) => { const x = getRec(a.id), y = getRec(b.id); return x.due < y.due ? -1 : x.due > y.due ? 1 : (x.lv || 0) - (y.lv || 0); });
+  const list = sortDue(dueAll(), getRec, t);
   return new Set(list.slice(0, left).map(w => w.id));
 }
 function wordPool(src) {
@@ -5367,8 +5368,8 @@ function renderLib() {
           <select id="flipSel"><option value="on"${SET.flip !== 'off' ? ' selected' : ''}>先遮住，按了才顯示</option><option value="off"${SET.flip === 'off' ? ' selected' : ''}>直接顯示</option></select>
           <div class="meta">先自己想一下意思再看答案，會比直接看記得牢。</div>
           <label class="label" for="dueCapSel">每天到期複習最多幾個字</label>
-          <select id="dueCapSel">${DUE_CAPS.map(n => `<option value="${n}"${String(SET.dueCap || 30) === String(n) ? ' selected' : ''}>${n === 'all' ? '不限' : n + ' 個'}</option>`).join('')}</select>
-          <div class="meta">到期的字很多時，先出到期最久的；今天沒做到的明天接著做。答錯一次只降兩級，不會整個重來。</div>
+          <select id="dueCapSel">${DUE_CAPS.map(n => `<option value="${n}"${String(SET.dueCap || DUE_DEF) === String(n) ? ' selected' : ''}>${n === 'all' ? '不限' : n + ' 個'}</option>`).join('')}</select>
+          <div class="meta">到期的字很多時，先出最容易忘的（剛學的、晚很多天的）；今天沒做到的明天接著做。每天學 10 個新字，大約要選 50 個才不會一直積。答錯一次只降兩級，不會整個重來。</div>
           <label class="label" for="goalSel">每日目標</label>
           <select id="goalSel">${GOAL_OPTS.map(n => `<option value="${n}"${goalN() === n ? ' selected' : ''}>${n} 題</option>`).join('')}</select>
           <div class="meta">上方「今日」的目標題數（單選不算）。連勝只要一天做 ${STREAK_MIN} 題就算，跟目標無關。</div>
