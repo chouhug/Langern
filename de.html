@@ -4863,6 +4863,13 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
   </div>`;
   const inp = $('#fillIn', host), blank = $('#blank', host);
   let answered = false;
+  // 想了多久：題目出現 → 開始打字（還沒打字就看送出的時間）；中途離開 App 就不算（core.js 的 isSlow）
+  const t0 = performance.now(); let think = 0, away = false;
+  const leave = () => { if (!inp.isConnected) document.removeEventListener('visibilitychange', leave); else if (document.hidden && !think) away = true; };
+  document.addEventListener('visibilitychange', leave);
+  const began = () => { if (!think) think = performance.now() - t0; };
+  inp.addEventListener('compositionstart', began);
+  inp.addEventListener('input', began);
   // 用輸入法組字時（底下有虛線）先不更新空格和預覽，組完再一次更新：
   // 組字中一直改畫面，電腦的日文輸入法可能會把還沒組好的拼音直接送出（變成「nいgい」）
   let composing = false;
@@ -4880,7 +4887,9 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
     const ok = res !== 'wrong';
     const again = markRound(R, w, ok, host);
     tickProg(host);
-    record(w, 'fill', ok, src, { again });
+    began(); document.removeEventListener('visibilitychange', leave);
+    const slow = ok && src === 'due' && !again && isSlow(think, away);
+    record(w, 'fill', ok, src, { again, slow });
     ok ? Sfx.ok() : Sfx.ng(); buzz(ok);
     q.reveal(blank);
     blank.classList.add(ok ? 'ok' : 'ng');
@@ -4894,7 +4903,7 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
       ${!ok ? q.correct(inp.value, shown) : ''}
       ${!ok && !shown && q.other ? q.other(inp.value) : ''}
       ${learnedNow ? `<div class="meta">已學會，明天（${r.due.slice(5).replace('-', '/')}）會出現在到期複習。</div>` : ''}
-      ${ok && src === 'due' ? `<div class="meta">下次複習：${r.due.slice(5).replace('-', '/')}</div>` : ''}
+      ${ok && src === 'due' ? `<div class="meta">${slow ? `想了 ${Math.round(think / 1000)} 秒才開始寫，這次先不拉長間隔。` : ''}下次複習：${r.due.slice(5).replace('-', '/')}</div>` : ''}
       ${q.wordRow()}
       ${exampleBlock(w)}
     </div>`;
@@ -5565,7 +5574,7 @@ function renderLib() {
           <div class="meta">先自己想一下意思再看答案，會比直接看記得牢。</div>
           <label class="label" for="dueCapSel">每天到期複習最多幾個字</label>
           <select id="dueCapSel">${DUE_CAPS.map(n => `<option value="${n}"${String(SET.dueCap || DUE_DEF) === String(n) ? ' selected' : ''}>${n === 'all' ? '不限' : n + ' 個'}</option>`).join('')}</select>
-          <div class="meta">到期的字很多時，先出最容易忘的（剛學的、晚很多天的）；今天沒做到的明天接著做。每天學 10 個新字，大約要選 50 個才不會一直積。答錯一次只降兩級，不會整個重來。</div>
+          <div class="meta">到期的字很多時，先出最容易忘的（剛學的、晚很多天的）；今天沒做到的明天接著做。每天學 10 個新字，大約要選 50 個才不會一直積。答錯一次只降兩級，不會整個重來；想超過 10 秒才答對，下次間隔不會拉長。</div>
           <label class="label" for="goalSel">每日目標</label>
           <select id="goalSel">${GOAL_OPTS.map(n => `<option value="${n}"${goalN() === n ? ' selected' : ''}>${n} 題</option>`).join('')}</select>
           <div class="meta">上方「今日」的目標題數（單選不算）。連勝只要一天做 ${STREAK_MIN} 題就算，跟目標無關。</div>

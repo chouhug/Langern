@@ -51,6 +51,7 @@ const SRS = [1, 3, 7, 14, 30, 60];
 const spread = n => n < 7 ? n : Math.max(1, n + Math.round((Math.random() * 0.3 - 0.15) * n));
 function blankRec() { return { s: 'new', n: 0, w: {}, lv: 0, due: '', st: 0, t: 0 }; }
 // 只有填空（日文還有五十音）答對才算學會；到期複習答對才延長間隔；學會的字答錯降兩級
+// opt.slow：想很久才答對（見 isSlow）。到期複習時不升級，照同樣的間隔再考一次
 // opt.again：這一輪答錯過、又再考一次的字（見 redoLater）。第一次答錯已經降級了，再考又錯不會一直往下降
 function applyAnswer(rec, mode, correct, source, today, now, opt = {}) {
   rec = JSON.parse(JSON.stringify(rec || blankRec()));
@@ -75,7 +76,7 @@ function applyAnswer(rec, mode, correct, source, today, now, opt = {}) {
   if (mode === 'fill') {
     if (correct) {
       if (rec.s === 'learned') {
-        if (source === 'due' && rec.due && rec.due <= today) { rec.lv = Math.min((rec.lv || 0) + 1, SRS.length - 1); rec.due = addDays(today, spread(SRS[rec.lv])); }
+        if (source === 'due' && rec.due && rec.due <= today) { if (!opt.slow) rec.lv = Math.min((rec.lv || 0) + 1, SRS.length - 1); rec.due = addDays(today, spread(SRS[rec.lv || 0])); }
       } else if (rec.s !== 'excluded') learn();
     } else if (rec.s === 'learned') reset();
   }
@@ -92,6 +93,11 @@ function applyAnswer(rec, mode, correct, source, today, now, opt = {}) {
   }
   return rec;
 }
+
+// ---- 想太久 ----
+// 填空從題目出現到開始打字超過 SLOW_MS 算想很久（打字時間不算）；超過 SLOW_MAX 多半是去做別的事，不算
+const SLOW_MS = 10000, SLOW_MAX = 90000;
+const isSlow = (ms, away) => !away && ms >= SLOW_MS && ms <= SLOW_MAX;
 
 // ---- 今天要做的到期複習 ----
 // 做不完時誰先：看「晚了幾天」佔原本間隔的比例。剛學的字（間隔 1 天）晚一天就快忘光，間隔 60 天的字晚一天幾乎沒差，
