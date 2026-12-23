@@ -51,7 +51,8 @@ const SRS = [1, 3, 7, 14, 30, 60];
 const spread = n => n < 7 ? n : Math.max(1, n + Math.round((Math.random() * 0.3 - 0.15) * n));
 function blankRec() { return { s: 'new', n: 0, w: {}, lv: 0, due: '', st: 0, t: 0 }; }
 // 只有填空（日文還有五十音）答對才算學會；到期複習答對才延長間隔；學會的字答錯降兩級
-function applyAnswer(rec, mode, correct, source, today, now) {
+// opt.again：這一輪答錯過、又再考一次的字（見 redoLater）。第一次答錯已經降級了，再考又錯不會一直往下降
+function applyAnswer(rec, mode, correct, source, today, now, opt = {}) {
   rec = JSON.parse(JSON.stringify(rec || blankRec()));
   rec.w = rec.w || {};
   rec.n = (rec.n || 0) + 1;
@@ -68,7 +69,7 @@ function applyAnswer(rec, mode, correct, source, today, now) {
 
   const learn = () => { rec.s = 'learned'; rec.lv = 0; rec.due = addDays(today, SRS[0]); };
   // 學會的字答錯：降兩級（不是直接打回第一級），避免複習量一下子爆掉
-  const reset = () => { rec.lv = Math.max(0, (rec.lv || 0) - 2); rec.due = addDays(today, SRS[rec.lv]); };
+  const reset = () => { if (opt.again) return; rec.lv = Math.max(0, (rec.lv || 0) - 2); rec.due = addDays(today, SRS[rec.lv]); };
 
   if (mode === 'fill') {
     if (correct) {
@@ -101,6 +102,20 @@ function pickRound(items, getRec, mode, size, randomOnly) {
   const scored = items.map(it => { const r = getRec(it.id) || blankRec(); return { it, wrong: (r.w && r.w[mode]) ? 0 : 1, n: r.n || 0, rnd: Math.random() }; });
   scored.sort((a, b) => a.wrong - b.wrong || a.n - b.n || a.rnd - b.rnd);
   return shuffle(scored.slice(0, size).map(x => x.it));
+}
+
+// ---- 答錯的字，同一輪隔幾題再考 ----
+// 答錯後插到 3～5 題之後（剩下的題目不夠就排最後），直到答對為止；同一個字一輪最多再考 REDO_MAX 次，免得卡住。
+// R.first：這一輪原本幾題（成績用第一次作答算）；R.redo[id]：答錯幾次
+const REDO_MAX = 3;
+const isRedo = (R, id) => !!(R.redo && R.redo[id]);
+function redoLater(R, item) {
+  R.first = R.first || R.queue.length;
+  R.redo = R.redo || {};
+  const n = R.redo[item.id] = (R.redo[item.id] || 0) + 1;
+  if (n > REDO_MAX) return false;
+  R.queue.splice(Math.min(R.idx + 4 + Math.floor(Math.random() * 3), R.queue.length), 0, item);
+  return true;
 }
 
 // 「錯題・全部」混著單選錯和填空錯的字：不能照某一種模式排優先（另一種會一直抽不到），整堆隨機抽

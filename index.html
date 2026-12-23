@@ -3069,9 +3069,9 @@ function bumpDay() {
   renderGoal();
   dayToast(d);   // 達到連勝門檻或每日目標時提示（shared/streak.js）
 }
-function record(item, mode, correct, source) {
+function record(item, mode, correct, source, opt) {
   const old = getRec(item.id), now = Date.now();
-  const rec = applyAnswer(old, mode, correct, source, today(), now);
+  const rec = applyAnswer(old, mode, correct, source, today(), now, opt);
   // 舊紀錄沒有 q：用作答前的時間補上，之後作答不再讓它變成「最近學過」
   if (!rec.q && WMAP[item.id] && (rec.s === 'queued' || rec.s === 'learned')) rec.q = (old.s === 'queued' || old.s === 'learned') && old.t ? old.t : now;
   S.items[item.id] = rec;
@@ -3890,7 +3890,7 @@ function nextKanaQ() {
 function roundDone(host, R, again) {
   Quiz.active = null;
   Sfx.done();
-  host.innerHTML = `<div class="card empty"><p style="color:var(--fg);font-size:18px;font-weight:700">這一輪完成了</p><p>答對 ${R.right} / ${R.queue.length} 題</p><button class="btn solid" id="again">再來一輪</button></div>`;
+  host.innerHTML = `<div class="card empty"><p style="color:var(--fg);font-size:18px;font-weight:700">這一輪完成了</p>${roundScore(R)}<button class="btn solid" id="again">再來一輪</button></div>`;
   $('#again', host).onclick = again;
 }
 
@@ -3949,7 +3949,7 @@ function renderMC() {
       ? P.recentQueue(pool)
       : UI.mcSrc === 'wrong' && wrongKind() === 'all' ? pickMixed(pool, roundSize())
       : pickRound(pool, getRec, 'mc', isRev ? REVIEW_ROUND : roundSize(), isRev);
-    mcRound = { key, mode: UI.mcMode, queue, idx: 0, total: pool.length, src: UI.mcSrc, pos: UI.pos, right: 0 };
+    mcRound = { key, mode: UI.mcMode, queue, idx: 0, total: pool.length, src: UI.mcSrc, pos: UI.pos, right: 0, canRedo: true };
   }
   P.start();
 }
@@ -3993,6 +3993,20 @@ function emptyWords(host, src) {
   host.innerHTML = `<div class="card empty"><p>${m[0]}</p>${posNote}<button class="btn solid" id="emptyGo">${m[1]}</button></div>`;
   $('#emptyGo', host).onclick = m[2];
 }
+// 答完一題（單選、填空、聽寫共用）：算成績、答錯的字排到後面再考（core.js 的 redoLater）。回傳這題是不是再考的。
+// 成績只算第一次作答；突擊測驗的 R 沒有 canRedo，不會再考。要在 tickProg 之前呼叫，「剩 N」才會對
+function markRound(R, w, ok, host) {
+  const again = isRedo(R, w.id);
+  R.done = true;
+  if (ok && !again) R.right++;
+  if (!ok && R.canRedo && redoLater(R, w)) { const p = host && host.querySelector('.qprog[data-n]'); if (p) p.dataset.n = R.queue.length; }
+  return again;
+}
+// 一輪結束的成績
+function roundScore(R) {
+  const k = Object.keys(R.redo || {}).length;
+  return `<p>答對 ${R.right} / ${R.first || R.queue.length} 題</p>${k ? `<p class="meta">答錯的 ${k} 個字，這一輪已經再考過了</p>` : ''}`;
+}
 function nextMCQ() {
   const R = mcRound, host = $('#mcq'); if (!R || !host) return;   // 自動跳下一題前範圍被換掉了（R 已清空）
   if (R.idx >= R.queue.length) return roundDone(host, R, () => { mcRound = null; renderMC(); });
@@ -4008,7 +4022,7 @@ function nextMCQ() {
     head,
     promptHTML: W.prompt(w, mode),
     options: opts.map(o => Object.assign(W.option(o, mode), { correct: o.id === w.id })),
-    onAnswer: ok => { if (ok) R.right++; R.done = true; record(w, 'mc', ok, src); },
+    onAnswer: ok => { record(w, 'mc', ok, src, { again: markRound(R, w, ok, host) }); },
     afterHTML: () => W.after(w)
   }, next);
   if (W.speak) W.speak(w, mode);
@@ -4027,7 +4041,7 @@ function nextReadQ(R, w) {
     head: `<div class="qhead">${progressLine(R, R.total)}</div>`,
     promptHTML: `<div class="big read-q" lang="ja">${esc(w.word)}</div><span class="meta">選出正確的讀音</span>`,
     options: opts.map(r => ({ html: `<span lang="ja">${esc(r)}</span>`, cls: 'ja', correct: r === w.reading })),
-    onAnswer: ok => { if (ok) R.right++; R.done = true; record(w, 'mc', ok, src); },
+    onAnswer: ok => { record(w, 'mc', ok, src, { again: markRound(R, w, ok, host) }); },
     afterHTML: () => `<div class="example"><div class="row" style="gap:12px;align-items:center"><span class="ja" style="font-size:24px">${wordHTML(w)}</span><span>${meanW(w)}</span>${iconPlay(w.reading, '播放單字')}</div>${exampleBlock(w)}</div>`
   }, () => { R.idx++; R.done = false; nextMCQ(); });
 }
@@ -4350,7 +4364,7 @@ function renderFill() {
     const pool = srcPool(UI.fillSrc);
     if (!pool.length) return emptyWords($('#fq'), UI.fillSrc);
     const isRev = UI.fillSrc === 'fillReview';
-    fillRound = { queue: UI.fillSrc === 'recent' ? P.recentQueue(pool) : pickRound(pool, getRec, 'fill', isRev ? REVIEW_ROUND : roundSize(), isRev), idx: 0, total: pool.length, src: UI.fillSrc, pos: UI.pos, right: 0 };
+    fillRound = { queue: UI.fillSrc === 'recent' ? P.recentQueue(pool) : pickRound(pool, getRec, 'fill', isRev ? REVIEW_ROUND : roundSize(), isRev), idx: 0, total: pool.length, src: UI.fillSrc, pos: UI.pos, right: 0, canRedo: true };
   }
   nextFillQ();
 }
@@ -4384,11 +4398,10 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
   };
   const finish = (res, shown) => {
     answered = true;
-    R.done = true;
-    tickProg(host);
     const ok = res !== 'wrong';
-    if (ok) R.right++;
-    record(w, 'fill', ok, src);
+    const again = markRound(R, w, ok, host);
+    tickProg(host);
+    record(w, 'fill', ok, src, { again });
     ok ? Sfx.ok() : Sfx.ng(); buzz(ok);
     q.reveal(blank);
     blank.classList.add(ok ? 'ok' : 'ng');
@@ -4480,7 +4493,7 @@ function renderDict() {
     if (valid && dictRound.queue.length && dictRound.idx >= dictRound.queue.length) return roundDone($('#fq'), dictRound, () => { dictRound = null; renderFill(); });
     const pool = dictPool(UI.dictSrc);
     if (!pool.length) return emptyWords($('#fq'), UI.dictSrc);
-    dictRound = { queue: UI.dictSrc === 'recent' ? recentQueue(pool) : pickRound(pool, getRec, 'dict', roundSize(), UI.dictSrc === 'dictWrong'), idx: 0, total: pool.length, src: UI.dictSrc, pos: UI.pos, right: 0 };
+    dictRound = { queue: UI.dictSrc === 'recent' ? recentQueue(pool) : pickRound(pool, getRec, 'dict', roundSize(), UI.dictSrc === 'dictWrong'), idx: 0, total: pool.length, src: UI.dictSrc, pos: UI.pos, right: 0, canRedo: true };
   }
   nextDictQ();
 }
@@ -4523,10 +4536,10 @@ function nextDictQ(keepFocus) {
   inp.addEventListener('input', e => { if (!composing && !e.isComposing) showPrev(); });
   const target = { ans: w.word, ansR: w.reading, word: w.word, reading: w.reading, romaji: w.romaji };
   const finish = (ok, shown) => {
-    answered = true; R.done = true;
+    answered = true;
+    const again = markRound(R, w, ok, host);
     tickProg(host);
-    if (ok) R.right++;
-    record(w, 'dict', ok, src);
+    record(w, 'dict', ok, src, { again });
     ok ? Sfx.ok() : Sfx.ng(); buzz(ok);
     inp.readOnly = true;
     $('#fillGo').textContent = '下一題';

@@ -324,6 +324,7 @@ R(/^下一個：(.+)$/, (m, x) => `Next: ${tc(x)}`);
 R(/^已過關 (\d+) \/ (\d+)$/, 'Passed $1 / $2');
 R(/^完成上一關就會打開・先偷看這關的 (\d+) 個文法$/, 'Opens when you finish the previous stage · peek at its $1 grammar points');
 R(/^練習題答對 (\d+) 題就過關$/, 'Get $1 right to pass');
+R(/^答錯的 (\d+) 個字，這一輪已經再考過了$/, 'Missed words asked again this round: $1');
 R(/^答對 (\d+) 題才算過關。(.*)$/, (m, n, x) => `You need ${n} right to pass. ${x ? tc(x) : ''}`.trim());
 R(/^全對，(.+)$/, (m, x) => `Perfect! ${tc(x)}`);
 R(/^第 (\d+) 關完成！第 (\d+) 關打開了$/, 'Stage $1 complete! Stage $2 is open');
