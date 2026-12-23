@@ -56,6 +56,7 @@ function applyAnswer(rec, mode, correct, source, today, now, opt = {}) {
   rec = JSON.parse(JSON.stringify(rec || blankRec()));
   rec.w = rec.w || {};
   rec.n = (rec.n || 0) + 1;
+  if (!correct && opt.cf) rec.cf = [opt.cf, ...(rec.cf || []).filter(x => x !== opt.cf)].slice(0, 3);   // 單選選錯成哪個字：之後拿它當選項
   rec.t = now;
   // w：1＝錯題（現在還不會）、2＝以前錯過（錯題複習會輪流抽）
   // 答錯 → 錯題；答對一次 → 離開錯題，留在錯題複習；錯題複習答錯 → 回到錯題
@@ -129,6 +130,40 @@ function redoLater(R, item) {
   R.queue.splice(Math.min(R.idx + 4 + Math.floor(Math.random() * 3), R.queue.length), 0, item);
   return true;
 }
+
+// ---- 單選的錯誤選項：挑容易搞混的 ----
+// 兩個寫法有多像（0～1）：改幾個字母會變成對方
+function likeness(a, b) {
+  if (!a || !b) return 0;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0]; row[0] = i;
+    for (let j = 1; j <= b.length; j++) { const t = row[j]; row[j] = Math.min(t + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; }
+  }
+  return 1 - row[b.length] / Math.max(a.length, b.length);
+}
+const KANJI = /[\u3400-\u9fff々]/;
+// 回傳最多 max 個「最容易和 target 搞混」的字：以前選錯過的（rec.cf）優先，再來是長得像或讀音像的；學過的字加一點分。
+// forms(w)：拿來比的寫法（日文：漢字和假名；其他語言：去掉重音的字）；usable(w)：可以當選項（意思不能相同或包含）
+const HARD_MIN = 0.5;
+function hardOptions(target, words, getRec, { forms, usable, max = 2 }) {
+  const cf = (getRec(target.id) || {}).cf || [], tf = forms(target);
+  const seen = w => { const s = (getRec(w.id) || {}).s; return s === 'queued' || s === 'learned'; };
+  const out = cf.map(id => words.find(w => w.id === id)).filter(w => w && w.id !== target.id && usable(w));
+  const scored = [];
+  for (const w of words) {
+    if (w.id === target.id || w.pg !== target.pg || cf.includes(w.id)) continue;
+    const f = forms(w);
+    let s = 0;
+    tf.forEach((x, i) => { s = Math.max(s, likeness(x, f[i])); });
+    if (s < 0.6 && [...tf[0]].some(c => KANJI.test(c) && f[0].includes(c))) s = 0.6;   // 有一樣的漢字
+    if (s >= HARD_MIN && usable(w)) scored.push({ w, s: s + (seen(w) ? 0.2 : 0) + Math.random() * 0.25 });
+  }
+  scored.sort((a, b) => b.s - a.s);
+  return out.concat(scored.map(x => x.w)).slice(0, max);
+}
+// 一個意思包含另一個（讀／讀完、開／打開）：當選項會模稜兩可
+const meaningOverlap = (A, B) => A.some(x => B.some(y => x.includes(y) || y.includes(x)));
 
 // 「錯題・全部」混著單選錯和填空錯的字：不能照某一種模式排優先（另一種會一直抽不到），整堆隨機抽
 function pickMixed(items, size) { return shuffle(shuffle(items.slice()).slice(0, size)); }

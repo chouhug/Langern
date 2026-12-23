@@ -4581,6 +4581,9 @@ function pickWordDistractors(target, qmode, n = 3) {
   const ok = w => w.id !== target.id && w.word !== target.word && w.title !== target.title && !sameMeaning(w.zh, target.zh) && !sameMeaning(w.en, target.en);
   const chosen = [];
   const accept = w => { if (chosen.length >= n) return; if (chosen.some(c => c.title === w.title || sameMeaning(c.zh, w.zh) || sameMeaning(c.en, w.en))) return; chosen.push(w); };
+  // 先放最多兩個容易搞混的（core.js 的 hardOptions），剩下的照舊隨機
+  const mk = meaningKeys(target.zh);
+  hardOptions(target, WORDS, getRec, { forms: w => [IT.stripAccents(w.word).toLowerCase()], usable: w => ok(w) && !meaningOverlap(mk, meaningKeys(w.zh)) }).forEach(accept);
   shuffle(WORDS.filter(w => w.pg === target.pg && ok(w))).forEach(accept);
   if (chosen.length < n) shuffle(WORDS.filter(ok)).forEach(accept);
   return chosen;
@@ -4844,7 +4847,7 @@ function nextMCQ() {
     head,
     promptHTML: W.prompt(w, mode),
     options: opts.map(o => Object.assign(W.option(o, mode), { correct: o.id === w.id })),
-    onAnswer: ok => { record(w, 'mc', ok, src, { again: markRound(R, w, ok, host) }); },
+    onAnswer: (ok, i) => { record(w, 'mc', ok, src, { again: markRound(R, w, ok, host), cf: ok ? '' : opts[i].id }); },
     afterHTML: () => W.after(w)
   }, next);
   if (W.speak) W.speak(w, mode);
@@ -6495,7 +6498,7 @@ const Pop = {
         head: '',
         promptHTML: spec ? spec.prompt : W.prompt(w, q.mode),
         options: spec ? spec.options : opts.map(o => Object.assign(W.option(o, q.mode), { correct: o.id === w.id })),
-        onAnswer: ok => { record(w, 'mc', ok, src); answered(ok); },
+        onAnswer: (ok, n) => { record(w, 'mc', ok, src, { cf: ok || !opts ? '' : opts[n].id }); answered(ok); },
         afterHTML: () => spec ? spec.after : W.after(w),
         noAuto: isLast()
       }, go);

@@ -1989,13 +1989,15 @@ function kanaLen(s) { return [...normKana(s)].length; }
 // 日期、作答規則 applyAnswer、複習間隔、出題 pickRound：在 core.js（和其他語言頁共用）
 
 // ---- 單字選擇題的錯誤選項 ----
-function pickWordDistractors(target, all, qmode, n = 3) {
+// hard：優先放的字（容易搞混的，app.js 的 hardJa）
+function pickWordDistractors(target, all, qmode, n = 3, hard = []) {
   const ok = w => w.id !== target.id && w.word !== target.word && !sameMeaning(w.zh, target.zh) && !(w.en && target.en && sameMeaning(w.en, target.en))
     && !(qmode === 'listen' && normKana(w.reading) === normKana(target.reading))
     && !(qmode === 'zh2jp' && w.zh === target.zh);
   const same = shuffle(all.filter(w => w.pg === target.pg && ok(w)));
   const chosen = [];
   const accept = w => { if (chosen.length >= n) return; if (chosen.some(c => c.word === w.word || sameMeaning(c.zh, w.zh) || (c.en && w.en && sameMeaning(c.en, w.en)) || (qmode === 'listen' && normKana(c.reading) === normKana(w.reading)))) return; chosen.push(w); };
+  hard.filter(ok).forEach(accept);
   same.forEach(accept);
   if (chosen.length < n) shuffle(all.filter(ok)).forEach(accept);
   return chosen;
@@ -4028,7 +4030,7 @@ function nextMCQ() {
     head,
     promptHTML: W.prompt(w, mode),
     options: opts.map(o => Object.assign(W.option(o, mode), { correct: o.id === w.id })),
-    onAnswer: ok => { record(w, 'mc', ok, src, { again: markRound(R, w, ok, host) }); },
+    onAnswer: (ok, i) => { record(w, 'mc', ok, src, { again: markRound(R, w, ok, host), cf: ok ? '' : opts[i].id }); },
     afterHTML: () => W.after(w)
   }, next);
   if (W.speak) W.speak(w, mode);
@@ -4039,6 +4041,11 @@ function nextMCQ() {
 // ================= 漢字讀音、助詞填空 =================
 const MC_MODE_OPTS = [['jp2zh', '日→中'], ['zh2jp', '中→日'], ['listen', '聽→中'], ['read', '漢字讀音'], ['part', '助詞填空'], ['conj', '詞性變化']];
 const mcKind = m => m === 'part' ? 'part' : m === 'conj' ? 'conj' : m === 'read' ? 'read' : 'word';
+// 單選最多放兩個容易搞混的字：寫法像、讀音像、有一樣的漢字，或以前選錯過的（core.js 的 hardOptions）
+function hardJa(target) {
+  const mk = meaningKeys(target.zh);
+  return hardOptions(target, WORDS, getRec, { forms: w => [w.word, normKana(w.reading)], usable: w => w.word !== target.word && !meaningOverlap(mk, meaningKeys(w.zh)) });
+}
 function nextReadQ(R, w) {
   const host = $('#mcq');
   const src = mcRecSrc(R.src);
@@ -4733,7 +4740,7 @@ const PAGE = {
     start: () => mcRound.kind === 'part' ? nextPartQ() : mcRound.kind === 'conj' ? nextConjQ() : nextMCQ(),
     question(R, item) { if (UI.mcMode !== 'read') return false; nextReadQ(R, item); return true; },
     word: {
-      distractors: (w, mode) => pickWordDistractors(w, WORDS, mode),
+      distractors: (w, mode) => pickWordDistractors(w, WORDS, mode, 3, hardJa(w)),
       prompt: (w, mode) => mode === 'jp2zh' ? `<div class="big" lang="ja">${wordHTML(w)}</div>${romajiLine(w.romaji)}<span class="pos">${esc(w.pos)}</span>`
         : mode === 'zh2jp' ? `<div class="zh">${meanW(w)}</div><span class="pos">${esc(w.pos)}</span>`
         : `<button class="btn solid" data-say="${esc(w.reading)}" style="min-width:160px">${ICON.play}播放發音</button><span class="meta">按下按鈕聽發音，再選出意思</span>`,
@@ -6579,7 +6586,7 @@ const Pop = {
         head: '',
         promptHTML: spec ? spec.prompt : W.prompt(w, q.mode),
         options: spec ? spec.options : opts.map(o => Object.assign(W.option(o, q.mode), { correct: o.id === w.id })),
-        onAnswer: ok => { record(w, 'mc', ok, src); answered(ok); },
+        onAnswer: (ok, n) => { record(w, 'mc', ok, src, { cf: ok || !opts ? '' : opts[n].id }); answered(ok); },
         afterHTML: () => spec ? spec.after : W.after(w),
         noAuto: isLast()
       }, go);
