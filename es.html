@@ -222,6 +222,11 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 .fc .sub{text-align:center;display:flex;flex-direction:column;gap:2px}
 .fc .zh{font-size:22px;font-weight:700;text-align:center}
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:13px;border-radius:999px;padding:2px 10px;border:1px solid var(--ng);color:var(--ng)}
+.fc-back{display:flex;flex-direction:column;gap:14px}
+.fc-back[hidden]{display:none}
+.fc-flip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:120px;border:1.5px dashed var(--pri-mid);border-radius:12px;background:transparent;color:var(--pri);font:inherit;cursor:pointer}
+.fc-flip b{font-size:18px}
+.fc-flip span{font-size:14px;color:var(--muted)}
 .fcbtns{display:grid;gap:8px;grid-template-columns:1fr 1fr}
 .fcbtns .wide{grid-column:1/-1}
 
@@ -4505,6 +4510,8 @@ function formsLine(w) {
 //   afterMean(w) 意思下面（語言頁：變化形）、bind(host) 綁定上面這些的按鈕
 // 左上角也會顯示這個字幾天前開始學的（learnedAgo，shared/recent.js；新字不顯示）
 // 錯題：單選和填空的錯題合在「錯題」「錯題複習」兩個來源，選了之後「詞性」那格換成「全部／單選／填空」（UI.wrongKind，單字庫的清單也共用）
+// 先遮住意思（SET.flip，預設開）：只看到單字和喇叭，自己想一下，按「看意思」（或點卡片）才出現意思、變化和例句。
+// 先回想再看答案，比直接看記得牢。設定在「單字庫 → 設定 → 練習」
 let deck = null;
 const CARD_SRCS = [['new', '新字'], ['queued', '待考'], ['recent', '最近學過'], ['wrong', '錯題'], ['wrongReview', '錯題複習'], ['learned', '複習已學會']];
 const WRONG_KINDS = [['all', '全部'], ['mc', '單選'], ['fill', '填空']];
@@ -4569,6 +4576,7 @@ function showFlash() {
   const tags = [];
   if (r.w && r.w.mc) tags.push(`單選${r.w.mc === 1 ? '答錯' : '錯題複習中'}`);
   if (r.w && r.w.fill) tags.push(`填空${r.w.fill === 1 ? '答錯' : '錯題複習中'}`);
+  const flip = SET.flip !== 'off';
   const btns = deck.src === 'new'
     ? `<button class="btn known" data-a="known">${ICON.ok}已經會了</button><button class="btn solid" data-a="queue">列入考題</button>`
     : `<button class="btn solid wide" data-a="next">下一張</button>`;
@@ -4577,11 +4585,15 @@ function showFlash() {
     ${P.afterHead(w)}
     ${isWrong && tags.length ? `<div class="row">${tags.map(t => `<span class="tag">${ICON.ng.replace('<svg', '<svg width="14" height="14"')}${t}</span>`).join('')}</div>` : ''}
     ${P.word(w)}
+    ${flip ? `<button class="fc-flip" id="fcFlip"><b>看意思</b><span>先自己想一下</span></button>` : ''}
+    <div class="fc-back" id="fcBack"${flip ? ' hidden' : ''}>
     <div class="zh">${meanW(w)}</div>
     ${P.afterMean(w)}
     ${exampleBlock(w)}
     <div class="fcbtns">${btns}</div>
+    </div>
   </div>`;
+  if (flip) $('#fcFlip').onclick = () => { $('#fcFlip').remove(); const k = $('#fcBack'); k.dataset.flipped = '1'; k.hidden = false; const b = $('.fcbtns .solid', host); if (b && fineInput()) b.focus({ preventScroll: true }); };
   P.bind(host);
   $$('[data-a]', host).forEach(b => b.onclick = () => {
     const a = b.dataset.a;
@@ -5036,7 +5048,7 @@ const VerbTip = {
     const slot = this.slotOf(host);
     const h = host.scrollHeight - (slot && !slot.hidden ? slot.offsetHeight + 16 : 0) - (parseFloat(host.style.paddingTop) || 0);
     if (Math.abs(h - this.lastH) <= 2) return;
-    const answered = (Quiz.active && Quiz.active.answered && host.contains(Quiz.active.host)) || !!host.querySelector('#fillIn[readonly]');
+    const answered = (Quiz.active && Quiz.active.answered && host.contains(Quiz.active.host)) || !!host.querySelector('#fillIn[readonly], .fc-back[data-flipped]');   // 字卡按了「看意思」也算
     if (h > this.lastH && answered) { if (!host.style.paddingTop) this.layout(true); return; }
     this.layout();
   },
@@ -5406,6 +5418,9 @@ function renderLib() {
           <label class="label" for="hintSel">填空的提示（第一個${P.hintUnit}、${P.hintUnit}數）</label>
           <select id="hintSel"><option value="tap"${SET.fillHint !== 'show' ? ' selected' : ''}>按「提示」才顯示</option><option value="show"${SET.fillHint === 'show' ? ' selected' : ''}>一開始就顯示</option></select>
           <div class="meta">每輪題數會套用到${P.roundTabs}。「最近學過」一輪會出完範圍內的全部字；錯題複習每輪 10 題，從以前錯過的字輪流抽，抽過的要等其他字都出過才會再出現。</div>
+          <label class="label" for="flipSel">字卡的意思</label>
+          <select id="flipSel"><option value="on"${SET.flip !== 'off' ? ' selected' : ''}>先遮住，按了才顯示</option><option value="off"${SET.flip === 'off' ? ' selected' : ''}>直接顯示</option></select>
+          <div class="meta">先自己想一下意思再看答案，會比直接看記得牢。</div>
           <label class="label" for="dueCapSel">每天到期複習最多幾個字</label>
           <select id="dueCapSel">${DUE_CAPS.map(n => `<option value="${n}"${String(SET.dueCap || 30) === String(n) ? ' selected' : ''}>${n === 'all' ? '不限' : n + ' 個'}</option>`).join('')}</select>
           <div class="meta">到期的字很多時，先出到期最久的；今天沒做到的明天接著做。答錯一次只降兩級，不會整個重來。</div>
@@ -5457,6 +5472,7 @@ function renderLib() {
   renderVoiceBox(); renderAuthBox();
   $('#roundSel').onchange = e => { SET.round = e.target.value === 'all' ? 'all' : Number(e.target.value); saveSet(); mcRound = null; fillRound = null; deck = null; if (P.resetRounds) P.resetRounds(); toast(SET.round === 'all' ? '每輪：全部' : `每輪 ${SET.round} 題`); };
   $('#dueCapSel').onchange = e => { SET.dueCap = e.target.value === 'all' ? 'all' : Number(e.target.value); saveSet(); fillRound = null; toast(SET.dueCap === 'all' ? '到期複習：不限' : `到期複習：每天最多 ${SET.dueCap} 個`); };
+  $('#flipSel').onchange = e => { SET.flip = e.target.value; saveSet(); toast(SET.flip === 'off' ? '字卡的意思：直接顯示' : '字卡的意思：先遮住'); };
   $('#goalSel').onchange = e => { SET.goal = Number(e.target.value); saveSet(); renderGoal(); toast(`每日目標：${SET.goal} 題`); };
   $('#vtipSel').onchange = e => { SET.vtip = e.target.value; saveSet(); toast(SET.vtip === 'off' ? '動詞變化：不顯示' : '動詞變化：顯示'); };
   $('#useSel').onchange = e => { SET.use = e.target.value; saveSet(); if (SET.use === 'off') Usage.clear(); toast(SET.use === 'off' ? '功能使用次數：不傳送' : '功能使用次數：傳送給開發者'); };
@@ -5899,7 +5915,7 @@ PAGE.tour = {
     { t: `歡迎使用${LC.name} ${LC.level}`, d: LC.tourIntro || `從字母和發音開始，學${LC.name} ${LC.level} 的單字和文法。用 30 秒認識每個分頁。` },
     { el: '.brand', t: '切換語言', d: '點左上角的語言名稱可以換到別的語言；也可以鎖定只學其中幾個語言，避免一次學太多。' },
     { el: '[data-tab="pron"]', tab: 'pron', t: '發音', d: LC.tourPron || '字母表點一下可以聽發音、看例字；「規則」整理拼字怎麼唸，「練習」有聽音選拼字、看拼字選讀法。' },
-    { el: '[data-tab="card"]', tab: 'card', t: '字卡：挑要學的字', d: '新字一張一張看：已經會的按「已經會了」，想練的按「列入考題」，之後單選和填空就會出這些字。' },
+    { el: '[data-tab="card"]', tab: 'card', t: '字卡：挑要學的字', d: '新字一張一張看：先想想意思再按「看意思」。已經會的按「已經會了」，想練的按「列入考題」，之後單選和填空就會出這些字。' },
     { el: '[data-tab="mc"]', tab: 'mc', t: '單選', d: `${MC_MODES.map(m => m[1]).join('、')}，左上角可以換題型和題目來源。` },
     { el: '[data-tab="fill"]', tab: 'fill', t: '填空', d: '看例句打出空格裡的字，答對才算「已學會」，之後照時間排到期複習。' + (LC.tourFill || '') },
     { el: '[data-tab="gram"]', tab: 'gram', t: '文法', d: '文法分成好幾關，照順序學：每個文法點有說明、拆開的範例和練習題，答對八成就過關。下面還有詞性變化規則。' },
