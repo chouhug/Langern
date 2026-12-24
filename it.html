@@ -945,6 +945,16 @@ body.hide-gen .sent{line-height:1.75}
 .stv>.stm{display:none}
 .stv::after{content:"\B4";content:"\B4" / "";position:absolute;left:0;right:0;top:0;text-align:center;line-height:normal;font-weight:inherit;pointer-events:none}
 .stv.up::after{top:-.22em}
+/* 俄文格的混合練習：要放進空格的字、答完的說明 */
+.case-w{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:center}
+.case-w b{font-size:22px}
+#fillCard .case-w{justify-content:flex-start}
+.case-note{margin:10px 2px}
+.ctl .case-note{flex:1 0 100%;margin:0 2px}
+.case-why{background:var(--surface2);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.case-why .sent{font-size:19px}
+.case-why p{margin:0;font-size:15px;line-height:1.6}
+.case-why .linkbtn{align-self:flex-start}
 
 :root{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 900' preserveAspectRatio='xMidYMax slice'%3E%3Ccircle cx='330' cy='150' r='46' fill='%23f7e6cc'/%3E%3Crect x='40' y='120' width='90' height='12' rx='6' fill='%23e6ebf3'/%3E%3Crect x='70' y='140' width='60' height='12' rx='6' fill='%23e6ebf3'/%3E%3Crect x='250' y='250' width='110' height='12' rx='6' fill='%23e6ebf3'/%3E%3Crect x='290' y='270' width='70' height='12' rx='6' fill='%23e6ebf3'/%3E%3Cpath d='M80 210 q6 -6 12 0 q6 -6 12 0' fill='none' stroke='%23cdd5e2' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M110 232 q6 -6 12 0 q6 -6 12 0' fill='none' stroke='%23cdd5e2' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M-10 640 C 60 585 130 585 200 610 C 260 630 320 580 430 600 L430 910 L-10 910Z' fill='%23e6ebf3'/%3E%3Cg fill='%23dde4ef'%3E%3Crect x='238' y='548' width='9' height='44'/%3E%3Cpath d='M236 548 l6.5 -10 l6.5 10z'/%3E%3Crect x='252' y='572' width='18' height='22'/%3E%3Crect x='272' y='566' width='14' height='28'/%3E%3Crect x='288' y='576' width='20' height='18'/%3E%3Crect x='218' y='578' width='16' height='16'/%3E%3Cpath d='M200 594 a16 16 0 0 1 32 0z'/%3E%3C/g%3E%3Cg fill='%23d3dbe8'%3E%3Cpath d='M251 572 l10 -7 l10 7z'/%3E%3Cpath d='M271 566 l8 -6 l8 6z'/%3E%3Cpath d='M287 576 l11 -6 l11 6z'/%3E%3Cpath d='M217 578 l9 -6 l9 6z'/%3E%3C/g%3E%3Cpath d='M-10 720 C 70 670 150 690 220 705 C 290 720 350 670 430 685 L430 910 L-10 910Z' fill='%23d8e0ec'/%3E%3Cpath d='M40 706 q8 -35.2 8 -64 q0 28.8 8 64z' fill='%23c3cede'/%3E%3Cpath d='M62 708 q6.5 -25.3 6.5 -46 q0 20.7 6.5 46z' fill='%23c3cede'/%3E%3Cpath d='M338 690 q8 -38.5 8 -70 q0 31.5 8 70z' fill='%23c3cede'/%3E%3Cpath d='M360 694 q6.5 -27.500000000000004 6.5 -50 q0 22.5 6.5 50z' fill='%23c3cede'/%3E%3Cpath d='M-10 800 C 60 760 150 770 230 785 C 320 802 370 760 430 768 L430 910 L-10 910Z' fill='%23cfd8e6'/%3E%3Cpath d='M286 790 q9 -44 9 -80 q0 36 9 80z' fill='%23c3cede'/%3E%3Cpath d='M310 792 q7.5 -31.900000000000002 7.5 -58 q0 26.1 7.5 58z' fill='%23c3cede'/%3E%3Cpath d='M330 794 q6 -22 6 -40 q0 18 6 40z' fill='%23c3cede'/%3E%3Cpath d='M150 900 C 175 870, 230 860, 222 835 S 255 800, 300 790 L 308 795 C 270 806, 240 820, 245 840 S 200 875, 190 900 Z' fill='%23eef3fa'/%3E%3C/svg%3E")}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 900' preserveAspectRatio='xMidYMax slice'%3E%3Ccircle cx='330' cy='150' r='46' fill='%23252d3a'/%3E%3Crect x='40' y='120' width='90' height='12' rx='6' fill='%23161c26'/%3E%3Crect x='70' y='140' width='60' height='12' rx='6' fill='%23161c26'/%3E%3Crect x='250' y='250' width='110' height='12' rx='6' fill='%23161c26'/%3E%3Crect x='290' y='270' width='70' height='12' rx='6' fill='%23161c26'/%3E%3Cpath d='M80 210 q6 -6 12 0 q6 -6 12 0' fill='none' stroke='%232a3342' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M110 232 q6 -6 12 0 q6 -6 12 0' fill='none' stroke='%232a3342' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M-10 640 C 60 585 130 585 200 610 C 260 630 320 580 430 600 L430 910 L-10 910Z' fill='%23141a23'/%3E%3Cg fill='%231a212c'%3E%3Crect x='238' y='548' width='9' height='44'/%3E%3Cpath d='M236 548 l6.5 -10 l6.5 10z'/%3E%3Crect x='252' y='572' width='18' height='22'/%3E%3Crect x='272' y='566' width='14' height='28'/%3E%3Crect x='288' y='576' width='20' height='18'/%3E%3Crect x='218' y='578' width='16' height='16'/%3E%3Cpath d='M200 594 a16 16 0 0 1 32 0z'/%3E%3C/g%3E%3Cg fill='%23202836'%3E%3Cpath d='M251 572 l10 -7 l10 7z'/%3E%3Cpath d='M271 566 l8 -6 l8 6z'/%3E%3Cpath d='M287 576 l11 -6 l11 6z'/%3E%3Cpath d='M217 578 l9 -6 l9 6z'/%3E%3C/g%3E%3Cpath d='M-10 720 C 70 670 150 690 220 705 C 290 720 350 670 430 685 L430 910 L-10 910Z' fill='%2318202b'/%3E%3Cpath d='M40 706 q8 -35.2 8 -64 q0 28.8 8 64z' fill='%23111720'/%3E%3Cpath d='M62 708 q6.5 -25.3 6.5 -46 q0 20.7 6.5 46z' fill='%23111720'/%3E%3Cpath d='M338 690 q8 -38.5 8 -70 q0 31.5 8 70z' fill='%23111720'/%3E%3Cpath d='M360 694 q6.5 -27.500000000000004 6.5 -50 q0 22.5 6.5 50z' fill='%23111720'/%3E%3Cpath d='M-10 800 C 60 760 150 770 230 785 C 320 802 370 760 430 768 L430 910 L-10 910Z' fill='%231c2531'/%3E%3Cpath d='M286 790 q9 -44 9 -80 q0 36 9 80z' fill='%23111720'/%3E%3Cpath d='M310 792 q7.5 -31.900000000000002 7.5 -58 q0 26.1 7.5 58z' fill='%23111720'/%3E%3Cpath d='M330 794 q6 -22 6 -40 q0 18 6 40z' fill='%23111720'/%3E%3Cpath d='M150 900 C 175 870, 230 860, 222 835 S 255 800, 300 790 L 308 795 C 270 806, 240 820, 245 840 S 200 875, 190 900 Z' fill='%2310151d'/%3E%3C/svg%3E")}}
@@ -4142,11 +4152,11 @@ function renderChoice(host, q, onNext) {
     tickProg(host);
     ok ? Sfx.ok() : Sfx.ng(); buzz(ok);
     const after = $('.after', host);
-    after.innerHTML = `<div class="afterbox">${verdict(ok)}${q.explain || ''}<button class="btn solid block" data-next>下一題（Enter）</button>${!ok && q.afterHTML ? q.afterHTML(false) : ''}</div>`;
-    if (ok && !q.noAuto) state.timer = setTimeout(() => { if (Quiz.active === state) onNext(); }, 900);
+    after.innerHTML = `<div class="afterbox">${verdict(ok)}${q.explain || ''}<button class="btn solid block" data-next>下一題（Enter）</button>${(!ok || q.stay) && q.afterHTML ? q.afterHTML(ok) : ''}</div>`;
+    if (ok && !q.noAuto && !q.stay) state.timer = setTimeout(() => { if (Quiz.active === state) onNext(); }, 900);
     const nb = $('[data-next]', after);
     nb.onclick = () => { clearTimeout(state.timer); onNext(); };
-    if (!ok) { nb.focus({ preventScroll: true }); revealAboveTabbar(nb); }
+    if (!ok || q.stay) { nb.focus({ preventScroll: true }); revealAboveTabbar(nb); }
   };
   state.choose = choose;
   state.goNext = () => { if (state.answered) { clearTimeout(state.timer); onNext(); } };
@@ -4294,7 +4304,7 @@ function nextPronQ() {
 }
 
 // ================= 單選 =================
-const MC_MODES = [['it2zh', LC.short + '→中'], ['zh2it', '中→' + LC.short], ['listen', '聽→中'], ['verb', '動詞變化'], ['art', LC.artLabel]];
+const MC_MODES = [['it2zh', LC.short + '→中'], ['zh2it', '中→' + LC.short], ['listen', '聽→中'], ['verb', '動詞變化'], ['art', LC.artLabel]].concat(IT.CASE_FRAMES ? [['case', LANG === 'en' ? 'Pick the case' : '判斷格']] : []);
 function mcPool(src) {
   let pool = cardPool(src);
   if (UI.mcMode === 'verb') pool = pool.filter(w => isVerbPos(w.pos));
@@ -4439,6 +4449,94 @@ function nextMCQ() {
     afterHTML: () => W.after(w)
   }, next);
   if (W.speak) W.speak(w, mode);
+}
+
+// ================= 格的混合練習（語言包有 CASE_FRAMES 才有，目前是俄文；資料和出題在 ru/cases.js） =================
+// 單選「判斷格」只選要用哪一格；填空「格的變化」要把變好的字打出來。名詞從學過的（待考、已學會）抽。
+const CT = (zh, en) => LANG === 'en' ? en : zh;
+const CASE_ROUND = 12;
+const caseMine = () => new Set(WORDS.filter(w => !w.custom && w.pos === 'n' && ['queued', 'learned'].includes(getRec(w.id).s)).map(w => IT.plain(w.word)));
+const caseName = c => CT(`${IT.CASE_PLAIN[c]}（${IT.CASE_ZH[c]}）`, `${IT.CASE_PLAIN_EN[c]} (${IT.CASE_EN[c]})`);
+function newCaseRound(extra) {
+  const queue = IT.makeCaseRound(caseMine(), Math.min(CASE_ROUND, roundSize()));
+  return Object.assign({ mode: 'case', queue, idx: 0, total: queue.length, right: 0, canRedo: true, taken: [] }, extra);
+}
+// 這一題的內容：同一題重畫時不變；答錯再考時換一個名詞
+function caseQ(R, item) {
+  const n = (R.redo && R.redo[item.id]) || 0;
+  if (!item.q || item.n !== n) { item.q = IT.makeCaseQuestion(item, caseMine(), R.taken); item.n = n; R.taken.push(item.q.e[0] && IT.plain(item.q.e[0])); }
+  return item.q;
+}
+const caseWord = q => WORDS.find(w => w.e === q.e);
+const caseHead = q => { const w = caseWord(q); return `<div class="case-w"><b lang="${LC.id}">${esc(w.title)}</b><span>${meanW(w)}</span>${q.pl ? `<span class="pos">${CT('用複數', 'plural')}</span>` : ''}</div>`; };
+const caseSent = (q, blank) => `<div class="sent" lang="${LC.id}">${sentHTML(q.sentence, { blank: [q.before.length, q.before.length + q.answer.length], blankHTML: `<span class="blank" id="blank">${blank}</span>`, noGen: true })}</div>`;
+// 答完的說明：為什麼是這一格、字尾怎麼變
+function caseWhy(q) {
+  const base = IT.plain(q.e[0]), ch = q.change, it = s => `<b lang="${LC.id}">${esc(s)}</b>`, tail = s => s ? `<b lang="${LC.id}">-${esc(s)}</b>` : '';
+  const how = q.c === 'Nom' ? CT('主角用原形，不用變。', 'The subject keeps its dictionary form.') : !ch ? CT('這個字在這一格不用變。', 'This word does not change in this case.')
+    : !ch.from ? `${CT('字尾加', 'Add')} ${tail(ch.to)}` : !ch.to ? `${CT('去掉字尾', 'Drop')} ${tail(ch.from)}` : `${CT('字尾', 'Ending')} ${tail(ch.from)} → ${tail(ch.to)}`;
+  const same = q.c === 'Acc' && ch && q.e[2] === 'm' && !/[ая]$/.test(base) ? `<p class="meta">${CT('陽性的人和動物，受格長得跟屬格一樣。', 'For male people and animals the accusative looks like the genitive.')}</p>` : '';
+  return `<div class="case-why"><div class="ex-row"><div class="sent" lang="${LC.id}">${esc(q.sentence)}</div>${iconPlay(q.sentence, '播放整句')}</div>
+    <p><b>${esc(caseName(q.c))}</b><br>${esc(CT(q.f.why, q.f.whyEn))}</p>
+    <p>${it(base)} → ${it(q.answer)}　${how}</p>${same}
+    <button class="linkbtn" data-word="${esc(caseWord(q).id)}">${CT('看完整變化表', 'See the full table')}</button></div>`;
+}
+const caseNote = () => { const n = caseMine().size; return `<p class="meta case-note">${n ? CT(`名詞先用你學過的 ${n} 個，不夠再補基本字。`, `Uses the ${n} nouns you have studied first, then basic ones.`) : CT('你還沒有把名詞列入考題，先用基本字出題。', 'You have no nouns in study yet, so basic ones are used.')}</p>`; };
+const caseLog = mode => { if (mode === 'fill') { bumpDay(); Pop.tick(); } Usage.hit(LC.id, mode + 'A'); };
+function caseChoice(R, item, { host, head, next }) {
+  const q = caseQ(R, item);
+  renderChoice(host, {
+    head, promptHTML: `${caseSent(q, '？')}<div class="zhline">${esc(CT(q.zh, q.en))}</div>${caseHead(q)}<span class="meta">${CT('空格要用哪一格？', 'Which case goes in the blank?')}</span>`,
+    options: q.options.map(c => ({ html: esc(caseName(c)), correct: c === q.c })),
+    onAnswer: ok => { markRound(R, item, ok, host); caseLog('mc'); const b = $('#blank'); b.textContent = q.answer; b.classList.add(ok ? 'ok' : 'ng'); },
+    stay: true,   // 答對也停下來看為什麼、字尾怎麼變（不自動跳下一題）
+    afterHTML: () => caseWhy(q)
+  }, next);
+}
+// 填空分頁上面的「單字／格的變化」
+const fillSeg = () => IT.CASE_FRAMES ? `<div class="seg" role="group" aria-label="填空模式">${[['word', CT('單字', 'Words')], ['case', CT('格的變化', 'Case endings')]].map(([k, l]) => `<button data-fmode="${k}" aria-pressed="${(UI.fillMode === 'case' ? 'case' : 'word') === k}">${l}</button>`).join('')}</div>` : '';
+function bindFillSeg(host) {
+  $$('[data-fmode]', host).forEach(b => b.onclick = () => { if ((UI.fillMode || 'word') === b.dataset.fmode) return; UI.fillMode = b.dataset.fmode; saveUI(); fillRound = null; document.body.classList.remove('typing'); renderFill(); });
+}
+function renderCaseFill() {
+  const host = $('#tab-fill');
+  host.innerHTML = `${fillSeg()}${caseNote()}<div id="fq"></div>`;
+  bindFillSeg(host);
+  if (fillRound && fillRound.done) { fillRound.idx++; fillRound.done = false; }
+  if (!fillRound || fillRound.src !== 'case') fillRound = newCaseRound({ src: 'case' });
+  nextFillQ();
+}
+function caseFill(item, R) {
+  const q = caseQ(R, item), blankEmpty = '＿＿＿';
+  const showHint = SET.fillHint === 'show';
+  return {
+    blankEmpty, hintSound: true,
+    html: `<div class="qhead">${progressLine(R, R.total)}</div>
+    <div style="margin-top:6px">${caseHead(q)}</div>
+    <div style="margin-top:8px">${caseSent(q, blankEmpty)}</div>
+    <div class="hint" style="margin-top:8px"><span>${esc(CT(q.zh, q.en))}</span><span class="meta" id="fillHint"${showHint ? '' : ' hidden'}>${CT('這裡要用：', 'Use: ')}${esc(caseName(q.c))}</span></div>
+    <form class="answerrow" id="fillForm" style="margin-top:12px" autocomplete="off">
+      <input id="fillIn" type="text" lang="${LC.id}" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="${CT('打出變好的字', 'Type the changed form')}" aria-label="填入答案">
+      <button class="btn solid" type="submit" id="fillGo">送出</button>
+    </form>
+    <div class="btnrow" style="margin-top:12px"><button class="btn quiet" id="fillHintBtn" aria-pressed="${showHint}">${showHint ? '收起提示' : '提示'}</button><button class="btn quiet" id="fillShow">看答案</button></div>
+    <div id="fillAfter"></div>`,
+    live(inp, blank) { blank.textContent = inp.value || blankEmpty; },
+    check: v => IT.checkCase(v, q),
+    reveal: blank => { blank.textContent = q.answer; },
+    hideButtons() { $('#fillShow').hidden = true; $('#fillHintBtn').hidden = true; $('#fillHint').hidden = true; },
+    verdict: (res, shown, v) => `${verdict(res !== 'wrong', shown ? '（看了答案）' : res === 'accent' ? LC.accentNote : '', res === 'accent')}${res === 'accent' ? `<div class="hl-warn">正確寫法：<b lang="${LC.id}">${markDiff(q.answer, v.trim())}</b></div>` : ''}`,
+    correct: v => `<div>正確答案：<b lang="${LC.id}" style="font-size:20px">${esc(q.answer)}</b></div>`,
+    // 打成別的格：說出是哪一格
+    other(v) {
+      const fs = IT.caseOfForm(v, q.e); if (!fs.length) return '';
+      const pick = fs.filter(x => (x[1] === 'pl') === q.pl), use = pick.length ? pick : fs, num = pick.length ? '' : CT(use[0][1] === 'pl' ? '複數的' : '單數的', use[0][1] === 'pl' ? 'plural ' : 'singular ');
+      return `<div class="hl-warn"><b lang="${LC.id}">${esc(v.trim())}</b> ${CT('是', 'is')}${CT('', ' ')}${num}${use.map(x => CT(IT.CASE_ZH[x[0]], IT.CASE_EN[x[0]])).join(CT('、', ', '))}${CT('。', '.')}</div>`;
+    },
+    wordRow: () => caseWhy(q),
+    log: () => caseLog('fill'),
+    after(ok) { if (!ok) revealAboveTabbar($('#fillGo')); Voice.speak(q.sentence); }
+  };
 }
 
 // ================= 字卡 =================
@@ -4627,7 +4725,8 @@ function markDiff(ans, mine) {
 //     retry(v) 答錯但值得再給一次機會時回傳 true（語言頁：填了同義字）, hintSound 按提示時「滴」一聲,
 //     reveal(blank) 答完後空格裡放答案, hideButtons(), verdict(res, shown, v) 對錯標示,
 //     correct(v, shown) 答錯時的正確答案, other(v) 答錯時填的是單字庫裡另一個字 → 標出那個字和意思（沒有回傳 ''）,
-//     wordRow() 單字那一行, after(ok) 答完之後（語言頁：念例句） }
+//     wordRow() 單字那一行, after(ok) 答完之後（語言頁：念例句）,
+//     log(ok) 不是單字題時自己記錄（俄文格的變化；有這個就不記到單字上、也不顯示單字例句） }
 let fillRound = null;
 const FILL_SRCS = [['learn', '待考'], ['recent', '最近學過'], ['fillWrong', '填空錯題'], ['fillReview', '錯題複習'], ['due', '到期複習']];
 function renderFill() {
@@ -4696,7 +4795,7 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
     tickProg(host);
     began(); document.removeEventListener('visibilitychange', leave);
     const slow = ok && src === 'due' && !again && isSlow(think, away);
-    record(w, 'fill', ok, src, { again, slow });
+    if (q.log) q.log(ok); else record(w, 'fill', ok, src, { again, slow });
     ok ? Sfx.ok() : Sfx.ng(); buzz(ok);
     q.reveal(blank);
     blank.classList.add(ok ? 'ok' : 'ng');
@@ -4712,7 +4811,7 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
       ${learnedNow ? `<div class="meta">已學會，明天（${r.due.slice(5).replace('-', '/')}）會出現在到期複習。</div>` : ''}
       ${ok && src === 'due' ? `<div class="meta">${slow ? `想了 ${Math.round(think / 1000)} 秒才開始寫，這次先不拉長間隔。` : ''}下次複習：${r.due.slice(5).replace('-', '/')}</div>` : ''}
       ${q.wordRow()}
-      ${exampleBlock(w)}
+      ${q.log ? '' : exampleBlock(w)}
     </div>`;
     if (q.after) q.after(ok);
     fillKeepKeys(inp);
@@ -5121,9 +5220,12 @@ const PAGE = {
   mc: {
     get modes() { return MC_MODES; },
     resetOnMode: true,
-    roundKey: () => UI.mcMode + ':' + mcSrcKey(),
+    // 「判斷格」不用選題目來源，名詞自動從學過的抽
+    ctl: srcCtl => UI.mcMode === 'case' ? caseNote() : srcCtl(),
+    roundKey: () => UI.mcMode === 'case' ? 'case' : UI.mcMode + ':' + mcSrcKey(),
     // 冠詞題：範圍裡的例句挖不出冠詞時（或語言包只用練習句），改出固定的介係詞練習句
     special(key, pool) {
+      if (UI.mcMode === 'case') { mcRound = newCaseRound({ key }); nextMCQ(); return true; }
       if (UI.mcMode !== 'art' || !(IT.DRILLS_ONLY || (!pool.length && cardPool(UI.mcSrc).length))) return false;
       const queue = shuffle(IT.PREP_DRILLS).slice(0, Math.min(10, roundSize())).map(d => ({ drill: d }));
       mcRound = { key, mode: 'art', queue, idx: 0, total: IT.PREP_DRILLS.length, src: UI.mcSrc, pos: UI.pos, right: 0 };
@@ -5140,6 +5242,7 @@ const PAGE = {
     // 冠詞／格與性別、動詞變化
     question(R, item, c) {
       const { host, src, head, next } = c;
+      if (R.mode === 'case') { caseChoice(R, item, c); return true; }
       if (R.mode === 'art') {
         if (item.drill) {
           const d = item.drill;
@@ -5182,10 +5285,12 @@ const PAGE = {
     }
   },
   fill: {
-    top: () => '',
-    bindTop: () => {},
+    top: () => fillSeg(),
+    bindTop: host => bindFillSeg(host),
+    alt: () => { if (!IT.CASE_FRAMES || UI.fillMode !== 'case') return false; renderCaseFill(); return true; },
     recentQueue: pool => shuffle(pool),
     make(w, R) {
+      if (w.caseQ) return caseFill(w, R);
       const [a0, a1] = answerSpan(w);
       const ans = w.sent.slice(a0, a1);
       const n = letterCount(ans);
@@ -5281,7 +5386,7 @@ const PAGE = {
     impKeep: id => WMAP[id] || id.startsWith(LP + 'gx:'),
     impToast: n => `已匯入 ${n} 筆${LC.name}紀錄`,
     wordCell: w => `<span class="w" lang="${LC.id}" data-word="${esc(w.id)}" style="cursor:pointer;font-family:var(--font-ui)">${esc(w.title)}</span>`,
-    onEntryMc: () => { if (UI.mcMode === 'art') UI.mcMode = 'it2zh'; },
+    onEntryMc: () => { if (UI.mcMode === 'art' || UI.mcMode === 'case') UI.mcMode = 'it2zh'; },
     bind() {
       $('#langSel').onchange = e => setLang(e.target.value);
       $('#tourBtn').onclick = () => Tour.start(0);
@@ -5416,7 +5521,7 @@ function renderLib() {
     const [tab, src] = b.dataset.go.split(':');
     UI.pos = 'all';
     if (tab === 'mc') { UI.mcSrc = src; if (OLD_WRONG_SRCS[src]) [UI.mcSrc, UI.wrongKind] = OLD_WRONG_SRCS[src]; if (P.onEntryMc) P.onEntryMc(); mcRound = null; }
-    if (tab === 'fill') { UI.fillSrc = src; fillRound = null; }
+    if (tab === 'fill') { UI.fillSrc = src; if (UI.fillMode === 'case') UI.fillMode = 'word'; fillRound = null; }
     if (tab === 'card') { UI.cardSrc = src; deck = null; }
     saveUI(); showTab(tab);
   });

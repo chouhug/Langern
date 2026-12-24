@@ -4361,7 +4361,8 @@ function bindFillMode(host) {
 //     retry(v) 答錯但值得再給一次機會時回傳 true（語言頁：填了同義字）, hintSound 按提示時「滴」一聲,
 //     reveal(blank) 答完後空格裡放答案, hideButtons(), verdict(res, shown, v) 對錯標示,
 //     correct(v, shown) 答錯時的正確答案, other(v) 答錯時填的是單字庫裡另一個字 → 標出那個字和意思（沒有回傳 ''）,
-//     wordRow() 單字那一行, after(ok) 答完之後（語言頁：念例句） }
+//     wordRow() 單字那一行, after(ok) 答完之後（語言頁：念例句）,
+//     log(ok) 不是單字題時自己記錄（俄文格的變化；有這個就不記到單字上、也不顯示單字例句） }
 let fillRound = null;
 const FILL_SRCS = [['learn', '待考'], ['recent', '最近學過'], ['fillWrong', '填空錯題'], ['fillReview', '錯題複習'], ['due', '到期複習']];
 function renderFill() {
@@ -4430,7 +4431,7 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
     tickProg(host);
     began(); document.removeEventListener('visibilitychange', leave);
     const slow = ok && src === 'due' && !again && isSlow(think, away);
-    record(w, 'fill', ok, src, { again, slow });
+    if (q.log) q.log(ok); else record(w, 'fill', ok, src, { again, slow });
     ok ? Sfx.ok() : Sfx.ng(); buzz(ok);
     q.reveal(blank);
     blank.classList.add(ok ? 'ok' : 'ng');
@@ -4446,7 +4447,7 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
       ${learnedNow ? `<div class="meta">已學會，明天（${r.due.slice(5).replace('-', '/')}）會出現在到期複習。</div>` : ''}
       ${ok && src === 'due' ? `<div class="meta">${slow ? `想了 ${Math.round(think / 1000)} 秒才開始寫，這次先不拉長間隔。` : ''}下次複習：${r.due.slice(5).replace('-', '/')}</div>` : ''}
       ${q.wordRow()}
-      ${exampleBlock(w)}
+      ${q.log ? '' : exampleBlock(w)}
     </div>`;
     if (q.after) q.after(ok);
     fillKeepKeys(inp);
@@ -4964,7 +4965,7 @@ function renderLib() {
     const [tab, src] = b.dataset.go.split(':');
     UI.pos = 'all';
     if (tab === 'mc') { UI.mcSrc = src; if (OLD_WRONG_SRCS[src]) [UI.mcSrc, UI.wrongKind] = OLD_WRONG_SRCS[src]; if (P.onEntryMc) P.onEntryMc(); mcRound = null; }
-    if (tab === 'fill') { UI.fillSrc = src; fillRound = null; }
+    if (tab === 'fill') { UI.fillSrc = src; if (UI.fillMode === 'case') UI.fillMode = 'word'; fillRound = null; }
     if (tab === 'card') { UI.cardSrc = src; deck = null; }
     saveUI(); showTab(tab);
   });
