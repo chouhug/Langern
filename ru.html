@@ -945,6 +945,16 @@ body.hide-gen .sent{line-height:1.75}
 .stv>.stm{display:none}
 .stv::after{content:"\B4";content:"\B4" / "";position:absolute;left:0;right:0;top:0;text-align:center;line-height:normal;font-weight:inherit;pointer-events:none}
 .stv.up::after{top:-.22em}
+/* 俄文格的混合練習：要放進空格的字、答完的說明 */
+.case-w{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:center}
+.case-w b{font-size:22px}
+#fillCard .case-w{justify-content:flex-start}
+.case-note{margin:10px 2px}
+.ctl .case-note{flex:1 0 100%;margin:0 2px}
+.case-why{background:var(--surface2);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.case-why .sent{font-size:19px}
+.case-why p{margin:0;font-size:15px;line-height:1.6}
+.case-why .linkbtn{align-self:flex-start}
 
 :root{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 900' preserveAspectRatio='xMidYMax slice'%3E%3Ccircle cx='330' cy='150' r='46' fill='%23f7e6cc'/%3E%3Crect x='40' y='120' width='90' height='12' rx='6' fill='%23e6ebf3'/%3E%3Crect x='70' y='140' width='60' height='12' rx='6' fill='%23e6ebf3'/%3E%3Crect x='250' y='250' width='110' height='12' rx='6' fill='%23e6ebf3'/%3E%3Crect x='290' y='270' width='70' height='12' rx='6' fill='%23e6ebf3'/%3E%3Cpath d='M80 210 q6 -6 12 0 q6 -6 12 0' fill='none' stroke='%23cdd5e2' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M110 232 q6 -6 12 0 q6 -6 12 0' fill='none' stroke='%23cdd5e2' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M-10 650 C 60 610 140 615 210 632 C 280 648 340 605 430 618 L430 910 L-10 910Z' fill='%23e6ebf3'/%3E%3Cg fill='%23dde4ef'%3E%3Crect x='262' y='592' width='60' height='44'/%3E%3Crect x='282' y='572' width='20' height='20'/%3E%3Crect x='264' y='580' width='12' height='12'/%3E%3Crect x='308' y='580' width='12' height='12'/%3E%3Crect x='240' y='604' width='22' height='32'/%3E%3C/g%3E%3Cpath d='M280 572 C 280 557.7, 292 557.7, 292 546 C 292 557.7, 304 557.7, 304 572 Z' fill='%23d3dbe8'/%3E%3Crect x='291.2' y='538' width='1.6' height='8' fill='%23d3dbe8'/%3E%3Crect x='289' y='540' width='6' height='1.6' fill='%23d3dbe8'/%3E%3Cpath d='M263 580 C 263 571.75, 270 571.75, 270 565 C 270 571.75, 277 571.75, 277 580 Z' fill='%23d3dbe8'/%3E%3Crect x='269.2' y='557' width='1.6' height='8' fill='%23d3dbe8'/%3E%3Crect x='267' y='559' width='6' height='1.6' fill='%23d3dbe8'/%3E%3Cpath d='M307 580 C 307 571.75, 314 571.75, 314 565 C 314 571.75, 321 571.75, 321 580 Z' fill='%23d3dbe8'/%3E%3Crect x='313.2' y='557' width='1.6' height='8' fill='%23d3dbe8'/%3E%3Crect x='311' y='559' width='6' height='1.6' fill='%23d3dbe8'/%3E%3Cpath d='M238 604 L251 590 L264 604Z' fill='%23d3dbe8'/%3E%3Cpath d='M-10 720 C 70 685 160 692 240 706 C 310 718 370 684 430 690 L430 910 L-10 910Z' fill='%23d8e0ec'/%3E%3Crect x='33.5' y='654' width='5' height='58' fill='%23f2f5fa'/%3E%3Crect x='33.5' y='668' width='3' height='2' fill='%23d3dbe8'/%3E%3Crect x='35.5' y='682' width='3' height='2' fill='%23d3dbe8'/%3E%3Crect x='33.5' y='696' width='3' height='2' fill='%23d3dbe8'/%3E%3Cellipse cx='36' cy='652' rx='10' ry='16' fill='%23c3cede'/%3E%3Crect x='58' y='669.6' width='4' height='46.400000000000006' fill='%23f2f5fa'/%3E%3Crect x='58' y='680.8' width='2.4000000000000004' height='1.6' fill='%23d3dbe8'/%3E%3Crect x='59.6' y='692' width='2.4000000000000004' height='1.6' fill='%23d3dbe8'/%3E%3Crect x='58' y='703.2' width='2.4000000000000004' height='1.6' fill='%23d3dbe8'/%3E%3Cellipse cx='60' cy='668' rx='8' ry='12.8' fill='%23c3cede'/%3E%3Crect x='369.75' y='643.8' width='4.5' height='52.2' fill='%23f2f5fa'/%3E%3Crect x='369.75' y='656.4' width='2.7' height='1.8' fill='%23d3dbe8'/%3E%3Crect x='371.55' y='669' width='2.7' height='1.8' fill='%23d3dbe8'/%3E%3Crect x='369.75' y='681.6' width='2.7' height='1.8' fill='%23d3dbe8'/%3E%3Cellipse cx='372' cy='642' rx='9' ry='14.4' fill='%23c3cede'/%3E%3Crect x='394.125' y='656.5' width='3.75' height='43.5' fill='%23f2f5fa'/%3E%3Crect x='394.125' y='667' width='2.25' height='1.5' fill='%23d3dbe8'/%3E%3Crect x='395.625' y='677.5' width='2.25' height='1.5' fill='%23d3dbe8'/%3E%3Crect x='394.125' y='688' width='2.25' height='1.5' fill='%23d3dbe8'/%3E%3Cellipse cx='396' cy='655' rx='7.5' ry='12' fill='%23c3cede'/%3E%3Cpath d='M-10 800 C 70 765 160 774 240 788 C 320 802 370 770 430 774 L430 910 L-10 910Z' fill='%23cfd8e6'/%3E%3Crect x='198' y='766' width='34' height='24' fill='%23dde4ef'/%3E%3Cpath d='M194 766 L215 750.7 L236 766Z' fill='%23d3dbe8'/%3E%3Crect x='209.9' y='773.2' width='10.2' height='8.399999999999999' fill='%23f2f5fa'/%3E%3Crect x='246' y='768' width='28' height='20' fill='%23dde4ef'/%3E%3Cpath d='M242 768 L260 755.4 L278 768Z' fill='%23d3dbe8'/%3E%3Crect x='255.8' y='774' width='8.4' height='7' fill='%23f2f5fa'/%3E%3Crect x='117.75' y='737.8' width='4.5' height='52.2' fill='%23f2f5fa'/%3E%3Crect x='117.75' y='750.4' width='2.7' height='1.8' fill='%23d3dbe8'/%3E%3Crect x='119.55' y='763' width='2.7' height='1.8' fill='%23d3dbe8'/%3E%3Crect x='117.75' y='775.6' width='2.7' height='1.8' fill='%23d3dbe8'/%3E%3Cellipse cx='120' cy='736' rx='9' ry='14.4' fill='%23c3cede'/%3E%3Crect x='144.25' y='747.4' width='3.5' height='40.599999999999994' fill='%23f2f5fa'/%3E%3Crect x='144.25' y='757.2' width='2.0999999999999996' height='1.4' fill='%23d3dbe8'/%3E%3Crect x='145.65' y='767' width='2.0999999999999996' height='1.4' fill='%23d3dbe8'/%3E%3Crect x='144.25' y='776.8' width='2.0999999999999996' height='1.4' fill='%23d3dbe8'/%3E%3Cellipse cx='146' cy='746' rx='7' ry='11.2' fill='%23c3cede'/%3E%3Cpath d='M150 900 C 175 870, 230 860, 222 835 S 255 800, 300 790 L 308 795 C 270 806, 240 820, 245 840 S 200 875, 190 900 Z' fill='%23eef3fa'/%3E%3C/svg%3E")}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 900' preserveAspectRatio='xMidYMax slice'%3E%3Ccircle cx='330' cy='150' r='46' fill='%23252d3a'/%3E%3Crect x='40' y='120' width='90' height='12' rx='6' fill='%23161c26'/%3E%3Crect x='70' y='140' width='60' height='12' rx='6' fill='%23161c26'/%3E%3Crect x='250' y='250' width='110' height='12' rx='6' fill='%23161c26'/%3E%3Crect x='290' y='270' width='70' height='12' rx='6' fill='%23161c26'/%3E%3Cpath d='M80 210 q6 -6 12 0 q6 -6 12 0' fill='none' stroke='%232a3342' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M110 232 q6 -6 12 0 q6 -6 12 0' fill='none' stroke='%232a3342' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M-10 650 C 60 610 140 615 210 632 C 280 648 340 605 430 618 L430 910 L-10 910Z' fill='%23141a23'/%3E%3Cg fill='%231a212c'%3E%3Crect x='262' y='592' width='60' height='44'/%3E%3Crect x='282' y='572' width='20' height='20'/%3E%3Crect x='264' y='580' width='12' height='12'/%3E%3Crect x='308' y='580' width='12' height='12'/%3E%3Crect x='240' y='604' width='22' height='32'/%3E%3C/g%3E%3Cpath d='M280 572 C 280 557.7, 292 557.7, 292 546 C 292 557.7, 304 557.7, 304 572 Z' fill='%23202836'/%3E%3Crect x='291.2' y='538' width='1.6' height='8' fill='%23202836'/%3E%3Crect x='289' y='540' width='6' height='1.6' fill='%23202836'/%3E%3Cpath d='M263 580 C 263 571.75, 270 571.75, 270 565 C 270 571.75, 277 571.75, 277 580 Z' fill='%23202836'/%3E%3Crect x='269.2' y='557' width='1.6' height='8' fill='%23202836'/%3E%3Crect x='267' y='559' width='6' height='1.6' fill='%23202836'/%3E%3Cpath d='M307 580 C 307 571.75, 314 571.75, 314 565 C 314 571.75, 321 571.75, 321 580 Z' fill='%23202836'/%3E%3Crect x='313.2' y='557' width='1.6' height='8' fill='%23202836'/%3E%3Crect x='311' y='559' width='6' height='1.6' fill='%23202836'/%3E%3Cpath d='M238 604 L251 590 L264 604Z' fill='%23202836'/%3E%3Cpath d='M-10 720 C 70 685 160 692 240 706 C 310 718 370 684 430 690 L430 910 L-10 910Z' fill='%2318202b'/%3E%3Crect x='33.5' y='654' width='5' height='58' fill='%23222a37'/%3E%3Crect x='33.5' y='668' width='3' height='2' fill='%23202836'/%3E%3Crect x='35.5' y='682' width='3' height='2' fill='%23202836'/%3E%3Crect x='33.5' y='696' width='3' height='2' fill='%23202836'/%3E%3Cellipse cx='36' cy='652' rx='10' ry='16' fill='%23111720'/%3E%3Crect x='58' y='669.6' width='4' height='46.400000000000006' fill='%23222a37'/%3E%3Crect x='58' y='680.8' width='2.4000000000000004' height='1.6' fill='%23202836'/%3E%3Crect x='59.6' y='692' width='2.4000000000000004' height='1.6' fill='%23202836'/%3E%3Crect x='58' y='703.2' width='2.4000000000000004' height='1.6' fill='%23202836'/%3E%3Cellipse cx='60' cy='668' rx='8' ry='12.8' fill='%23111720'/%3E%3Crect x='369.75' y='643.8' width='4.5' height='52.2' fill='%23222a37'/%3E%3Crect x='369.75' y='656.4' width='2.7' height='1.8' fill='%23202836'/%3E%3Crect x='371.55' y='669' width='2.7' height='1.8' fill='%23202836'/%3E%3Crect x='369.75' y='681.6' width='2.7' height='1.8' fill='%23202836'/%3E%3Cellipse cx='372' cy='642' rx='9' ry='14.4' fill='%23111720'/%3E%3Crect x='394.125' y='656.5' width='3.75' height='43.5' fill='%23222a37'/%3E%3Crect x='394.125' y='667' width='2.25' height='1.5' fill='%23202836'/%3E%3Crect x='395.625' y='677.5' width='2.25' height='1.5' fill='%23202836'/%3E%3Crect x='394.125' y='688' width='2.25' height='1.5' fill='%23202836'/%3E%3Cellipse cx='396' cy='655' rx='7.5' ry='12' fill='%23111720'/%3E%3Cpath d='M-10 800 C 70 765 160 774 240 788 C 320 802 370 770 430 774 L430 910 L-10 910Z' fill='%231c2531'/%3E%3Crect x='198' y='766' width='34' height='24' fill='%231a212c'/%3E%3Cpath d='M194 766 L215 750.7 L236 766Z' fill='%23202836'/%3E%3Crect x='209.9' y='773.2' width='10.2' height='8.399999999999999' fill='%23222a37'/%3E%3Crect x='246' y='768' width='28' height='20' fill='%231a212c'/%3E%3Cpath d='M242 768 L260 755.4 L278 768Z' fill='%23202836'/%3E%3Crect x='255.8' y='774' width='8.4' height='7' fill='%23222a37'/%3E%3Crect x='117.75' y='737.8' width='4.5' height='52.2' fill='%23222a37'/%3E%3Crect x='117.75' y='750.4' width='2.7' height='1.8' fill='%23202836'/%3E%3Crect x='119.55' y='763' width='2.7' height='1.8' fill='%23202836'/%3E%3Crect x='117.75' y='775.6' width='2.7' height='1.8' fill='%23202836'/%3E%3Cellipse cx='120' cy='736' rx='9' ry='14.4' fill='%23111720'/%3E%3Crect x='144.25' y='747.4' width='3.5' height='40.599999999999994' fill='%23222a37'/%3E%3Crect x='144.25' y='757.2' width='2.0999999999999996' height='1.4' fill='%23202836'/%3E%3Crect x='145.65' y='767' width='2.0999999999999996' height='1.4' fill='%23202836'/%3E%3Crect x='144.25' y='776.8' width='2.0999999999999996' height='1.4' fill='%23202836'/%3E%3Cellipse cx='146' cy='746' rx='7' ry='11.2' fill='%23111720'/%3E%3Cpath d='M150 900 C 175 870, 230 860, 222 835 S 255 800, 300 790 L 308 795 C 270 806, 240 820, 245 840 S 200 875, 190 900 Z' fill='%2310151d'/%3E%3C/svg%3E")}}
@@ -3140,6 +3150,164 @@ window.LANGCFG = {
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
+/* 格的混合練習（單選「判斷格」、填空「格的變化」共用）
+   - 句型是人工寫的，每個空格只有一個格是對的；名詞從學過的字裡抽，所以同一個句型每次換不同名詞
+   - 一輪裡六個格穿插著出，相鄰兩題不會是同一個格；答錯再考時換另一個名詞
+   句型：[id, 格, 句子, 中文, 英文, 為什麼, why（英文）, 可以放的名詞（基本字在前面）, { pl 複數, loc 地點的特別形（в саду）, zh 個別中文 }] */
+(function (G) {
+  'use strict';
+  const RU = G.RU;
+  // 白話在前、正式名稱在括號裡
+  RU.CASE_PLAIN = { Nom: '主角', Acc: '動作對象、去哪裡', Gen: '誰的、沒有、從哪來', Dat: '給誰、對誰', Ins: '用什麼、和誰', Prep: '在哪裡、關於' };
+  RU.CASE_PLAIN_EN = { Nom: 'the main character', Acc: 'object, where to', Gen: 'whose, none of, from', Dat: 'to or for whom', Ins: 'with what, with whom', Prep: 'where, about' };
+  RU.CASE_EN = { Nom: 'nominative', Acc: 'accusative', Gen: 'genitive', Dat: 'dative', Ins: 'instrumental', Prep: 'prepositional' };
+
+  const FAM = 'мама папа брат сестра друг подруга бабушка дедушка сын дочь муж жена мать отец дядя тётя';
+  const PPL = FAM + ' врач учитель учительница сосед преподаватель директор';
+  const THINGS = 'книга телефон машина сумка ключ билет словарь паспорт ручка';
+  const PLACE = 'школа банк магазин парк музей театр ресторан гостиница больница университет церковь библиотека';
+  const GEO = 'Москва Россия Китай Япония Петербург Америка Европа';
+
+  RU.CASE_FRAMES = [
+    ['n1', 'Nom', 'Где ___?', '{n}在哪裡？', 'Where is …?', '在問的就是它，它是主角', 'It is what the question is about, so it is the subject', THINGS + ' ' + PPL + ' школа банк аптека вокзал'],
+    ['n2', 'Nom', 'Это ___.', '這是{n}。', 'This is ….', 'Это（這是）後面直接放原形', 'After Это (this is) use the dictionary form', THINGS + ' ' + FAM + ' дом стол окно письмо яблоко'],
+    ['n3', 'Nom', 'Там стоит ___.', '那裡有{n}。', 'There is … standing there.', '站在那裡的就是它，它是主角', 'It is the thing standing there, so it is the subject', 'стол стул машина шкаф дом диван чашка стакан бутылка'],
+    ['n4', 'Nom', 'Сюда идёт ___.', '{n}正往這裡走來。', '… is coming this way.', '走過來的人就是主角', 'The person walking is the subject', PPL],
+
+    ['a1', 'Acc', 'Я вижу ___.', '我看見{n}。', 'I see ….', '看見（видеть）的對象', 'The thing you see (видеть) is the object', THINGS + ' ' + PPL + ' дом собака кошка кот птица море река'],
+    ['a2', 'Acc', 'Я хочу купить ___.', '我想買{n}。', 'I want to buy ….', '要買（купить）的東西就是動作對象', 'The thing you buy (купить) is the object', 'книга машина телефон сумка билет словарь рубашка куртка шапка юбка велосипед лампа гитара картина торт диван'],
+    ['a3', 'Acc', 'Я жду ___.', '我在等{n}。', 'I am waiting for ….', '在等（ждать）的人就是動作對象', 'The person you wait for (ждать) is the object', PPL],
+    ['a4', 'Acc', 'Завтра мы едем в ___.', '我們明天要去{n}。', 'Tomorrow we are going to ….', '有移動、問「去哪裡」，в 後面用受格', 'Movement, “where to”: в takes the accusative', GEO + ' город деревня театр музей аэропорт гостиница центр', { zh: { 'центр': '市中心' } }],
+    ['a5', 'Acc', 'Сейчас я иду на ___.', '我現在正要去{n}。', 'I am on my way to ….', '有移動、問「去哪裡」，на 後面用受格', 'Movement, “where to”: на takes the accusative', 'работа почта вокзал урок концерт рынок площадь выставка экзамен пляж остановка экскурсия', { zh: { 'работа': '上班', 'урок': '上課' } }],
+    ['a6', 'Acc', 'Я читаю ___.', '我在讀{n}。', 'I am reading ….', '在讀（читать）的東西就是動作對象', 'The thing you read (читать) is the object', 'книга письмо журнал газета статья текст сообщение'],
+    ['a7', 'Acc', 'Я люблю ___.', '我喜歡{n}。', 'I love ….', '喜歡（любить）的對象', 'The thing you love (любить) is the object', 'музыка чай рыба футбол спорт литература шоколад мясо сыр зима весна лето осень природа'],
+    ['a8', 'Acc', 'Мы слушаем ___.', '我們在聽{n}。', 'We are listening to ….', '在聽（слушать）的東西就是動作對象', 'The thing you listen to (слушать) is the object', 'музыка песня концерт учитель преподаватель'],
+
+    ['g1', 'Gen', 'У меня нет ___.', '我沒有{n}。', "I don't have ….", 'нет（沒有）後面用屬格', 'нет (there is none) takes the genitive', 'машина брат сестра билет телефон собака кошка ключ паспорт виза велосипед компьютер словарь зонт карта ручка'],
+    ['g2', 'Gen', 'Это книга ___.', '這是{n}的書。', "This is …'s book.", '說「誰的」書，擁有的人用屬格', 'Whose book? The owner takes the genitive', PPL],
+    ['g3', 'Gen', 'Это подарок для ___.', '這是要給{n}的禮物。', 'This is a present for ….', '看到 для（為了）就用屬格，雖然中文說「給」', 'для (for) always takes the genitive', PPL],
+    ['g4', 'Gen', 'Аптека находится около ___.', '藥局在{n}附近。', 'The pharmacy is near ….', '看到 около（附近）就用屬格', 'около (near) always takes the genitive', PLACE + ' вокзал рынок площадь остановка'],
+    ['g5', 'Gen', 'Он сейчас у ___.', '他現在在{n}那裡。', "He is at …'s place now.", '看到 у（在某人那裡）就用屬格', 'у (at someone’s) always takes the genitive', PPL],
+    ['g6', 'Gen', 'Я ем суп без ___.', '我喝的湯沒有加{n}。', 'I am eating soup without ….', '看到 без（沒有、不加）就用屬格', 'без (without) always takes the genitive', 'мясо рыба соль картошка колбаса сыр масло'],
+    ['g7', 'Gen', 'Здесь много ___.', '這裡有很多{n}。', 'There are many … here.', 'много（很多）後面用屬格；可以數的東西用複數', 'много (many) takes the genitive plural', 'студент машина книга магазин турист человек музей ресторан собака кошка дерево птица озеро', { pl: true }],
+    ['g8', 'Gen', 'После ___ я иду домой.', '{n}結束後我就回家。', 'After … I go home.', '看到 после（…之後）就用屬格', 'после (after) always takes the genitive', 'работа урок концерт экзамен обед ужин фильм экскурсия', { zh: { 'урок': '這堂課' } }],
+    ['g9', 'Gen', 'Он из ___.', '他來自{n}。', 'He is from ….', '看到 из（從、來自）就用屬格', 'из (from) always takes the genitive', GEO + ' деревня'],
+
+    ['d1', 'Dat', 'Я звоню ___.', '我在打電話給{n}。', 'I am calling ….', '打電話「給」誰，接電話的人用與格', 'You call “to” someone: звонить takes the dative', PPL],
+    ['d2', 'Dat', 'Я помогаю ___.', '我在幫{n}。', 'I am helping ….', 'помогать（幫忙）要用與格，像「給他幫助」', 'помогать takes the dative, like “give help to”', PPL],
+    ['d3', 'Dat', 'Сегодня ___ холодно.', '{n}今天覺得冷。', '… feels cold today.', '覺得冷、熱、無聊的人用與格，像「對他來說很冷」', 'The person who feels cold takes the dative, like “cold to him”', PPL],
+    ['d4', 'Dat', 'Завтра я иду к ___.', '我明天要去找{n}。', 'Tomorrow I am going to see ….', '看到 к（往某人那裡）就用與格', 'к (towards someone) always takes the dative', PPL],
+    ['d5', 'Dat', 'Мы гуляем по ___.', '我們在{n}散步。', 'We are walking around ….', 'гулять по（在…到處走）用與格', 'по (around, along) takes the dative', 'парк город улица центр площадь лес Москва пляж', { zh: { 'центр': '市中心' } }],
+    ['d6', 'Dat', 'Я дарю ___ цветы.', '我送花給{n}。', 'I am giving flowers to ….', '花是動作對象，收到花的人用與格', 'The flowers are the object; the person receiving them takes the dative', PPL],
+    ['d7', 'Dat', 'Наверное, ___ понравится эта песня.', '{n}大概會喜歡這首歌。', '… will probably like this song.', 'нравиться 這一類「合某人的意」，那個人用與格，跟 Мне нравится 一樣', 'With нравиться the person takes the dative, as in Мне нравится', PPL],
+
+    ['i1', 'Ins', 'Я иду в кино с ___.', '我要和{n}去看電影。', 'I am going to the cinema with ….', '「和」誰一起：с 後面用工具格', '“Together with”: с takes the instrumental', PPL],
+    ['i2', 'Ins', 'Он работает ___.', '他的工作是{n}。', 'He works as ….', 'работать（當…）後面的職業用工具格', 'работать (work as): the job takes the instrumental', 'врач учитель инженер программист журналист повар водитель официант преподаватель директор продавец'],
+    ['i3', 'Ins', 'Я ем бутерброд с ___.', '我在吃{n}三明治。', 'I am eating a sandwich with ….', '「加了、帶有」：с 後面用工具格', '“With” an ingredient: с takes the instrumental', 'сыр рыба колбаса мясо масло огурец помидор'],
+    ['i4', 'Ins', 'Я пишу ___.', '我用{n}寫字。', 'I write with ….', '「用」什麼工具：直接用工具格，不加介係詞', 'The tool you use takes the instrumental, with no preposition', 'ручка карандаш'],
+    ['i5', 'Ins', 'Я занимаюсь ___.', '我平常花時間在{n}上。', 'I do … in my free time.', 'заниматься（從事）後面用工具格', 'заниматься (to do, practise) takes the instrumental', 'спорт музыка футбол литература грамматика'],
+    ['i6', 'Ins', 'Машина стоит перед ___.', '車停在{n}前面。', 'The car is in front of ….', '看到 перед（在…前面）就用工具格', 'перед (in front of) takes the instrumental', PLACE + ' дом вокзал'],
+    ['i7', 'Ins', 'Кошка спит под ___.', '貓在{n}底下睡覺。', 'The cat is sleeping under ….', 'под（在…下面）沒有移動時用工具格', 'под (under) without movement takes the instrumental', 'стол стул кровать диван кресло дерево'],
+    ['i8', 'Ins', 'Парк находится за ___.', '公園在{n}後面。', 'The park is behind ….', 'за（在…後面）沒有移動時用工具格', 'за (behind) without movement takes the instrumental', 'школа банк дом музей театр гостиница больница рынок церковь'],
+
+    ['p1', 'Prep', 'Сейчас я в ___.', '我現在在{n}。', 'I am in … now.', '人已經在那裡、沒有移動，в 後面用前置格', 'Already there, no movement: в takes the prepositional', PLACE + ' город лес сад аптека офис кухня комната аэропорт деревня ' + GEO, { loc: true }],
+    ['p2', 'Prep', 'Сейчас я на ___.', '我現在在{n}。', 'I am at … now.', '人已經在那裡、沒有移動，на 後面用前置格', 'Already there, no movement: на takes the prepositional', 'работа почта вокзал урок концерт рынок площадь выставка экзамен пляж остановка Тайвань', { zh: { 'работа': '上班的地方', 'урок': '課堂上', 'экзамен': '考場' } }],
+    ['p3', 'Prep', 'Мы говорим о ___.', '我們在聊{n}。', 'We are talking about ….', '看到 о（關於）就用前置格', 'о (about) always takes the prepositional', 'фильм музыка книга работа погода семья спорт путешествие литература Москва Россия мама папа брат сестра друг'],
+    ['p4', 'Prep', 'Я живу в ___.', '我住在{n}。', 'I live in ….', '住在那裡、沒有移動，в 後面用前置格', 'Living there, no movement: в takes the prepositional', GEO + ' город деревня гостиница центр', { zh: { 'центр': '市中心' } }],
+    ['p5', 'Prep', 'Книга лежит на ___.', '書放在{n}上。', 'The book is on ….', '已經放在那裡、沒有移動，на 後面用前置格', 'Already lying there, no movement: на takes the prepositional', 'стол стул кровать диван кресло шкаф пол', { loc: true }],
+    ['p6', 'Prep', 'Мы едем в центр на ___.', '我們搭{n}去市中心。', 'We are going downtown by ….', '搭什麼交通工具：на 後面用前置格', 'By which transport: на takes the prepositional', 'автобус машина поезд трамвай'],
+    ['p7', 'Prep', 'Ключ лежит в ___.', '鑰匙在{n}裡。', 'The key is in ….', '已經在裡面、沒有移動，в 後面用前置格', 'Already inside, no movement: в takes the prepositional', 'сумка шкаф машина чемодан комната куртка', { loc: true }]
+  ].map(([id, c, s, zh, en, why, whyEn, ns, o]) => ({ id: 'case:' + id, c, s, zh, en, why, whyEn, nouns: [...new Set(ns.split(' '))], o: o || {} }));
+
+  let BY = null;
+  const nounOf = p => (BY || (BY = new Map(RU.W.filter(e => e[1] === 'n').map(e => [RU.plain(e[0]), e])))).get(p);
+  RU.caseNoun = nounOf;
+  const rand = (a, rnd) => a[Math.floor(rnd() * a.length)];
+  const cut = s => s.split('；')[0].replace(/（[^）]*）/g, '').trim();
+
+  // 這個名詞放進這個句型的正確寫法
+  function caseForm(f, e) {
+    const d = RU.nounDecl(e), i = RU.CASES.indexOf(f.c);
+    if (f.o.pl) return d.pl[i];
+    return f.o.loc && d.loc ? d.loc : d.sg[i];
+  }
+  RU.caseForm = caseForm;
+
+  // 這個句型可以用的名詞：先用學過的；一個都沒有才用基本字（句型清單前面幾個）
+  function pool(f, mine, avoid) {
+    const own = f.nouns.filter(n => mine.has(n));
+    const list = own.length ? own : f.nouns.slice(0, 6);
+    const fresh = list.filter(n => !avoid.has(n));
+    if (fresh.length) return fresh;
+    // 答錯再考、但學過的只有剛剛那一個：換成別的字
+    const other = f.nouns.slice(0, 6).filter(n => !avoid.has(n));
+    return other.length ? other : list;
+  }
+
+  // 出一輪：六個格輪流穿插，同一輪不重複句型
+  RU.makeCaseRound = function (mine, n, rnd) {
+    rnd = rnd || Math.random;
+    const left = {};
+    for (const c of RU.CASES) {
+      const fs = RU.shuffle(RU.CASE_FRAMES.filter(f => f.c === c), rnd);
+      left[c] = fs.filter(f => f.nouns.some(x => mine.has(x))).concat(fs.filter(f => !f.nouns.some(x => mine.has(x))));
+    }
+    const out = [];
+    let last = '';
+    while (out.length < n) {
+      let cs = RU.shuffle(RU.CASES.filter(c => left[c].length), rnd);
+      if (!cs.length) break;
+      if (cs[0] === last) { if (cs.length === 1) break; cs.push(cs.shift()); }
+      for (const c of cs) { if (out.length >= n) break; out.push({ id: left[c][0].id, caseQ: true, f: left[c].shift(), used: [] }); last = c; }
+    }
+    return out;
+  };
+
+  const HARD = { Nom: ['Acc'], Acc: ['Nom', 'Prep'], Gen: ['Acc', 'Dat'], Dat: ['Acc', 'Gen'], Ins: ['Prep', 'Dat'], Prep: ['Acc', 'Ins'] };
+  // 換上名詞變成一題；round 裡已經用過的名詞（taken）和這個句型剛剛考過的名詞盡量不用
+  RU.makeCaseQuestion = function (item, mine, taken, rnd) {
+    rnd = rnd || Math.random;
+    const f = item.f;
+    let p = pool(f, mine, new Set([...item.used, ...(taken || [])]));
+    if (item.used.length && p.every(x => item.used.includes(x))) p = pool(f, mine, new Set(item.used));
+    const n = rand(p, rnd), e = nounOf(n);
+    item.used.push(n);
+    const answer = caseForm(f, e), i = f.s.indexOf('___');
+    const before = f.s.slice(0, i), after = f.s.slice(i + 3);
+    const wrong = HARD[f.c].concat(RU.shuffle(RU.CASES.filter(c => c !== f.c && !HARD[f.c].includes(c)), rnd)).slice(0, 3);
+    return {
+      f, e, c: f.c, answer, before, after, pl: !!f.o.pl, sentence: before + answer + after,
+      zh: f.zh.replace('{n}', (f.o.zh || {})[n] || cut(e[4])), en: f.en, own: mine.has(n),
+      options: RU.shuffle([f.c].concat(wrong), rnd), change: change(n, answer)
+    };
+  };
+
+  // 字尾怎麼變：{ from, to }；沒有變是 null
+  function change(a, b) {
+    if (a === b) return null;
+    let k = 0;
+    while (k < a.length && k < b.length && RU.fold(a[k]) === RU.fold(b[k])) k++;
+    return { from: a.slice(k), to: b.slice(k) };
+  }
+  RU.caseChange = change;
+
+  // 判斷打的字：'ok'｜'accent'（字尾對、前面沒重音的母音拼錯）｜'wrong'
+  // 字尾就是這題要考的，所以 книге 寫成 книги 不能像一般填空那樣算「注意拼寫」
+  RU.checkCase = function (v, q) {
+    const r = RU.checkAnswer(v, q.answer);
+    if (r !== 'accent') return r;
+    const x = RU.fold(v.trim()), a = RU.fold(q.answer);
+    return RU.caseOfForm(v, q.e).length || x.slice(-2) !== a.slice(-2) ? 'wrong' : 'accent';
+  };
+  // 打的字是這個名詞的哪些格：[['Acc', 'sg'], …]
+  RU.caseOfForm = function (v, e) {
+    const d = RU.nounDecl(e), x = RU.fold(String(v).trim()), out = [];
+    for (const num of ['sg', 'pl']) (d[num] || []).forEach((f, i) => { if (RU.fold(f) === x) out.push([RU.CASES[i], num]); });
+    return out;
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* 俄文手寫體（пропись，俄國人平常手寫的字）的筆畫資料，給「發音 → 字母」的手寫動畫用
    RU.CURSIVE[字] = [寬度, 第一筆的 SVG path, 第二筆…]
    座標是「沒有傾斜」的寫法，畫的時候整個字往右斜 15°：
@@ -4682,11 +4850,11 @@ function renderChoice(host, q, onNext) {
     tickProg(host);
     ok ? Sfx.ok() : Sfx.ng(); buzz(ok);
     const after = $('.after', host);
-    after.innerHTML = `<div class="afterbox">${verdict(ok)}${q.explain || ''}<button class="btn solid block" data-next>下一題（Enter）</button>${!ok && q.afterHTML ? q.afterHTML(false) : ''}</div>`;
-    if (ok && !q.noAuto) state.timer = setTimeout(() => { if (Quiz.active === state) onNext(); }, 900);
+    after.innerHTML = `<div class="afterbox">${verdict(ok)}${q.explain || ''}<button class="btn solid block" data-next>下一題（Enter）</button>${(!ok || q.stay) && q.afterHTML ? q.afterHTML(ok) : ''}</div>`;
+    if (ok && !q.noAuto && !q.stay) state.timer = setTimeout(() => { if (Quiz.active === state) onNext(); }, 900);
     const nb = $('[data-next]', after);
     nb.onclick = () => { clearTimeout(state.timer); onNext(); };
-    if (!ok) { nb.focus({ preventScroll: true }); revealAboveTabbar(nb); }
+    if (!ok || q.stay) { nb.focus({ preventScroll: true }); revealAboveTabbar(nb); }
   };
   state.choose = choose;
   state.goNext = () => { if (state.answered) { clearTimeout(state.timer); onNext(); } };
@@ -4834,7 +5002,7 @@ function nextPronQ() {
 }
 
 // ================= 單選 =================
-const MC_MODES = [['it2zh', LC.short + '→中'], ['zh2it', '中→' + LC.short], ['listen', '聽→中'], ['verb', '動詞變化'], ['art', LC.artLabel]];
+const MC_MODES = [['it2zh', LC.short + '→中'], ['zh2it', '中→' + LC.short], ['listen', '聽→中'], ['verb', '動詞變化'], ['art', LC.artLabel]].concat(IT.CASE_FRAMES ? [['case', LANG === 'en' ? 'Pick the case' : '判斷格']] : []);
 function mcPool(src) {
   let pool = cardPool(src);
   if (UI.mcMode === 'verb') pool = pool.filter(w => isVerbPos(w.pos));
@@ -4979,6 +5147,94 @@ function nextMCQ() {
     afterHTML: () => W.after(w)
   }, next);
   if (W.speak) W.speak(w, mode);
+}
+
+// ================= 格的混合練習（語言包有 CASE_FRAMES 才有，目前是俄文；資料和出題在 ru/cases.js） =================
+// 單選「判斷格」只選要用哪一格；填空「格的變化」要把變好的字打出來。名詞從學過的（待考、已學會）抽。
+const CT = (zh, en) => LANG === 'en' ? en : zh;
+const CASE_ROUND = 12;
+const caseMine = () => new Set(WORDS.filter(w => !w.custom && w.pos === 'n' && ['queued', 'learned'].includes(getRec(w.id).s)).map(w => IT.plain(w.word)));
+const caseName = c => CT(`${IT.CASE_PLAIN[c]}（${IT.CASE_ZH[c]}）`, `${IT.CASE_PLAIN_EN[c]} (${IT.CASE_EN[c]})`);
+function newCaseRound(extra) {
+  const queue = IT.makeCaseRound(caseMine(), Math.min(CASE_ROUND, roundSize()));
+  return Object.assign({ mode: 'case', queue, idx: 0, total: queue.length, right: 0, canRedo: true, taken: [] }, extra);
+}
+// 這一題的內容：同一題重畫時不變；答錯再考時換一個名詞
+function caseQ(R, item) {
+  const n = (R.redo && R.redo[item.id]) || 0;
+  if (!item.q || item.n !== n) { item.q = IT.makeCaseQuestion(item, caseMine(), R.taken); item.n = n; R.taken.push(item.q.e[0] && IT.plain(item.q.e[0])); }
+  return item.q;
+}
+const caseWord = q => WORDS.find(w => w.e === q.e);
+const caseHead = q => { const w = caseWord(q); return `<div class="case-w"><b lang="${LC.id}">${esc(w.title)}</b><span>${meanW(w)}</span>${q.pl ? `<span class="pos">${CT('用複數', 'plural')}</span>` : ''}</div>`; };
+const caseSent = (q, blank) => `<div class="sent" lang="${LC.id}">${sentHTML(q.sentence, { blank: [q.before.length, q.before.length + q.answer.length], blankHTML: `<span class="blank" id="blank">${blank}</span>`, noGen: true })}</div>`;
+// 答完的說明：為什麼是這一格、字尾怎麼變
+function caseWhy(q) {
+  const base = IT.plain(q.e[0]), ch = q.change, it = s => `<b lang="${LC.id}">${esc(s)}</b>`, tail = s => s ? `<b lang="${LC.id}">-${esc(s)}</b>` : '';
+  const how = q.c === 'Nom' ? CT('主角用原形，不用變。', 'The subject keeps its dictionary form.') : !ch ? CT('這個字在這一格不用變。', 'This word does not change in this case.')
+    : !ch.from ? `${CT('字尾加', 'Add')} ${tail(ch.to)}` : !ch.to ? `${CT('去掉字尾', 'Drop')} ${tail(ch.from)}` : `${CT('字尾', 'Ending')} ${tail(ch.from)} → ${tail(ch.to)}`;
+  const same = q.c === 'Acc' && ch && q.e[2] === 'm' && !/[ая]$/.test(base) ? `<p class="meta">${CT('陽性的人和動物，受格長得跟屬格一樣。', 'For male people and animals the accusative looks like the genitive.')}</p>` : '';
+  return `<div class="case-why"><div class="ex-row"><div class="sent" lang="${LC.id}">${esc(q.sentence)}</div>${iconPlay(q.sentence, '播放整句')}</div>
+    <p><b>${esc(caseName(q.c))}</b><br>${esc(CT(q.f.why, q.f.whyEn))}</p>
+    <p>${it(base)} → ${it(q.answer)}　${how}</p>${same}
+    <button class="linkbtn" data-word="${esc(caseWord(q).id)}">${CT('看完整變化表', 'See the full table')}</button></div>`;
+}
+const caseNote = () => { const n = caseMine().size; return `<p class="meta case-note">${n ? CT(`名詞先用你學過的 ${n} 個，不夠再補基本字。`, `Uses the ${n} nouns you have studied first, then basic ones.`) : CT('你還沒有把名詞列入考題，先用基本字出題。', 'You have no nouns in study yet, so basic ones are used.')}</p>`; };
+const caseLog = mode => { if (mode === 'fill') { bumpDay(); Pop.tick(); } Usage.hit(LC.id, mode + 'A'); };
+function caseChoice(R, item, { host, head, next }) {
+  const q = caseQ(R, item);
+  renderChoice(host, {
+    head, promptHTML: `${caseSent(q, '？')}<div class="zhline">${esc(CT(q.zh, q.en))}</div>${caseHead(q)}<span class="meta">${CT('空格要用哪一格？', 'Which case goes in the blank?')}</span>`,
+    options: q.options.map(c => ({ html: esc(caseName(c)), correct: c === q.c })),
+    onAnswer: ok => { markRound(R, item, ok, host); caseLog('mc'); const b = $('#blank'); b.textContent = q.answer; b.classList.add(ok ? 'ok' : 'ng'); },
+    stay: true,   // 答對也停下來看為什麼、字尾怎麼變（不自動跳下一題）
+    afterHTML: () => caseWhy(q)
+  }, next);
+}
+// 填空分頁上面的「單字／格的變化」
+const fillSeg = () => IT.CASE_FRAMES ? `<div class="seg" role="group" aria-label="填空模式">${[['word', CT('單字', 'Words')], ['case', CT('格的變化', 'Case endings')]].map(([k, l]) => `<button data-fmode="${k}" aria-pressed="${(UI.fillMode === 'case' ? 'case' : 'word') === k}">${l}</button>`).join('')}</div>` : '';
+function bindFillSeg(host) {
+  $$('[data-fmode]', host).forEach(b => b.onclick = () => { if ((UI.fillMode || 'word') === b.dataset.fmode) return; UI.fillMode = b.dataset.fmode; saveUI(); fillRound = null; document.body.classList.remove('typing'); renderFill(); });
+}
+function renderCaseFill() {
+  const host = $('#tab-fill');
+  host.innerHTML = `${fillSeg()}${caseNote()}<div id="fq"></div>`;
+  bindFillSeg(host);
+  if (fillRound && fillRound.done) { fillRound.idx++; fillRound.done = false; }
+  if (!fillRound || fillRound.src !== 'case') fillRound = newCaseRound({ src: 'case' });
+  nextFillQ();
+}
+function caseFill(item, R) {
+  const q = caseQ(R, item), blankEmpty = '＿＿＿';
+  const showHint = SET.fillHint === 'show';
+  return {
+    blankEmpty, hintSound: true,
+    html: `<div class="qhead">${progressLine(R, R.total)}</div>
+    <div style="margin-top:6px">${caseHead(q)}</div>
+    <div style="margin-top:8px">${caseSent(q, blankEmpty)}</div>
+    <div class="hint" style="margin-top:8px"><span>${esc(CT(q.zh, q.en))}</span><span class="meta" id="fillHint"${showHint ? '' : ' hidden'}>${CT('這裡要用：', 'Use: ')}${esc(caseName(q.c))}</span></div>
+    <form class="answerrow" id="fillForm" style="margin-top:12px" autocomplete="off">
+      <input id="fillIn" type="text" lang="${LC.id}" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="${CT('打出變好的字', 'Type the changed form')}" aria-label="填入答案">
+      <button class="btn solid" type="submit" id="fillGo">送出</button>
+    </form>
+    <div class="btnrow" style="margin-top:12px"><button class="btn quiet" id="fillHintBtn" aria-pressed="${showHint}">${showHint ? '收起提示' : '提示'}</button><button class="btn quiet" id="fillShow">看答案</button></div>
+    <div id="fillAfter"></div>`,
+    live(inp, blank) { blank.textContent = inp.value || blankEmpty; },
+    check: v => IT.checkCase(v, q),
+    reveal: blank => { blank.textContent = q.answer; },
+    hideButtons() { $('#fillShow').hidden = true; $('#fillHintBtn').hidden = true; $('#fillHint').hidden = true; },
+    verdict: (res, shown, v) => `${verdict(res !== 'wrong', shown ? '（看了答案）' : res === 'accent' ? LC.accentNote : '', res === 'accent')}${res === 'accent' ? `<div class="hl-warn">正確寫法：<b lang="${LC.id}">${markDiff(q.answer, v.trim())}</b></div>` : ''}`,
+    correct: v => `<div>正確答案：<b lang="${LC.id}" style="font-size:20px">${esc(q.answer)}</b></div>`,
+    // 打成別的格：說出是哪一格
+    other(v) {
+      const fs = IT.caseOfForm(v, q.e); if (!fs.length) return '';
+      const pick = fs.filter(x => (x[1] === 'pl') === q.pl), use = pick.length ? pick : fs, num = pick.length ? '' : CT(use[0][1] === 'pl' ? '複數的' : '單數的', use[0][1] === 'pl' ? 'plural ' : 'singular ');
+      return `<div class="hl-warn"><b lang="${LC.id}">${esc(v.trim())}</b> ${CT('是', 'is')}${CT('', ' ')}${num}${use.map(x => CT(IT.CASE_ZH[x[0]], IT.CASE_EN[x[0]])).join(CT('、', ', '))}${CT('。', '.')}</div>`;
+    },
+    wordRow: () => caseWhy(q),
+    log: () => caseLog('fill'),
+    after(ok) { if (!ok) revealAboveTabbar($('#fillGo')); Voice.speak(q.sentence); }
+  };
 }
 
 // ================= 字卡 =================
@@ -5167,7 +5423,8 @@ function markDiff(ans, mine) {
 //     retry(v) 答錯但值得再給一次機會時回傳 true（語言頁：填了同義字）, hintSound 按提示時「滴」一聲,
 //     reveal(blank) 答完後空格裡放答案, hideButtons(), verdict(res, shown, v) 對錯標示,
 //     correct(v, shown) 答錯時的正確答案, other(v) 答錯時填的是單字庫裡另一個字 → 標出那個字和意思（沒有回傳 ''）,
-//     wordRow() 單字那一行, after(ok) 答完之後（語言頁：念例句） }
+//     wordRow() 單字那一行, after(ok) 答完之後（語言頁：念例句）,
+//     log(ok) 不是單字題時自己記錄（俄文格的變化；有這個就不記到單字上、也不顯示單字例句） }
 let fillRound = null;
 const FILL_SRCS = [['learn', '待考'], ['recent', '最近學過'], ['fillWrong', '填空錯題'], ['fillReview', '錯題複習'], ['due', '到期複習']];
 function renderFill() {
@@ -5236,7 +5493,7 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
     tickProg(host);
     began(); document.removeEventListener('visibilitychange', leave);
     const slow = ok && src === 'due' && !again && isSlow(think, away);
-    record(w, 'fill', ok, src, { again, slow });
+    if (q.log) q.log(ok); else record(w, 'fill', ok, src, { again, slow });
     ok ? Sfx.ok() : Sfx.ng(); buzz(ok);
     q.reveal(blank);
     blank.classList.add(ok ? 'ok' : 'ng');
@@ -5252,7 +5509,7 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
       ${learnedNow ? `<div class="meta">已學會，明天（${r.due.slice(5).replace('-', '/')}）會出現在到期複習。</div>` : ''}
       ${ok && src === 'due' ? `<div class="meta">${slow ? `想了 ${Math.round(think / 1000)} 秒才開始寫，這次先不拉長間隔。` : ''}下次複習：${r.due.slice(5).replace('-', '/')}</div>` : ''}
       ${q.wordRow()}
-      ${exampleBlock(w)}
+      ${q.log ? '' : exampleBlock(w)}
     </div>`;
     if (q.after) q.after(ok);
     fillKeepKeys(inp);
@@ -5661,9 +5918,12 @@ const PAGE = {
   mc: {
     get modes() { return MC_MODES; },
     resetOnMode: true,
-    roundKey: () => UI.mcMode + ':' + mcSrcKey(),
+    // 「判斷格」不用選題目來源，名詞自動從學過的抽
+    ctl: srcCtl => UI.mcMode === 'case' ? caseNote() : srcCtl(),
+    roundKey: () => UI.mcMode === 'case' ? 'case' : UI.mcMode + ':' + mcSrcKey(),
     // 冠詞題：範圍裡的例句挖不出冠詞時（或語言包只用練習句），改出固定的介係詞練習句
     special(key, pool) {
+      if (UI.mcMode === 'case') { mcRound = newCaseRound({ key }); nextMCQ(); return true; }
       if (UI.mcMode !== 'art' || !(IT.DRILLS_ONLY || (!pool.length && cardPool(UI.mcSrc).length))) return false;
       const queue = shuffle(IT.PREP_DRILLS).slice(0, Math.min(10, roundSize())).map(d => ({ drill: d }));
       mcRound = { key, mode: 'art', queue, idx: 0, total: IT.PREP_DRILLS.length, src: UI.mcSrc, pos: UI.pos, right: 0 };
@@ -5680,6 +5940,7 @@ const PAGE = {
     // 冠詞／格與性別、動詞變化
     question(R, item, c) {
       const { host, src, head, next } = c;
+      if (R.mode === 'case') { caseChoice(R, item, c); return true; }
       if (R.mode === 'art') {
         if (item.drill) {
           const d = item.drill;
@@ -5722,10 +5983,12 @@ const PAGE = {
     }
   },
   fill: {
-    top: () => '',
-    bindTop: () => {},
+    top: () => fillSeg(),
+    bindTop: host => bindFillSeg(host),
+    alt: () => { if (!IT.CASE_FRAMES || UI.fillMode !== 'case') return false; renderCaseFill(); return true; },
     recentQueue: pool => shuffle(pool),
     make(w, R) {
+      if (w.caseQ) return caseFill(w, R);
       const [a0, a1] = answerSpan(w);
       const ans = w.sent.slice(a0, a1);
       const n = letterCount(ans);
@@ -5821,7 +6084,7 @@ const PAGE = {
     impKeep: id => WMAP[id] || id.startsWith(LP + 'gx:'),
     impToast: n => `已匯入 ${n} 筆${LC.name}紀錄`,
     wordCell: w => `<span class="w" lang="${LC.id}" data-word="${esc(w.id)}" style="cursor:pointer;font-family:var(--font-ui)">${esc(w.title)}</span>`,
-    onEntryMc: () => { if (UI.mcMode === 'art') UI.mcMode = 'it2zh'; },
+    onEntryMc: () => { if (UI.mcMode === 'art' || UI.mcMode === 'case') UI.mcMode = 'it2zh'; },
     bind() {
       $('#langSel').onchange = e => setLang(e.target.value);
       $('#tourBtn').onclick = () => Tour.start(0);
@@ -5956,7 +6219,7 @@ function renderLib() {
     const [tab, src] = b.dataset.go.split(':');
     UI.pos = 'all';
     if (tab === 'mc') { UI.mcSrc = src; if (OLD_WRONG_SRCS[src]) [UI.mcSrc, UI.wrongKind] = OLD_WRONG_SRCS[src]; if (P.onEntryMc) P.onEntryMc(); mcRound = null; }
-    if (tab === 'fill') { UI.fillSrc = src; fillRound = null; }
+    if (tab === 'fill') { UI.fillSrc = src; if (UI.fillMode === 'case') UI.fillMode = 'word'; fillRound = null; }
     if (tab === 'card') { UI.cardSrc = src; deck = null; }
     saveUI(); showTab(tab);
   });
