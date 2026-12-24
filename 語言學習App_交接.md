@@ -166,3 +166,12 @@ n5work/               目前網站上的所有檔案（build.js 的輸出）
 - 喜歡平面幾何風格的插畫，不喜歡典型 AI 生成圖。
 - 使用 iPad 和 Android 手機（三星）測試，畫面要在 360–412px 寬、淺色和深色主題都檢查。
 - 交付檔案時，說清楚要上傳哪幾個檔案。
+
+## 閱讀分頁
+
+- 畫面 `n5src/shared/read-tab.js`（六種語言共用），故事資料 `n5src/read/<代碼>.js` → 建置成 `read-<代碼>.js`，打開閱讀才下載；封面 `read-<編號>.webp` 放在 n5work。
+- 故事來自 African Storybook／Global Storybooks，只收 CC BY（不收 CC BY-NC，之後要收費才不會有問題）。每篇下面的出處、作者、譯者、授權連結是授權條件，不能拿掉。
+- 資料由 `n5src/read/make.py` 產生（來源、篩選規則、錯字修正表都在裡面），要加故事或改字請改這個檔再跑一次。日文讀音用 fugashi 自動標、人工看過一次。
+- 語言頁點字用原本的「查字」；日文先對單字庫，對不到就用原形查線上字典（`openReadWord`）。
+- 讀完的紀錄存在 localStorage 的 `langs:read`，不同步。小測驗算進每日題數。
+- 測試：`read-test.js`（在 test-all.js 裡）、`node n5src/read-e2e.js n5work`。

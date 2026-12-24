@@ -129,12 +129,12 @@ main .wrap{padding-block:16px}
 .tab{display:flex;flex-direction:column;gap:16px}
 .tab[hidden]{display:none!important}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-.tabbar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+.tabbar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
 .tabbar button{height:var(--tabh);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--muted)}
 .tabbar button .g{font-size:20px;line-height:1;font-family:var(--font-kana);font-weight:600;height:22px;display:flex;align-items:center}
 .tabbar button .g svg{width:22px;height:22px}
 .tabbar button[aria-current="page"]{color:var(--pri)}
-.tabbar button[aria-current="page"] .g{background:var(--pri-soft);border-radius:999px;padding:0 14px}
+.tabbar button[aria-current="page"] .g{background:var(--pri-soft);border-radius:999px;padding:0 12px}
 @media (pointer:coarse){
   body.typing .top, body.typing .tabbar{display:none}
   body.typing main{padding-bottom:70vh}
@@ -752,6 +752,34 @@ body.hide-furi #gloss rt,body.hide-furi .furibtn rt{visibility:visible}
 .top>.wrap,main>.wrap,.tabbar,.gloss,.toast,.pk,.pop-in{zoom:var(--dz)}
 main{padding-bottom:calc(var(--tabh)*var(--dz) + env(safe-area-inset-bottom,0px) + 24px)}
 
+/* 閱讀分頁（shared/read-tab.js） */
+.tabbar button{min-width:0;white-space:nowrap}
+@media (max-width:400px){.tabbar button{font-size:11px}}
+.rd-note,.rd-src{margin:0 2px}
+.rd-src{line-height:1.6;overflow-wrap:anywhere}
+.rd-src a{color:inherit;text-decoration:underline}
+.rd-list{display:flex;flex-direction:column;gap:10px}
+.rd-item{display:flex;gap:12px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;color:var(--fg);width:100%}
+.rd-item img{width:84px;height:84px;object-fit:cover;border-radius:10px;background:#fff;flex:none}
+.rd-item .grow{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rd-item b{font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.rd-zh{font-size:15px;color:var(--muted)}
+.rd-ok{color:var(--ok);font-weight:700}
+.rd-back{align-self:flex-start;min-height:44px}
+.rd-story{display:flex;flex-direction:column;gap:14px}
+.rd-head{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.rd-head img{max-width:100%;width:240px;border-radius:12px;background:#fff}
+.rd-head h2{margin:0;font-size:22px;line-height:1.6}
+.rd-p{border-top:1px solid var(--line);padding:12px 8px 4px;border-radius:8px}
+.rd-p.on{background:var(--pri-soft)}
+.rd-t{font-size:20px;line-height:1.75;overflow-wrap:anywhere}
+.rd-t[lang="ja"],.rd-q[lang="ja"],.rd-head h2[lang="ja"]{line-height:2.1}
+.rd-tools{display:flex;align-items:center;gap:6px}
+.rd-tr{min-height:44px;padding:0 12px;background:none;border:0;color:var(--pri);font-size:15px;font-weight:700}
+.rd-trans{font-size:16px;line-height:1.7;color:var(--muted);padding-bottom:8px}
+.rd-q{font-size:18px;text-align:left}
+.opt .t.rd-opt{font-size:15px;line-height:1.55;font-weight:400;text-align:left}
+
 /* 語言頁（義大利文、西班牙文、德文、俄文…）：沿用日文 App 的樣式（建置時從 ../index.html 抽出），這裡只補語言頁需要的部分 */
 :root{--font-ja:var(--font-ui);--font-kana:var(--font-ui)}
 [lang="it"],[lang="es"],[lang="de"],[lang="ru"],[lang="en"]{font-family:var(--font-ui)}
@@ -974,6 +1002,7 @@ body.hide-gen .sent{line-height:1.75}
   <section class="tab" id="tab-card" hidden></section>
   <section class="tab" id="tab-fill" hidden></section>
   <section class="tab" id="tab-gram" hidden></section>
+  <section class="tab" id="tab-read" hidden></section>
   <section class="tab" id="tab-lib" hidden></section>
 </div></main>
 
@@ -983,6 +1012,7 @@ body.hide-gen .sent{line-height:1.75}
   <button data-tab="card"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/></svg></span>字卡</button>
   <button data-tab="fill"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M14.5 4.5l3 3L9 16H6v-3z"/></svg></span>填空</button>
   <button data-tab="gram"><span class="g g-txt">文</span>文法</button>
+  <button data-tab="read"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2z"/><path d="M12 6v14"/></svg></span>閱讀</button>
   <button data-tab="lib"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></svg></span>單字庫</button>
 </div></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -3603,7 +3633,7 @@ const Voice = {
   },
   allRobotic() { const R = PAGE.voice.robotic; return !!R && this.list.length > 0 && this.list.every(R); },
   // voiceOverride：指定用哪個聲音；rate：指定速度（例如慢速播放），沒給就用設定
-  speak(text, voiceOverride, rate) {
+  speak(text, voiceOverride, rate, end) {
     if (!this.ok || !text) { if (!this.ok) toast('這個瀏覽器不支援語音播放'); return; }
     const P = PAGE.voice;
     try {
@@ -3613,6 +3643,7 @@ const Voice = {
       if (v) u.voice = v;
       u.lang = P.uLang(v);
       u.rate = rate || Number(SET.rate) || 0.9;
+      if (end) { u.onend = end; u.onerror = end; }   // 唸完接著做的事（閱讀分頁一段接一段）
       speechSynthesis.speak(u);
     } catch (e) { toast('無法播放聲音'); }
   }
@@ -4188,15 +4219,15 @@ function pickWordDistractors(target, qmode, n = 3) {
 }
 
 // ================= 分頁 =================
-const TABS = ['pron', 'mc', 'card', 'fill', 'gram', 'lib'];
+const TABS = ['pron', 'mc', 'card', 'fill', 'gram', 'read', 'lib'];
 function showTab(t) {
   if (!TABS.includes(t)) t = 'card';
   UI.tab = t; saveUI(); Usage.hit(LC.id, t);
   TABS.forEach(x => { $('#tab-' + x).hidden = x !== t; });
   $$('.tabbar button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'));
   document.body.classList.remove('typing');
-  Quiz.active = null; Sheet.close();
-  ({ pron: renderPron, mc: renderMC, card: renderCard, fill: renderFill, gram: renderGram, lib: renderLib })[t]();
+  Quiz.active = null; Sheet.close(); Read.stop();
+  ({ pron: renderPron, mc: renderMC, card: renderCard, fill: renderFill, gram: renderGram, read: renderRead, lib: renderLib })[t]();
   window.scrollTo(0, 0);
   VerbTip.tab();   // 字卡、單選、填空：題目下面放動詞變化，放不下就置中（shared/verb-tip.js）
 }
@@ -4319,6 +4350,125 @@ function artHint(x) {
 }
 // 單選答完後的單字和例句
 const mcWordAfter = w => `<div class="example"><div class="row" style="gap:12px;align-items:center"><b lang="${LC.id}" style="font-size:22px">${esc(w.title)}</b><span>${meanW(w)}</span>${iconPlay(w.title, '播放單字')}</div></div>${exampleBlock(w)}`;
+// ================= 閱讀（日文頁和語言頁共用：n5src/shared/read-tab.js） =================
+// 故事資料在 read-<代碼>.js（n5src/read/，make.py 產生），打開這個分頁才下載；封面是 read-<故事編號>.webp。
+// 一篇：{ id, t 標題, zt 中文標題, et 英文標題, n 英文字數（分短中長用）, by 作者, il 插畫, tr 譯者, zr 中文譯者, p: [[原文, 中文, 英文]…] }
+// 日文的「原文」是斷好詞的 [[寫法, 讀音或 0, 原形或 0]…]，其他語言是字串。
+// 各頁給 PAGE.read = { code, html(原文) 可以點字的 HTML, text(原文) 純文字, known(原文) 回傳 [學過的字數, 全部字數] }
+// 讀過的紀錄存在這台裝置（localStorage 的 langs:read），不跟著 Google 同步。
+const RT = (zh, en) => LANG === 'en' ? en : zh;
+const Read = {
+  list: null, loading: false, failed: false, cur: null, all: false, quiz: null, run: 0, kn: null,
+  done() { try { return JSON.parse(localStorage.getItem('langs:read') || '{}') || {}; } catch (e) { return {}; } },
+  mark(id) { try { const d = this.done(); d[PAGE.read.code + ':' + id] = today(); localStorage.setItem('langs:read', JSON.stringify(d)); } catch (e) {} },
+  isDone(id) { return !!this.done()[PAGE.read.code + ':' + id]; },
+  load() {
+    if (this.list || this.loading) return;
+    this.loading = true; this.failed = false;
+    const s = document.createElement('script');
+    s.src = 'read-' + PAGE.read.code + '.js';
+    const end = ok => { this.loading = false; if (ok && window.READ_STORIES) this.list = window.READ_STORIES; else { this.failed = true; s.remove(); } if (UI.tab === 'read') renderRead(); };
+    s.onload = () => end(true); s.onerror = () => end(false);
+    document.head.append(s);
+  },
+  stop() { this.run++; if (Voice.ok) try { speechSynthesis.cancel(); } catch (e) {} $$('.rd-p.on').forEach(x => x.classList.remove('on')); const b = $('#rdPlay'); if (b) { b.setAttribute('aria-pressed', 'false'); b.innerHTML = ICON.play + RT('整篇朗讀', 'Read aloud'); } },
+  // 從第 i 段開始一段一段唸，唸到哪段就標出來
+  play(i, one) {
+    this.stop();
+    if (!Voice.ok) return toast(RT('這個瀏覽器不支援語音播放', 'This browser has no speech support'));
+    const my = this.run, st = this.cur, b = $('#rdPlay');
+    if (!one && b) { b.setAttribute('aria-pressed', 'true'); b.textContent = RT('停止朗讀', 'Stop'); }
+    const step = k => {
+      if (my !== this.run) return;
+      if (k >= st.p.length || (one && k > i)) return this.stop();
+      const el = $(`.rd-p[data-p="${k}"]`);
+      $$('.rd-p.on').forEach(x => x.classList.remove('on'));
+      if (el) { el.classList.add('on'); if (!one) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+      // 長段落切成一句一句唸：有些瀏覽器一次唸太久會自己停掉
+      const parts = PAGE.read.text(st.p[k][0]).match(/[^.!?。！？…]+[.!?。！？…]*["'»”」』]*\s*/g) || [PAGE.read.text(st.p[k][0])];
+      const say = n => { if (my !== this.run) return; if (n >= parts.length) return step(k + 1); Voice.speak(parts[n].trim(), null, null, () => { if (my === this.run) setTimeout(() => say(n + 1), 120); }); };
+      say(0);
+    };
+    step(i);
+  }
+};
+const readTr = p => LANG === 'en' && p[2] ? p[2] : p[1];
+const readTitle = s => LANG === 'en' && PAGE.read.code !== 'en' ? s.et : s.zt;
+const READ_LEN = [['all', '全部', 'All'], ['s', '短', 'Short'], ['m', '中', 'Medium'], ['l', '長', 'Long']];
+const readLen = s => s.n <= 100 ? 's' : s.n <= 300 ? 'm' : 'l';
+// 這篇有幾成的字是學過的（待考、已學會）
+function readKnown(s) {
+  if (!Read.kn) Read.kn = {};
+  if (Read.kn[s.id] == null) { let a = 0, b = 0; s.p.forEach(p => { const k = PAGE.read.known(p[0]); a += k[0]; b += k[1]; }); Read.kn[s.id] = b ? Math.round(a / b * 100) : 0; }
+  return Read.kn[s.id];
+}
+const readCover = s => `<img src="read-${s.id}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+function renderRead() {
+  const host = $('#tab-read');
+  Read.stop(); Quiz.active = null;
+  if (!Read.list) {
+    if (Read.failed) { host.innerHTML = `<div class="card empty"><p>${RT('故事下載失敗，請檢查網路。', 'Could not download the stories. Check your connection.')}</p><button class="btn solid" id="rdRe">${RT('再試一次', 'Try again')}</button></div>`; $('#rdRe').onclick = () => { Read.load(); renderRead(); }; return; }
+    host.innerHTML = `<div class="card empty"><p>${RT('正在下載故事…', 'Loading stories…')}</p></div>`;
+    return Read.load();
+  }
+  const s = UI.readId && Read.list.find(x => x.id === UI.readId);
+  if (s) return renderStory(host, s);
+  Read.kn = null; Read.cur = null;
+  const f = UI.readLen || 'all', L = Read.list.filter(x => f === 'all' || readLen(x) === f), n = Read.list.filter(x => Read.isDone(x.id)).length;
+  host.innerHTML = `<div class="seg" role="group" aria-label="${RT('故事長度', 'Story length')}">${READ_LEN.map(([k, z, e]) => `<button data-rlen="${k}" aria-pressed="${f === k}">${RT(z, e)}</button>`).join('')}</div>
+    <p class="meta rd-note">${RT(`讀完 ${n} / ${Read.list.length} 篇。點故事裡的字可以查意思。`, `${n} of ${Read.list.length} read. Tap any word in a story to look it up.`)}</p>
+    <div class="rd-list">${L.map(x => `<button class="rd-item" data-story="${x.id}">${readCover(x)}<span class="grow"><b lang="${PAGE.read.code}">${esc(PAGE.read.text(x.t))}</b><span class="rd-zh">${esc(readTitle(x))}</span><span class="meta">${RT(...READ_LEN.find(r => r[0] === readLen(x)).slice(1))} · ${RT(`學過 ${readKnown(x)}% 的字`, `${readKnown(x)}% studied`)}${Read.isDone(x.id) ? ` · <span class="rd-ok">${RT('讀完了', 'Read')}</span>` : ''}</span></span></button>`).join('')}</div>`;
+  $$('[data-rlen]', host).forEach(b => b.onclick = () => { UI.readLen = b.dataset.rlen; saveUI(); renderRead(); });
+  $$('[data-story]', host).forEach(b => b.onclick = () => { UI.readId = b.dataset.story; saveUI(); Read.all = false; Read.quiz = null; renderRead(); window.scrollTo(0, 0); });
+}
+function renderStory(host, s) {
+  Read.cur = s;
+  const P = PAGE.read, cc = 'https://creativecommons.org/licenses/by/4.0/';
+  host.innerHTML = `<button class="linkbtn rd-back" id="rdBack">‹ ${RT('所有故事', 'All stories')}</button>
+    <article class="card rd-story"><div class="rd-head">${readCover(s)}<h2 lang="${P.code}">${P.html(s.t)}</h2><div class="rd-zh">${esc(readTitle(s))}</div></div>
+      <div class="btnrow"><button class="btn quiet" id="rdPlay" aria-pressed="false">${ICON.play}${RT('整篇朗讀', 'Read aloud')}</button><button class="btn quiet" id="rdAll" aria-pressed="${Read.all}">${Read.all ? RT('收起翻譯', 'Hide translation') : RT('顯示翻譯', 'Show translation')}</button></div>
+      ${s.p.map((p, i) => `<div class="rd-p" data-p="${i}"><div class="rd-t" lang="${P.code}">${P.html(p[0])}</div><div class="rd-tools"><button class="iplay" data-rp="${i}" aria-label="${RT('唸這一段', 'Play this part')}">${ICON.play}</button><button class="rd-tr" data-rt="${i}" aria-expanded="${Read.all}">${RT('翻譯', 'Translate')}</button></div><div class="rd-trans"${Read.all ? '' : ' hidden'}>${esc(readTr(p))}</div></div>`).join('')}
+    </article>
+    <div id="rdQuiz"></div>
+    <p class="meta rd-src">${RT('出處', 'Source')}：African Storybook / <a href="https://globalstorybooks.net/" target="_blank" rel="noopener">Global Storybooks</a>, “${esc(s.et)}”. ${RT('作者', 'Text')}：${esc(s.by.replace(/\.$/, ''))}. ${RT('插畫', 'Illustration')}：${esc(s.il.replace(/\.$/, ''))}.${s.tr ? ` ${RT('翻譯', 'Translation')}：${esc(s.tr.replace(/\.$/, ''))}.` : ''}${s.zr ? ` ${RT('中文翻譯', 'Chinese translation')}：${esc(s.zr.replace(/\.$/, ''))}.` : ''} <a href="${cc}" target="_blank" rel="noopener license">CC BY 4.0</a>。${RT('中文轉成台灣繁體，並修正少數錯字，圖片縮小過。', 'Chinese converted to Traditional; minor typos fixed; pictures resized.')}</p>`;
+  $('#rdBack').onclick = () => { UI.readId = ''; saveUI(); Read.quiz = null; renderRead(); window.scrollTo(0, 0); };
+  $('#rdPlay').onclick = e => e.currentTarget.getAttribute('aria-pressed') === 'true' ? Read.stop() : Read.play(0);
+  const setTr = (el, on) => { $('.rd-trans', el).hidden = !on; $('.rd-tr', el).setAttribute('aria-expanded', String(on)); };
+  $('#rdAll').onclick = e => { Read.all = !Read.all; $$('.rd-p', host).forEach(el => setTr(el, Read.all)); e.currentTarget.setAttribute('aria-pressed', String(Read.all)); e.currentTarget.textContent = Read.all ? RT('收起翻譯', 'Hide translation') : RT('顯示翻譯', 'Show translation'); };
+  $$('[data-rt]', host).forEach(b => b.onclick = () => { const el = b.closest('.rd-p'); setTr(el, $('.rd-trans', el).hidden); });
+  $$('[data-rp]', host).forEach(b => b.onclick = () => { const el = b.closest('.rd-p'); if (el.classList.contains('on')) Read.stop(); else Read.play(Number(b.dataset.rp), true); });
+  renderReadQuiz();
+}
+// 讀後小測驗：挑幾段問「是什麼意思」，錯的選項是同一篇的其他段。先挑比較短的段落，選項才不會太長
+function readQuizItems(s) {
+  const seen = new Set(), ps = s.p.map((p, i) => ({ id: 'rd' + i, i, tr: readTr(p), src: p[0] })).filter(x => !seen.has(x.tr) && seen.add(x.tr));
+  const pool = ps.slice().sort((a, b) => a.tr.length - b.tr.length).slice(0, Math.max(6, Math.ceil(ps.length * 0.7)));
+  return pool.length < 3 ? null : { pool, queue: shuffle(pool).slice(0, Math.min(4, pool.length)) };
+}
+function renderReadQuiz() {
+  const host = $('#rdQuiz'), s = Read.cur; if (!host || !s) return;
+  if (!Read.quiz) {
+    host.innerHTML = `<div class="card empty"><p>${Read.isDone(s.id) ? RT('這篇讀完了，可以再測一次。', 'You have read this one. Try the quiz again?') : RT('讀完了嗎？來看看懂多少。', 'Finished? Check how much you understood.')}</p><button class="btn solid" id="rdStart">${RT('開始小測驗', 'Start the quiz')}</button></div>`;
+    $('#rdStart').onclick = () => { Read.stop(); const q = readQuizItems(s); if (!q) return; Read.quiz = { pool: q.pool, queue: q.queue, idx: 0, ok: 0 }; renderReadQuiz(); host.scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); };
+    return;
+  }
+  const R = Read.quiz;
+  if (R.idx >= R.queue.length) {
+    Quiz.active = null; Read.mark(s.id); Sfx.done();
+    host.innerHTML = `<div class="card empty"><p style="color:var(--fg);font-size:18px;font-weight:700">${RT(`讀完了！答對 ${R.ok} / ${R.queue.length} 題`, `Done! ${R.ok} of ${R.queue.length} correct`)}</p><div class="btnrow"><button class="btn quiet" id="rdAgain">${RT('再測一次', 'Try again')}</button><button class="btn solid" id="rdMore">${RT('選下一篇', 'Next story')}</button></div></div>`;
+    $('#rdAgain').onclick = () => { Read.quiz = null; renderReadQuiz(); $('#rdStart').click(); };
+    $('#rdMore').onclick = () => $('#rdBack').click();
+    return;
+  }
+  const q = R.queue[R.idx], wrong = shuffle(R.pool.filter(x => x !== q)).slice(0, 3);
+  renderChoice(host, {
+    head: `<div class="qhead"><span class="meta">${RT(`第 ${R.idx + 1} / ${R.queue.length} 題`, `Question ${R.idx + 1} of ${R.queue.length}`)}</span></div>`,
+    promptHTML: `<div class="sent rd-q" lang="${PAGE.read.code}">${PAGE.read.html(q.src)}</div><span class="meta">${RT('這一段是什麼意思？', 'What does this part mean?')}</span>`,
+    options: shuffle([q].concat(wrong)).map(x => ({ html: esc(x.tr), cls: 'rd-opt', correct: x === q })),
+    onAnswer: ok => { if (ok) R.ok++; bumpDay(); }
+  }, () => { R.idx++; renderReadQuiz(); });
+}
+
 // ================= 單選（日文頁和語言頁共用：n5src/shared/mc-tab.js） =================
 // build.js 會把這個檔複製進兩邊的頁面（見 lib-tab.js 開頭的說明）。
 // 共用的是回合管理（選題、範圍換了沒、一輪結束、沒有題目時的提示）和三種基本題型
@@ -5156,6 +5306,20 @@ const VerbTip = {
 // ================= 單字庫 =================
 // 這一頁和日文頁不一樣的地方（共用的分頁程式用 PAGE.…）
 const PAGE = {
+  // 閱讀（shared/read-tab.js）：點字、學過的字用單字庫的查詢表
+  read: {
+    code: LC.id, html: t => sentHTML(t, { noGen: true }), text: t => t,
+    known(t) {
+      let a = 0, b = 0;
+      for (const x of IT.tokenize(t)) {
+        if (!x.w) continue;
+        b++;
+        const k = IT.norm(x.t).toLowerCase();
+        if ((LOOK.get(k) || []).some(i => i.idx >= 0 && ['queued', 'learned'].includes(getRec(idOfEntry(IT.W[i.idx])).s))) a++;
+      }
+      return [a, b];
+    }
+  },
   // 動詞變化小提醒（shared/verb-tip.js）：現在式六個人稱（精簡版三個）
   vtip: {
     pick() {
