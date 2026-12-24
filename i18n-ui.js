@@ -8,7 +8,7 @@ const I18N = { en: { dict: {}, re: [], kanaEx: {}, content: {}, title: '' } };
 const D = {
 // ---- 上方、分頁 ----
 '日語': 'Japanese', '日文': 'Japanese', '今日 0/20 題': 'Today 0/20', '分頁': 'Tabs',
-'五十音': 'Kana', '單選': 'Choice', '字卡': 'Cards', '填空': 'Fill-in', '文法': 'Grammar', '單字庫': 'Words',
+'五十音': 'Kana', '單選': 'Choice', '字卡': 'Cards', '填空': 'Fill-in', '文法': 'Grammar', '閱讀': 'Read', '單字庫': 'Words',
 '漢字上的假名：開': 'Furigana: on', '漢字上的假名：開（點一下隱藏）': 'Furigana: on (tap to hide)', '漢字上的假名：關（點一下顯示）': 'Furigana: off (tap to show)',
 '顯示羅馬拼音': 'Show romaji', '外觀': 'Appearance', '外觀：淺色': 'Appearance: light', '外觀：深色': 'Appearance: dark',
 '外觀：淺色（點一下切換）': 'Appearance: light (tap to switch)', '外觀：深色（點一下切換）': 'Appearance: dark (tap to switch)',
