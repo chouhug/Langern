@@ -5464,7 +5464,7 @@ function formsLine(w) {
 //   afterMean(w) 意思下面（語言頁：變化形）、bind(host) 綁定上面這些的按鈕
 // 左上角也會顯示這個字幾天前開始學的（learnedAgo，shared/recent.js；新字不顯示）
 // 錯題：單選和填空的錯題合在「錯題」「錯題複習」兩個來源，選了之後「詞性」那格換成「全部／單選／填空」（UI.wrongKind，單字庫的清單也共用）
-// 先遮住意思（SET.flip，預設開）：只看到單字和喇叭，自己想一下，按「看意思」（或點卡片）才出現意思、變化和例句。
+// 先遮住意思（SET.flip，預設開）：只看到單字和喇叭，先念一次、想想意思，按「看意思」（或點卡片）才出現意思、變化和例句。
 // 先回想再看答案，比直接看記得牢。設定在「單字庫 → 設定 → 練習」
 let deck = null;
 const CARD_SRCS = [['new', '新字'], ['queued', '待考'], ['recent', '最近學過'], ['wrong', '錯題'], ['wrongReview', '錯題複習'], ['learned', '複習已學會']];
@@ -5539,7 +5539,7 @@ function showFlash() {
     ${P.afterHead(w)}
     ${isWrong && tags.length ? `<div class="row">${tags.map(t => `<span class="tag">${ICON.ng.replace('<svg', '<svg width="14" height="14"')}${t}</span>`).join('')}</div>` : ''}
     ${P.word(w)}
-    ${flip ? `<button class="fc-flip" id="fcFlip"><b>看意思</b><span>先自己想一下</span></button>` : ''}
+    ${flip ? `<button class="fc-flip" id="fcFlip"><b>看意思</b><span>先念一次</span></button>` : ''}
     <div class="fc-back" id="fcBack"${flip ? ' hidden' : ''}>
     <div class="zh">${meanW(w)}</div>
     ${P.afterMean(w)}
@@ -6404,7 +6404,7 @@ function renderLib() {
           <div class="meta">每輪題數會套用到${P.roundTabs}。「最近學過」一輪會出完範圍內的全部字；錯題複習每輪 10 題，從以前錯過的字輪流抽，抽過的要等其他字都出過才會再出現。</div>
           <label class="label" for="flipSel">字卡的意思</label>
           <select id="flipSel"><option value="on"${SET.flip !== 'off' ? ' selected' : ''}>先遮住，按了才顯示</option><option value="off"${SET.flip === 'off' ? ' selected' : ''}>直接顯示</option></select>
-          <div class="meta">先自己想一下意思再看答案，會比直接看記得牢。</div>
+          <div class="meta">先念一次、想想意思再看答案，會比直接看記得牢。</div>
           <label class="label" for="dueCapSel">每天到期複習最多幾個字</label>
           <select id="dueCapSel">${DUE_CAPS.map(n => `<option value="${n}"${String(SET.dueCap || DUE_DEF) === String(n) ? ' selected' : ''}>${n === 'all' ? '不限' : n + ' 個'}</option>`).join('')}</select>
           <div class="meta">到期的字很多時，先出最容易忘的（剛學的、晚很多天的）；今天沒做到的明天接著做。每天學 10 個新字，大約要選 50 個才不會一直積。答錯一次只降兩級，不會整個重來；想超過 10 秒才答對，下次間隔不會拉長。</div>
@@ -6899,7 +6899,7 @@ PAGE.tour = {
     { t: `歡迎使用${LC.name} ${LC.level}`, d: LC.tourIntro || `從字母和發音開始，學${LC.name} ${LC.level} 的單字和文法。用 30 秒認識每個分頁。` },
     { el: '.brand', t: '切換語言', d: '點左上角的語言名稱可以換到別的語言；也可以鎖定只學其中幾個語言，避免一次學太多。' },
     { el: '[data-tab="pron"]', tab: 'pron', t: '發音', d: LC.tourPron || '字母表點一下可以聽發音、看例字；「規則」整理拼字怎麼唸，「練習」有聽音選拼字、看拼字選讀法。' },
-    { el: '[data-tab="card"]', tab: 'card', t: '字卡：挑要學的字', d: '新字一張一張看：先想想意思再按「看意思」。已經會的按「已經會了」，想練的按「列入考題」，之後單選和填空就會出這些字。' },
+    { el: '[data-tab="card"]', tab: 'card', t: '字卡：挑要學的字', d: '新字一張一張看：先念一次、想想意思再按「看意思」。已經會的按「已經會了」，想練的按「列入考題」，之後單選和填空就會出這些字。' },
     { el: '[data-tab="mc"]', tab: 'mc', t: '單選', d: `${MC_MODES.map(m => m[1]).join('、')}，左上角可以換題型和題目來源。` },
     { el: '[data-tab="fill"]', tab: 'fill', t: '填空', d: '看例句打出空格裡的字，答對才算「已學會」，之後照時間排到期複習。' + (LC.tourFill || '') },
     { el: '[data-tab="gram"]', tab: 'gram', t: '文法', d: '文法分成好幾關，照順序學：每個文法點有說明、拆開的範例和練習題，答對八成就過關。下面還有詞性變化規則。' },
