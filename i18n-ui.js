@@ -14,7 +14,7 @@ const D = {
 '外觀：淺色（點一下切換）': 'Appearance: light (tap to switch)', '外觀：深色（點一下切換）': 'Appearance: dark (tap to switch)',
 '顯示漢字的假名': 'Showing furigana', '已隱藏假名，點單字可以看讀音': 'Furigana hidden — tap a word to see its reading',
 '單字意思': 'Word meaning', '選擇': 'Choose', '關閉': 'Close', '收起': 'Collapse',
-'先念一次': 'Say it aloud first', '字卡的意思': 'Meaning on cards', '先遮住，按了才顯示': 'Hidden until you tap', '直接顯示': 'Shown right away',
+'先念一次': 'Say it aloud first', '翻開字卡時播放發音': 'Play the word when a card opens', '播放時會標出大約唸到哪個音節。': 'Highlights roughly which syllable is being spoken.', '字卡的意思': 'Meaning on cards', '先遮住，按了才顯示': 'Hidden until you tap', '直接顯示': 'Shown right away',
 '先念一次、想想意思再看答案，會比直接看記得牢。': 'Saying the word and recalling its meaning before you see it helps you remember it better.', '字卡的意思：直接顯示': 'Card meaning: shown', '字卡的意思：先遮住': 'Card meaning: hidden first',
 // ---- 通用 ----
 '答對了': 'Correct', '答錯了': 'Wrong', '答錯了（看了答案）': 'Wrong (answer shown)', '（看了答案）': ' (answer shown)', '答對': 'Correct', '答錯': 'Wrong',
