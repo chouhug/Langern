@@ -53,7 +53,7 @@ ol{padding-left:22px}li{margin:6px 0}.err{color:var(--ng)}
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const LN = { ja: '日文', it: '義大利文', es: '西班牙文', de: '德文', ru: '俄文', en: '英文' };
-const OPEN = { kana: '五十音', pron: '發音', mc: '單選', card: '字卡', fill: '填空', gram: '文法', lib: '單字庫' };
+const OPEN = { kana: '五十音', pron: '發音', mc: '單選', card: '字卡', fill: '填空', gram: '文法', read: '閱讀', lib: '單字庫' };
 const ACT = { mcA: '單選作答', fillA: '填空作答', dictA: '聽寫作答', kanaA: '五十音作答', gramA: '文法練習作答', dict: '查線上字典', pop: '突擊測驗' };
 const fmt = n => Number(n).toLocaleString('en-US');
 let db, auth, USERS = null, range = 30, wl = 'all', loadedAt = null, run = 0;
