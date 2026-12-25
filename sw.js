@@ -2,7 +2,7 @@
 // - App 自己的檔案（html、js、圖示）：有網路就先拿最新版，沒網路或太慢（3 秒）才用快取，所以上傳新版後重新打開就會更新
 // - 字體、Firebase 程式庫：先用快取，背景更新（這些很少變）
 // - 登入和資料庫的連線（googleapis 等）一律直接走網路，不快取
-const CACHE = 'n5-v147';
+const CACHE = 'n5-v148';
 const CORE = ['./', './index.html', './lang.js', './sync.js', './core.js', './ui.js', './it.html', './es.html', './de.html', './ru.html', './en.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 // 英文介面的對照表：不放進 CORE（中文介面用不到），用過英文介面才整組存起來，之後每個語言離線也能用英文
 const EN = ['ui', 'lang', 'ja', 'it', 'es', 'de', 'ru', 'en'].map(x => `./i18n-${x}.js`);
