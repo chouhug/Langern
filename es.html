@@ -780,6 +780,16 @@ main{padding-bottom:calc(var(--tabh)*var(--dz) + env(safe-area-inset-bottom,0px)
 .rd-q{font-size:18px;text-align:left}
 .opt .t.rd-opt{font-size:15px;line-height:1.55;font-weight:400;text-align:left}
 
+/* 播放單字時標出唸到的音節（shared/syll.js） */
+.sy{border-radius:6px;transition:background-color .08s,color .08s}
+.sy.on,ruby.sy-on{color:var(--pri);background:var(--pri-soft)}
+.sy.on{box-shadow:0 3px 0 var(--pri)}
+/* 同一個音節分成幾塊時（俄文重音母音）連成一整塊 */
+.sy-l{border-top-left-radius:0;border-bottom-left-radius:0}
+.sy-r{border-top-right-radius:0;border-bottom-right-radius:0}
+rt .sy.on{box-shadow:0 2px 0 var(--pri)}
+@media (prefers-reduced-motion:reduce){.sy{transition:none}}
+
 /* 語言頁（義大利文、西班牙文、德文、俄文…）：沿用日文 App 的樣式（建置時從 ../index.html 抽出），這裡只補語言頁需要的部分 */
 :root{--font-ja:var(--font-ui);--font-kana:var(--font-ui)}
 [lang="it"],[lang="es"],[lang="de"],[lang="ru"],[lang="en"]{font-family:var(--font-ui)}
@@ -3702,7 +3712,9 @@ const Voice = {
       if (v) u.voice = v;
       u.lang = P.uLang(v);
       u.rate = rate || Number(SET.rate) || 0.9;
-      if (end) { u.onend = end; u.onerror = end; }   // 唸完接著做的事（閱讀分頁一段接一段）
+      // end：唸完接著做的事（閱讀分頁一段接一段）；也可以給 { start, word, end }（標音節用，shared/syll.js）
+      const on = typeof end === 'function' ? { end } : end;
+      if (on) { u.onend = on.end; u.onerror = on.end; if (on.start) u.onstart = on.start; if (on.word) u.onboundary = e => { if (e.name === 'word') on.word(); }; }
       speechSynthesis.speak(u);
     } catch (e) { toast('無法播放聲音'); }
   }
@@ -3729,6 +3741,157 @@ function renderVoiceBox() {
   rate.oninput = () => { SET.rate = Number(rate.value); $('#vrateV').textContent = SET.rate.toFixed(1) + ' 倍'; saveSet(); };
   $('#vtest').onclick = () => Voice.speak(P.sample);
 }
+
+// ================= 音節（日文頁和語言頁共用：n5src/shared/syll.js） =================
+// 1. syllables(字, 語言)：切成音節（日文切成一拍一拍）。只是給畫面標示用的，不是字典的斷字規則
+// 2. Syl：播放單字時，標出現在唸到哪個音節
+// 瀏覽器的語音不會回報唸到哪個音節，只知道什麼時候開始、什麼時候唸完，所以中間用音節數和重音估計；
+// 每唸完一次就用實際長度修正這個聲音的速度（存在這台裝置的 langs:syl），越用越準。
+const SYL_V = { it: 'aeiouàèéìíòóùú', es: 'aeiouáéíóúü', de: 'aeiouyäöü', ru: 'аеёиоуыэюя', en: 'aeiouy' };
+const SYL_ONSET = {
+  it: /^(?:s?(?:[pbtdcgfv][rl]|ch[rl]?|gh[rl]?|qu)|s[bcdfgklmnpqrtv]|gn|gli?|sc|ps|[a-z])$/,
+  es: /^(?:[pbcgf][rl]|[td]r|ch|ll|rr|qu|[a-zñ])$/,
+  de: /^(?:sch[lmnrw]?|sp[rl]?|str?|[pbkgf][rl]|[td]r|kn|gn|qu|pf[lr]?|ch|ck|ph|th|zw|[a-zß])$/,
+  ru: /^(?:[пбтдкгфвсзх][рл]|ст[р]?|с[пктвмн][рл]?|зд|[а-я])$/,
+  en: /^(?:s[ptk][rl]?|[pbckgf][rl]|[td]r|thr?|shr?|ch|ph|wh|qu|s[mnlw]|tw|[a-z])$/
+};
+// 規則切不對的字（英文對過 CMU 發音字典；義大利文是重音落在 i、u 的字）
+const SYL_FIX = {
+  it: 'far-ma-ci-a e-ner-gi-a piz-ze-ri-a li-bre-ri-a al-ler-gi-a ma-lat-ti-a bu-gi-a psi-co-lo-gi-a ge-o-gra-fi-a fo-to-gra-fi-a e-co-no-mi-a trat-to-ri-a ge-la-te-ri-a sim-pa-ti-a pa-u-ra ma-e-stra ma-e-stro ciao scri-va-ni-a',
+  de: 'fa-mi-li-e fe-ri-en i-ta-li-en spa-ni-en glück-lich wasch-ma-schi-ne mit-tag-es-sen a-bend-es-sen haus-auf-ga-be auf-räu-men toi-let-te mu-se-um don-ners-tag diens-tag sams-tag ge-burts-tag emp-feh-len',
+  es: '', ru: '',
+  en: 'there-fore more-o-ver im-me-di-ate-ly rare-ly com-plete-ly ex-treme-ly def-i-nite-ly ba-si-cally sep-a-rate-ly late-ly some-how who-ev-er a-chieve-ment be-hav-ior col-league in-flu-ence man-age-ment o-pin-ion re-ac-tion state-ment pa-tience ap-pre-ci-ate cre-ate per-suade re-act like-ly fa-mil-iar gen-u-ine grate-ful val-u-a-ble en-tire en-tire-ly han-dle through-out with-in pre-vi-ous-ly ob-vi-ous-ly se-ri-ous-ly'
+};
+const SYL_MAP = {};
+function sylFix(lang, w) {
+  const M = SYL_MAP[lang] || (SYL_MAP[lang] = new Map((SYL_FIX[lang] || '').split(' ').filter(Boolean).map(x => [x.replace(/-/g, ''), x.split('-').map(p => p.length)])));
+  return M.get(w);
+}
+// 一個字裡每個音節的母音在哪：[[開始, 結束], …]
+function sylNuclei(w, lang) {
+  const V = SYL_V[lang], isV = i => V.includes(w[i]) && !(w[i] === 'u' && w[i - 1] === 'q') && !(lang === 'en' && w[i] === 'y' && (i === 0 || /[aeiou]/.test(w[i + 1] || '')) && !/[^aeiou]y[aeiou]/.test(w.slice(i - 1, i + 2))) && !((lang === 'es') && w[i] === 'y' );
+  const out = [];
+  for (let i = 0; i < w.length; i++) {
+    if (!isV(i)) continue;
+    let j = i + 1;
+    if (lang === 'ru') { out.push([i, j]); continue; }
+    while (j < w.length && isV(j)) {
+      const a = w[j - 1], b = w[j], two = a + b, len = j - i;
+      let join;
+      if (lang === 'it' && b === 'i' && isV(j + 1)) join = false;   // gen-na-io、a-iu-to：i 跟後面
+      else if (lang === 'it') join = /[iu]/.test(a) ? !(j === w.length - 1 && !/[aeiouàèéìòù]/.test(w.slice(0, i)) && !/[cg]$/.test(w.slice(0, i)) && !/[àèéìòù]/.test(b) && !/^[qg]u/.test(w.slice(j - 2, j))) || len > 1 : /[iu]/.test(b);
+      else if (lang === 'es') join = /[iuü]/.test(a) || /[iu]/.test(b);
+      else if (lang === 'de') join = len === 1 && /^(ie|ei|ai|au|eu|äu|aa|ee|oo|ey|ay|ou)$/.test(two);
+      else join = !(/^(ia|io|iu|eo|uo)$/.test(two) && !/[tscgx]$/.test(w.slice(0, i)) || two === 'ua' && !/[gq]$/.test(w.slice(0, i)) || /^(ying|[eoiu]ing)$/.test(w.slice(j - 1)) || two === 'ie' && /^(iet|ience|ier$|iest$)/.test(w.slice(j - 1)));
+      if (!join) break;
+      j++;
+    }
+    out.push([i, j]); i = j - 1;
+  }
+  if (lang === 'en' && out.length > 1) {
+    const [a] = out[out.length - 1], tail = w.slice(a);
+    // 字尾不發音的 e：make、likes、played（但 table、wanted、boxes 要算）
+    if (tail === 'e' && !/[^aeiouy]l$/.test(w.slice(0, a)) || tail === 'es' && !/(?:[szxcg]|ch|sh)$/.test(w.slice(0, a)) && !/[^aeiouy]l$/.test(w.slice(0, a)) || tail === 'ed' && !/[td]$/.test(w.slice(0, a))) out.pop();
+  }
+  return out;
+}
+function sylWord(raw, lang) {
+  // 重音符號（U+0301）跟著前一個母音走
+  const chars = raw.match(/[\s\S]\u0301?/g) || [], w = chars.map(c => c[0]).join('').toLowerCase();
+  const join = lens => { const out = []; let k = 0; for (const n of lens) { out.push(chars.slice(k, k + n).join('')); k += n; } return out; };
+  const fx = sylFix(lang, w); if (fx) return join(fx);
+  const N = sylNuclei(w, lang); if (N.length < 2) return [raw];
+  const cuts = [0];
+  for (let i = 1; i < N.length; i++) {
+    const from = N[i - 1][1], to = N[i][0]; let k = from;
+    // 兩個母音中間的子音：後面的音節拿走它開頭唸得出來的那幾個
+    while (k < to - 1 && !SYL_ONSET[lang].test(w.slice(k, to))) k++;
+    if (lang === 'ru') while (k < to && /[ьъй]/.test(w[k])) k++;
+    if (lang === 'en' && /^(ck|x|ng)$/.test(w.slice(from, to))) k = to;
+    cuts.push(k);
+  }
+  cuts.push(chars.length);
+  return cuts.slice(1).map((c, i) => chars.slice(cuts[i], c).join(''));
+}
+// 回傳 [{ t: 文字, s: 是不是音節（空白、標點是 false）, w: 第幾個字 }]，接起來就是原本的文字
+function syllables(text, lang) {
+  if (lang === 'ja') return (text.match(/[ぁ-ゖァ-ヺ][ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ]?|[ー]|[^ぁ-ゖァ-ヺー]+/g) || []).map(t => ({ t, s: /^[ぁ-ゖァ-ヺー]/.test(t), w: 0 }));
+  let n = -1;
+  return (text.match(/[\p{L}\u0301]+|[^\p{L}\u0301]+/gu) || []).flatMap(t => /\p{L}/u.test(t) ? (n++, sylWord(t, lang).map(x => ({ t: x, s: true, w: n }))) : [{ t, s: false, w: n }]);
+}
+
+const Syl = {
+  run: 0, timer: 0,
+  speed() { try { return JSON.parse(localStorage.getItem('langs:syl') || '{}') || {}; } catch (e) { return {}; } },
+  clear() { this.run++; clearTimeout(this.timer); $$('.sy.on, ruby.sy-on').forEach(x => x.classList.remove('on', 'sy-on')); },
+  // 把單字包成一個一個音節（文字不變）；日文有振り仮名的漢字切振り仮名
+  wrap(el, lang) {
+    if (el._sy && el._sy.length && el.contains(el._sy[0].els[0])) return el._sy;
+    const out = [], nodes = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) { const n = walk.currentNode, rb = n.parentElement.closest('ruby'); if (!rb || n.parentElement.closest('rt')) nodes.push([n, rb]); }
+    // 先把整個字接起來切，再放回各個文字節點：一個音節可能跨好幾個節點（例如重音母音另外包了標籤）
+    const parts = syllables(nodes.map(x => x[0].data).join(''), lang);
+    let k = 0, left = parts.length ? parts[0].t : '', cur = null;
+    for (const [n, rb] of nodes) {
+      // 俄文的重音母音（語言頁的 .stv：母音＋疊在上面的符號）不拆開，整個標
+      const stv = n.parentElement.closest('.stv');
+      const f = document.createDocumentFragment(); let d = n.data;
+      while (d && k < parts.length) {
+        const x = parts[k], t = d.slice(0, left.length);
+        if (!x.s) f.append(t);
+        else {
+          let s = stv; if (s) s.classList.add('sy'); else { s = document.createElement('span'); s.className = 'sy'; s.textContent = t; f.append(s); }
+          // 有重音符號的音節唸得比較長
+          if (!cur) out.push(cur = { els: [], rb, w: x.w, k: lang === 'ja' ? 1 : /\u0301|[áéíóúàèìòùё]/i.test(x.t) ? 1.4 : 1 });
+          if (!cur.els.includes(s)) cur.els.push(s);
+        }
+        d = d.slice(t.length); left = left.slice(t.length);
+        if (!left) { k++; left = k < parts.length ? parts[k].t : ''; cur = null; }
+      }
+      if (!stv) n.replaceWith(f);
+    }
+    out.forEach(x => x.els.forEach((e, i) => { if (i) e.classList.add('sy-l'); if (i < x.els.length - 1) e.classList.add('sy-r'); }));   // 同一個音節的幾塊連在一起，中間不要圓角
+    if (lang !== 'ja' && out.length) out[out.length - 1].k += 0.3;   // 最後一個音節會拖長
+    el._sy = out; return out;
+  },
+  // 播放 text，同時在 el 裡標出音節
+  play(el, text) {
+    this.clear();
+    if (!Voice.ok) return Voice.speak(text);
+    const lang = PAGE.mine.lang, S = this.wrap(el, lang), my = this.run, v = Voice.best();
+    if (!S.length) return Voice.speak(text);
+    const key = lang + '|' + ((v && v.name) || ''), rate = Number(SET.rate) || 0.9, sum = S.reduce((n, x) => n + x.k, 0);
+    const unit = (this.speed()[key] || (lang === 'ja' ? 150 : 210)) / rate;
+    let t0 = 0, words = 0;
+    const show = i => {
+      if (my !== this.run) return;
+      S.forEach((x, k) => { x.els.forEach(e => e.classList.toggle('on', k === i)); if (x.rb) x.rb.classList.toggle('sy-on', S[i] && S[i].rb === x.rb); });
+      clearTimeout(this.timer);
+      // 最後一個音節標到唸完為止；有些手機不會回報唸完，過久就自己收掉
+      this.timer = i < S.length - 1 ? setTimeout(() => show(i + 1), S[i].k * unit) : setTimeout(() => { if (my === this.run) this.clear(); }, S[i].k * unit + 1500);
+    };
+    const start = () => { if (my !== this.run || t0) return; t0 = performance.now(); show(0); };
+    Voice.speak(text, null, null, {
+      start,
+      // 有的聲音會回報唸到第幾個字（例如 il gatto），拿來對齊
+      word: () => { if (my !== this.run) return; start(); const n = words++; if (n) { const i = S.findIndex(x => x.w === n); if (i > 0 && !S[i].els[0].classList.contains('on')) show(i); } },
+      end: () => {
+        if (my !== this.run) return;
+        if (t0) {
+          const real = (performance.now() - t0) / sum * rate;
+          if (real > 60 && real < 600) try { const m = this.speed(); m[key] = Math.round(m[key] ? m[key] * 0.6 + real * 0.4 : real); localStorage.setItem('langs:syl', JSON.stringify(m)); } catch (e) {}
+        }
+        this.clear();
+      }
+    });
+    this.timer = setTimeout(start, 700);   // 有些手機不會回報開始
+  },
+  // 按喇叭：單字旁邊的喇叭會標音節，其他的照舊只播放
+  say(btn) {
+    const row = btn.closest('.word-row'), el = row && $('.word', row);
+    if (el) this.play(el, btn.dataset.say); else { this.clear(); Voice.speak(btn.dataset.say); }
+  }
+};
 
 // ================= 顯示工具 =================
 // 重音符號（U+0301，俄文單字原形用）：Windows 的 Segoe UI 這類字型沒有把組合用重音對準前一個字母，
@@ -4070,7 +4233,7 @@ function openWord(id) {
 }
 document.addEventListener('click', e => {
   const say = e.target.closest('[data-say]');
-  if (say) { e.preventDefault(); Voice.speak(say.dataset.say); return; }
+  if (say) { e.preventDefault(); Syl.say(say); return; }
   const tk = e.target.closest('.tk[data-w]');
   if (tk && !tk.closest('.opt')) { e.preventDefault(); openToken(tk.dataset.w); return; }
   const wd = e.target.closest('[data-word]');
@@ -4781,6 +4944,7 @@ function formsLine(w) {
 // 左上角也會顯示這個字幾天前開始學的（learnedAgo，shared/recent.js；新字不顯示）
 // 錯題：單選和填空的錯題合在「錯題」「錯題複習」兩個來源，選了之後「詞性」那格換成「全部／單選／填空」（UI.wrongKind，單字庫的清單也共用）
 // 先遮住意思（SET.flip，預設開）：只看到單字和喇叭，先念一次、想想意思，按「看意思」（或點卡片）才出現意思、變化和例句。
+// 翻開時自動播單字、標出唸到的音節（SET.flipSay，預設開；shared/syll.js），讓使用者跟自己剛剛念的比。
 // 先回想再看答案，比直接看記得牢。設定在「單字庫 → 設定 → 練習」
 let deck = null;
 const CARD_SRCS = [['new', '新字'], ['queued', '待考'], ['recent', '最近學過'], ['wrong', '錯題'], ['wrongReview', '錯題複習'], ['learned', '複習已學會']];
@@ -4834,6 +4998,7 @@ function renderCard() {
 }
 function showFlash() {
   const P = PAGE.card;
+  Syl.clear();
   const host = $('#fcHost');
   if (!deck.cards.length) {
     host.innerHTML = `<div class="card empty"><p style="color:var(--fg);font-weight:700">這一疊看完了</p><button class="btn solid" id="moreCards">再拿一疊</button></div>`;
@@ -4863,7 +5028,8 @@ function showFlash() {
     <div class="fcbtns">${btns}</div>
     </div>
   </div>`;
-  if (flip) $('#fcFlip').onclick = () => { $('#fcFlip').remove(); const k = $('#fcBack'); k.dataset.flipped = '1'; k.hidden = false; const b = $('.fcbtns .solid', host); if (b && fineInput()) b.focus({ preventScroll: true }); };
+  if (flip) $('#fcFlip').onclick = () => { $('#fcFlip').remove(); const k = $('#fcBack'); k.dataset.flipped = '1'; k.hidden = false; const b = $('.fcbtns .solid', host); if (b && fineInput()) b.focus({ preventScroll: true });
+    const say = $('.word-row [data-say]', host); if (say && SET.flipSay !== 'off' && Voice.ok) Syl.say(say); };
   P.bind(host);
   $$('[data-a]', host).forEach(b => b.onclick = () => {
     const a = b.dataset.a;
@@ -5721,6 +5887,9 @@ function renderLib() {
           <label class="label" for="flipSel">字卡的意思</label>
           <select id="flipSel"><option value="on"${SET.flip !== 'off' ? ' selected' : ''}>先遮住，按了才顯示</option><option value="off"${SET.flip === 'off' ? ' selected' : ''}>直接顯示</option></select>
           <div class="meta">先念一次、想想意思再看答案，會比直接看記得牢。</div>
+          <label class="label" for="flipSaySel">翻開字卡時播放發音</label>
+          <select id="flipSaySel"><option value="on"${SET.flipSay !== 'off' ? ' selected' : ''}>開</option><option value="off"${SET.flipSay === 'off' ? ' selected' : ''}>關</option></select>
+          <div class="meta">播放時會標出大約唸到哪個音節。</div>
           <label class="label" for="dueCapSel">每天到期複習最多幾個字</label>
           <select id="dueCapSel">${DUE_CAPS.map(n => `<option value="${n}"${String(SET.dueCap || DUE_DEF) === String(n) ? ' selected' : ''}>${n === 'all' ? '不限' : n + ' 個'}</option>`).join('')}</select>
           <div class="meta">到期的字很多時，先出最容易忘的（剛學的、晚很多天的）；今天沒做到的明天接著做。每天學 10 個新字，大約要選 50 個才不會一直積。答錯一次只降兩級，不會整個重來；想超過 10 秒才答對，下次間隔不會拉長。</div>
@@ -5772,6 +5941,7 @@ function renderLib() {
   renderVoiceBox(); renderAuthBox();
   $('#roundSel').onchange = e => { SET.round = e.target.value === 'all' ? 'all' : Number(e.target.value); saveSet(); mcRound = null; fillRound = null; deck = null; if (P.resetRounds) P.resetRounds(); toast(SET.round === 'all' ? '每輪：全部' : `每輪 ${SET.round} 題`); };
   $('#dueCapSel').onchange = e => { SET.dueCap = e.target.value === 'all' ? 'all' : Number(e.target.value); saveSet(); fillRound = null; toast(SET.dueCap === 'all' ? '到期複習：不限' : `到期複習：每天最多 ${SET.dueCap} 個`); };
+  $('#flipSaySel').onchange = e => { SET.flipSay = e.target.value; saveSet(); };
   $('#flipSel').onchange = e => { SET.flip = e.target.value; saveSet(); toast(SET.flip === 'off' ? '字卡的意思：直接顯示' : '字卡的意思：先遮住'); };
   $('#goalSel').onchange = e => { SET.goal = Number(e.target.value); saveSet(); renderGoal(); toast(`每日目標：${SET.goal} 題`); };
   $('#vtipSel').onchange = e => { SET.vtip = e.target.value; saveSet(); toast(SET.vtip === 'off' ? '動詞變化：不顯示' : '動詞變化：顯示'); };
