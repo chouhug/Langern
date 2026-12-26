@@ -219,3 +219,13 @@ new MutationObserver(() => {
 
 Object.assign(window, { esc, store, ICON, playBtn, iconPlay, verdict, toast, pillSelect, Sfx, buzz, testBuzz, canVibrate, inFrame, Picker });
 })();
+
+// ---- 鎖直式 ----
+// 裝到主畫面的 App 由 manifest.json 的 orientation 鎖；手機要過一陣子才會讀到新的 manifest，所以打開時再鎖一次。
+// 瀏覽器分頁不能鎖（會被拒絕，不用處理）；iPhone、iPad 不支援鎖方向。
+(function () {
+  try {
+    const so = screen.orientation;
+    if (so && so.lock && matchMedia('(display-mode: standalone)').matches) { const p = so.lock('portrait'); if (p && p.catch) p.catch(() => {}); }
+  } catch (e) {}
+})();
