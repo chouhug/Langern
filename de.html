@@ -831,6 +831,29 @@ rt .sy.on{box-shadow:0 2px 0 var(--pri)}
 details.lst .set-more:not([open])>summary::after{transform:rotate(45deg)}
 details.lst .set-more>summary{padding:0}
 
+/* ===== 分級和升級測驗（shared/level.js） ===== */
+.lv-card{display:flex;flex-direction:column;gap:12px}
+#examq{display:flex;flex-direction:column;gap:12px}
+.lv-card .meta,.lv-card .btnrow{margin:0}
+.lv-row{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;gap:10px}
+.lv-row b{font-size:17px}
+.lv-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.lv-bar i{display:block;height:100%;border-radius:99px;background:var(--pri)}
+.lv-n{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lv-row.lock b{color:var(--muted)}
+.lv-list{display:flex;flex-direction:column}
+.lv-list>*{display:flex;align-items:baseline;gap:12px;min-height:44px;padding:10px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);text-align:left;font-size:15px}
+.lv-list b{flex:none;max-width:55%;font-size:17px;font-weight:600}
+.lv-list span{flex:1;min-width:0;color:var(--muted)}
+.exam-top{display:flex;align-items:center;gap:12px}
+.exam-top b{font-size:18px}
+.exam-top span{flex:1;color:var(--muted);font-variant-numeric:tabular-nums}
+.exam-top .btn{min-height:44px;flex:none}
+.exam #fillHintBtn,.exam #fillHint{display:none}
+.exam-result{gap:12px}
+.exam-result h2{margin:0;font-size:20px}
+.exam-result small{font-size:.5em;font-weight:600;color:var(--muted)}
+
 /* 語言頁（義大利文、西班牙文、德文、俄文…）：沿用日文 App 的樣式（建置時從 ../index.html 抽出），這裡只補語言頁需要的部分 */
 :root{--font-ja:var(--font-ui);--font-kana:var(--font-ui)}
 [lang="it"],[lang="es"],[lang="de"],[lang="ru"],[lang="en"]{font-family:var(--font-ui)}
@@ -1045,7 +1068,7 @@ body.hide-gen .sent{line-height:1.75}
 </style>
 </head><body>
 <header class="top"><div class="wrap">
-  <div class="brand"><b>ß</b><span class="full">德文 </span>A1</div>
+  <div class="brand"><b>ß</b><span class="full">德文 </span><span class="lvl">A1</span></div>
   <div class="goal"><div class="goal-row"><span id="goalText" aria-live="polite"><span class="gpre">今日 </span>0/20<span class="gunit"> 題</span></span><button class="streak" id="streakBtn" aria-label="連勝"></button></div><div class="bar"><i id="goalBar"></i></div></div>
   <button class="iconbtn furibtn" id="genBtn" aria-pressed="true" aria-label="名詞上的性別標示" title="名詞上的性別：開"></button>
   <button class="iconbtn" id="themeBtn" aria-label="外觀"></button>
@@ -1077,7 +1100,7 @@ body.hide-gen .sent{line-height:1.75}
 <script>
 /* 德文頁的設定 */
 window.LANGCFG = {
-  id: 'de', name: '德文', short: '德', level: 'A1', glyph: 'ß', tts: 'de-DE',
+  id: 'de', name: '德文', short: '德', level: 'A1', levels: ['A1', 'A2'], glyph: 'ß', tts: 'de-DE',
   tourFill: '變音和 ß 可以打成 ae、oe、ue、ss，名詞小寫開頭也算對，但會提醒你注意拼寫。',
   ttsSample: 'Hallo! Wie geht es dir? Danke, gut.',
   voiceNames: /anna|markus|petra|yannick|helena|hedda|katja|conrad|amala|stefan|klaus|vicki|marlene|hans|sandy|shelley|eddy|flo|reed|rocko|grandma|grandpa|martin|seraphina|florian|killian/,
@@ -2372,6 +2395,289 @@ window.LANGCFG = {
     kilometer: ['Kilometer', '公里'], räume: ['Raum', '房間；空間（複數）'],
     stellen: ['stellen', '（eine Frage stellen）提出（問題）'], dir: ['du', '與格：給你'], mir: ['ich', '與格：給我']
   };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
+/* 由 lv2.js 從 lv2.txt 產生，不要直接改 */
+(function (G) {
+  const L = G.DE || (G.DE = {});
+  L.W2 = [
+  ["Meinung","n","f","Meinungen","意見","opinion","Was ist deine Meinung?","你的意見是什麼？","Meinung"],
+  ["Grund","n","m","Gründe","原因","reason","Es gibt keinen Grund.","沒有理由。","Grund"],
+  ["Lösung","n","f","Lösungen","解決辦法","solution","Wir suchen eine Lösung.","我們在找解決辦法。","Lösung"],
+  ["Entscheidung","n","f","Entscheidungen","決定","decision","Das ist eine gute Entscheidung.","這是好決定。","Entscheidung"],
+  ["Möglichkeit","n","f","Möglichkeiten","可能性；機會","possibility","Es gibt zwei Möglichkeiten.","有兩個可能。","Möglichkeiten"],
+  ["Unterschied","n","m","Unterschiede","差別","difference","Was ist der Unterschied?","差別是什麼？","Unterschied"],
+  ["Erfahrung","n","f","Erfahrungen","經驗","experience","Sie hat viel Erfahrung.","她很有經驗。","Erfahrung"],
+  ["Erfolg","n","m","Erfolge","成功","success","Ich wünsche dir viel Erfolg.","祝你成功。","Erfolg"],
+  ["Traum","n","m","Träume","夢；夢想","dream","Mein Traum ist ein Haus am Meer.","我的夢想是海邊的房子。","Traum"],
+  ["Ziel","n","n","Ziele","目標；目的地","goal; destination","Mein Ziel ist ein guter Beruf.","我的目標是找到好職業。","Ziel"],
+  ["Plan","n","m","Pläne","計畫","plan","Hast du einen Plan für morgen?","你明天有計畫嗎？","Plan"],
+  ["Rat","n","m","-","建議","advice","Danke für deinen Rat.","謝謝你的建議。","Rat"],
+  ["Gefühl","n","n","Gefühle","感覺","feeling","Das ist ein schönes Gefühl.","這是很棒的感覺。","Gefühl"],
+  ["Angst","n","f","Ängste","害怕","fear","Ich habe Angst vor Hunden.","我怕狗。","Angst"],
+  ["Freude","n","f","Freuden","喜悅","joy","Musik macht mir Freude.","音樂帶給我喜悅。","Freude"],
+  ["Liebe","n","f","-","愛；愛情","love","Das ist ein Film über die Liebe.","這是關於愛情的電影。","Liebe"],
+  ["Streit","n","m","-","爭吵","argument","Ich will keinen Streit.","我不想吵架。","Streit"],
+  ["Wahrheit","n","f","Wahrheiten","真相","truth","Sag mir bitte die Wahrheit.","請告訴我真相。","Wahrheit"],
+  ["Geheimnis","n","n","Geheimnisse","秘密","secret","Das ist unser Geheimnis.","這是我們的秘密。","Geheimnis"],
+  ["Erinnerung","n","f","Erinnerungen","回憶","memory","Ich habe gute Erinnerungen an Berlin.","我對柏林有美好的回憶。","Erinnerungen"],
+  ["Kindheit","n","f","-","童年","childhood","Oma erzählt von ihrer Kindheit.","奶奶聊她的童年。","Kindheit"],
+  ["Enkel","n","m","Enkel","孫子","grandson","Opa spielt mit seinem Enkel.","爺爺和孫子玩。","Enkel"],
+  ["Enkelin","n","f","Enkelinnen","孫女","granddaughter","Meine Enkelin ist drei Jahre alt.","我孫女三歲。","Enkelin"],
+  ["Cousin","n","m","Cousins","表／堂兄弟","cousin (m.)","Mein Cousin wohnt in Wien.","我表哥住在維也納。","Cousin"],
+  ["Hochzeit","n","f","Hochzeiten","婚禮","wedding","Die Hochzeit ist im Mai.","婚禮在五月。","Hochzeit"],
+  ["Nachbarin","n","f","Nachbarinnen","鄰居（女）","neighbour (f.)","Meine Nachbarin hat drei Katzen.","我鄰居有三隻貓。","Nachbarin"],
+  ["Gesellschaft","n","f","Gesellschaften","社會","society","Wir leben in einer modernen Gesellschaft.","我們生活在現代社會。","Gesellschaft"],
+  ["Kultur","n","f","Kulturen","文化","culture","Ich interessiere mich für die deutsche Kultur.","我對德國文化感興趣。","Kultur"],
+  ["Tradition","n","f","Traditionen","傳統","tradition","Das ist eine alte Tradition.","這是古老的傳統。","Tradition"],
+  ["Gesetz","n","n","Gesetze","法律","law","Es gibt ein neues Gesetz.","有一條新法律。","Gesetz"],
+  ["Krieg","n","m","Kriege","戰爭","war","Das Buch ist über den Krieg.","這本書在講戰爭。","Krieg"],
+  ["Frieden","n","m","-","和平","peace","Alle Menschen wollen Frieden.","所有人都想要和平。","Frieden"],
+  ["Regierung","n","f","Regierungen","政府","government","Die Regierung hat einen Plan.","政府有個計畫。","Regierung"],
+  ["Politik","n","f","-","政治","politics","Ich interessiere mich nicht für Politik.","我對政治沒興趣。","Politik"],
+  ["Geschichte","n","f","Geschichten","故事；歷史","story; history","Opa erzählt eine Geschichte.","爺爺在講故事。","Geschichte"],
+  ["Jahrhundert","n","n","Jahrhunderte","世紀","century","Die Kirche ist ein Jahrhundert alt.","這座教堂有一百年了。","Jahrhundert"],
+  ["Zeitschrift","n","f","Zeitschriften","雜誌","magazine","Ich lese eine Zeitschrift.","我在看雜誌。","Zeitschrift"],
+  ["Roman","n","m","Romane","小說","novel","Sie schreibt einen Roman.","她在寫小說。","Roman"],
+  ["Gedicht","n","n","Gedichte","詩","poem","Er schreibt gern Gedichte.","他喜歡寫詩。","Gedichte"],
+  ["Künstler","n","m","Künstler","藝術家","artist","Der Künstler malt ein Bild.","藝術家在畫一幅畫。","Künstler"],
+  ["Schauspieler","n","m","Schauspieler","演員","actor","Der Schauspieler ist sehr bekannt.","這位演員很有名。","Schauspieler"],
+  ["Sänger","n","m","Sänger","歌手（男）","singer (m.)","Der Sänger hat eine schöne Stimme.","這位歌手的聲音很好聽。","Sänger"],
+  ["Stimme","n","f","Stimmen","聲音；嗓音","voice","Ihre Stimme ist sehr leise.","她的聲音很小。","Stimme"],
+  ["Band","n","f","Bands","樂團","band","Meine Band spielt am Samstag.","我的樂團星期六表演。","Band"],
+  ["Schlagzeug","n","n","Schlagzeuge","鼓","drum kit","Mein Bruder spielt Schlagzeug.","我弟弟打鼓。","Schlagzeug"],
+  ["Gitarre","n","f","Gitarren","吉他","guitar","Ich lerne Gitarre.","我在學吉他。","Gitarre"],
+  ["Klavier","n","n","Klaviere","鋼琴","piano","Sie spielt sehr gut Klavier.","她鋼琴彈得很好。","Klavier"],
+  ["Ausstellung","n","f","Ausstellungen","展覽","exhibition","Die Ausstellung ist bis Sonntag offen.","展覽開到星期天。","Ausstellung"],
+  ["Bühne","n","f","Bühnen","舞台","stage","Der Sänger steht auf der Bühne.","歌手站在舞台上。","Bühne"],
+  ["Mannschaft","n","f","Mannschaften","球隊","team","Unsere Mannschaft hat gewonnen.","我們隊贏了。","Mannschaft"],
+  ["Spieler","n","m","Spieler","球員；玩家","player","Er ist der beste Spieler.","他是最好的球員。","Spieler"],
+  ["Verein","n","m","Vereine","社團；俱樂部","club","Ich spiele Fußball in einem Verein.","我在俱樂部踢足球。","Verein"],
+  ["Training","n","n","Trainings","訓練","training","Nach dem Training bin ich müde.","訓練後我很累。","Training"],
+  ["Zuschauer","n","m","Zuschauer","觀眾","spectator","Die Zuschauer sind sehr laut.","觀眾很吵。","Zuschauer"],
+  ["Gehalt","n","n","Gehälter","薪水","salary","Das Gehalt ist gut.","薪水不錯。","Gehalt"],
+  ["Vertrag","n","m","Verträge","合約","contract","Ich habe den Vertrag unterschrieben.","我簽了合約。","Vertrag"],
+  ["Bewerbung","n","f","Bewerbungen","求職信；申請","application","Ich schreibe eine Bewerbung.","我在寫求職信。","Bewerbung"],
+  ["Vorstellungsgespräch","n","n","Vorstellungsgespräche","面試","job interview","Morgen habe ich ein Vorstellungsgespräch.","我明天有面試。","Vorstellungsgespräch"],
+  ["Besprechung","n","f","Besprechungen","會議","meeting","Die Besprechung beginnt um neun.","會議九點開始。","Besprechung"],
+  ["Fabrik","n","f","Fabriken","工廠","factory","Mein Onkel arbeitet in einer Fabrik.","我叔叔在工廠工作。","Fabrik"],
+  ["Abteilung","n","f","Abteilungen","部門","department","Unsere Abteilung ist klein.","我們部門很小。","Abteilung"],
+  ["Praktikum","n","n","Praktika","實習","internship","Ich mache ein Praktikum in Berlin.","我在柏林實習。","Praktikum"],
+  ["Ausbildung","n","f","Ausbildungen","職業訓練","vocational training","Sie macht eine Ausbildung.","她在接受職業訓練。","Ausbildung"],
+  ["Studium","n","n","-","大學學業","studies","Das Studium dauert drei Jahre.","大學要念三年。","Studium"],
+  ["Fach","n","n","Fächer","科目","subject","Welches Fach lernst du gern?","你喜歡念哪個科目？","Fach"],
+  ["Note","n","f","Noten","成績；音符","grade; note","Ich habe eine gute Note bekommen.","我拿到好成績。","Note"],
+  ["Regel","n","f","Regeln","規則","rule","Diese Regel ist einfach.","這條規則很簡單。","Regel"],
+  ["Übung","n","f","Übungen","練習","exercise","Diese Übung ist zu schwer.","這個練習太難了。","Übung"],
+  ["Aussprache","n","f","-","發音","pronunciation","Deine Aussprache ist gut.","你的發音很好。","Aussprache"],
+  ["Übersetzung","n","f","Übersetzungen","翻譯","translation","Die Übersetzung ist falsch.","翻譯錯了。","Übersetzung"],
+  ["Wörterbuch","n","n","Wörterbücher","字典","dictionary","Ich suche das Wort im Wörterbuch.","我在字典裡查這個字。","Wörterbuch"],
+  ["Krankheit","n","f","Krankheiten","疾病","illness","Das ist eine schwere Krankheit.","這是很嚴重的病。","Krankheit"],
+  ["Grippe","n","f","-","流感","flu","Er liegt mit Grippe im Bett.","他得流感躺在床上。","Grippe"],
+  ["Husten","n","m","-","咳嗽","cough","Das Kind hat Husten.","孩子在咳嗽。","Husten"],
+  ["Rezept","n","n","Rezepte","食譜；處方","recipe; prescription","Das ist ein Rezept von meiner Oma.","這是我奶奶的食譜。","Rezept"],
+  ["Blut","n","n","-","血","blood","Ich kann kein Blut sehen.","我不敢看血。","Blut"],
+  ["Knie","n","n","Knie","膝蓋","knee","Mein Knie tut weh.","我膝蓋痛。","Knie"],
+  ["Schulter","n","f","Schultern","肩膀","shoulder","Meine Schulter tut weh.","我肩膀痛。","Schulter"],
+  ["Finger","n","m","Finger","手指","finger","Der Ring passt nicht auf den Finger.","戒指套不進手指。","Finger"],
+  ["Ring","n","m","Ringe","戒指","ring","Der Ring war sehr teuer.","這戒指很貴。","Ring"],
+  ["Haut","n","f","-","皮膚","skin","Das Baby hat weiche Haut.","寶寶的皮膚很柔軟。","Haut"],
+  ["weich","adj","-","-","軟的","soft","Das Bett ist sehr weich.","這張床很軟。","weich"],
+  ["Herz","n","n","Herzen","心；心臟","heart","Sie hat ein gutes Herz.","她心地善良。","Herz"],
+  ["Kuss","n","m","Küsse","吻","kiss","Gib der Oma einen Kuss!","親奶奶一下！","Kuss"],
+  ["Bildschirm","n","m","Bildschirme","螢幕","screen","Der Bildschirm ist kaputt.","螢幕壞了。","Bildschirm"],
+  ["Passwort","n","n","Passwörter","密碼","password","Ich habe mein Passwort vergessen.","我忘了密碼。","Passwort"],
+  ["Datei","n","f","Dateien","檔案","file","Ich kann die Datei nicht öffnen.","我打不開檔案。","Datei"],
+  ["Werbung","n","f","-","廣告","advertising","Im Fernsehen kommt zu viel Werbung.","電視上廣告太多。","Werbung"],
+  ["Fernsehen","n","n","-","電視（節目）","television","Was kommt heute im Fernsehen?","今天電視播什麼？","Fernsehen"],
+  ["Sendung","n","f","Sendungen","節目","programme","Die Sendung ist langweilig.","這個節目很無聊。","Sendung"],
+  ["Radio","n","n","Radios","收音機；廣播","radio","Ich höre morgens Radio.","我早上聽廣播。","Radio"],
+  ["Gerät","n","n","Geräte","機器；裝置","device","Das Gerät funktioniert nicht.","這台機器不能用。","Gerät"],
+  ["Flug","n","m","Flüge","航班","flight","Unser Flug ist um zehn.","我們的班機是十點。","Flug"],
+  ["Gepäck","n","n","-","行李","luggage","Wo ist mein Gepäck?","我的行李在哪裡？","Gepäck"],
+  ["Rucksack","n","m","Rucksäcke","背包","backpack","Mein Rucksack ist sehr schwer.","我的背包很重。","Rucksack"],
+  ["Fahrplan","n","m","Fahrpläne","時刻表","timetable","Der Fahrplan hängt am Gleis.","時刻表掛在月台上。","Fahrplan"],
+  ["Bahnsteig","n","m","Bahnsteige","月台","platform","Wir warten am Bahnsteig.","我們在月台等。","Bahnsteig"],
+  ["Fahrer","n","m","Fahrer","司機","driver","Der Fahrer ist sehr freundlich.","司機很親切。","Fahrer"],
+  ["Führerschein","n","m","Führerscheine","駕照","driving licence","Ich habe noch keinen Führerschein.","我還沒有駕照。","Führerschein"],
+  ["Autobahn","n","f","Autobahnen","高速公路","motorway","Wir fahren auf der Autobahn.","我們開在高速公路上。","Autobahn"],
+  ["Stau","n","m","Staus","塞車","traffic jam","Wir stehen im Stau.","我們塞在車陣裡。","Stau"],
+  ["Verkehr","n","m","-","交通；車流","traffic","Heute ist viel Verkehr.","今天車很多。","Verkehr"],
+  ["Unfall","n","m","Unfälle","意外；車禍","accident","Auf der Straße war ein Unfall.","路上有一場車禍。","Unfall"],
+  ["Parkplatz","n","m","Parkplätze","停車位；停車場","parking space","Ich finde keinen Parkplatz.","我找不到停車位。","Parkplatz"],
+  ["Benzin","n","n","-","汽油","petrol","Das Benzin ist teuer.","汽油很貴。","Benzin"],
+  ["Fußgänger","n","m","Fußgänger","行人","pedestrian","Hier gehen viele Fußgänger.","這裡行人很多。","Fußgänger"],
+  ["Grenze","n","f","Grenzen","邊界","border","Wir wohnen nah an der Grenze.","我們住在邊界附近。","Grenze"],
+  ["Ausland","n","n","-","國外","abroad","Meine Schwester arbeitet im Ausland.","我姊姊在國外工作。","Ausland"],
+  ["Jugendherberge","n","f","Jugendherbergen","青年旅館","youth hostel","Wir schlafen in einer Jugendherberge.","我們睡在青年旅館。","Jugendherberge"],
+  ["Zelt","n","n","Zelte","帳篷","tent","Im Sommer schlafen wir im Zelt.","夏天我們睡帳篷。","Zelt"],
+  ["Schloss","n","n","Schlösser","城堡；鎖","castle; lock","Wir besichtigen das Schloss.","我們參觀城堡。","Schloss"],
+  ["Turm","n","m","Türme","塔","tower","Der Turm ist sehr hoch.","這座塔很高。","Turm"],
+  ["Rathaus","n","n","Rathäuser","市政府","town hall","Das Rathaus ist neben der Kirche.","市政府在教堂旁邊。","Rathaus"],
+  ["Dach","n","n","Dächer","屋頂","roof","Die Katze sitzt auf dem Dach.","貓坐在屋頂上。","Dach"],
+  ["Boden","n","m","Böden","地板；地面","floor","Der Boden ist schmutzig.","地板很髒。","Boden"],
+  ["Keller","n","m","Keller","地下室","cellar","Das Fahrrad steht im Keller.","腳踏車在地下室。","Keller"],
+  ["Aufzug","n","m","Aufzüge","電梯","lift","Der Aufzug ist kaputt.","電梯壞了。","Aufzug"],
+  ["Stock","n","m","-","樓層","floor; storey","Wir wohnen im ersten Stock.","我們住在二樓。","Stock"],
+  ["Heizung","n","f","Heizungen","暖氣","heating","Die Heizung funktioniert nicht.","暖氣不能用。","Heizung"],
+  ["Spiegel","n","m","Spiegel","鏡子","mirror","Er steht vor dem Spiegel.","他站在鏡子前。","Spiegel"],
+  ["Decke","n","f","Decken","毯子；天花板","blanket; ceiling","Mir ist kalt, ich brauche eine Decke.","我好冷，需要毯子。","Decke"],
+  ["Handtuch","n","n","Handtücher","毛巾","towel","Das Handtuch ist sauber.","毛巾是乾淨的。","Handtuch"],
+  ["Seife","n","f","Seifen","肥皂","soap","Im Bad ist keine Seife.","浴室沒有肥皂。","Seife"],
+  ["Müll","n","m","-","垃圾","rubbish","Bring bitte den Müll nach unten.","請把垃圾拿下去。","Müll"],
+  ["Haushalt","n","m","Haushalte","家務；家庭","household","Er hilft im Haushalt.","他幫忙做家事。","Haushalt"],
+  ["Ofen","n","m","Öfen","烤箱","oven","Der Kuchen ist im Ofen.","蛋糕在烤箱裡。","Ofen"],
+  ["Mehl","n","n","-","麵粉","flour","Für den Kuchen brauchen wir Mehl.","做蛋糕需要麵粉。","Mehl"],
+  ["Zwiebel","n","f","Zwiebeln","洋蔥","onion","Ich mag keine Zwiebeln.","我不喜歡洋蔥。","Zwiebeln"],
+  ["Knoblauch","n","m","-","大蒜","garlic","Die Suppe schmeckt nach Knoblauch.","湯有大蒜味。","Knoblauch"],
+  ["Pilz","n","m","Pilze","菇","mushroom","Eine Pizza mit Pilzen, bitte.","請給我一份蘑菇披薩。","Pilzen"],
+  ["Gurke","n","f","Gurken","小黃瓜","cucumber","Im Salat sind Gurken.","沙拉裡有小黃瓜。","Gurken"],
+  ["Birne","n","f","Birnen","梨子","pear","Die Birne ist süß.","梨子很甜。","Birne"],
+  ["Erdbeere","n","f","Erdbeeren","草莓","strawberry","Ich liebe Erdbeeren.","我超愛草莓。","Erdbeeren"],
+  ["Zitrone","n","f","Zitronen","檸檬","lemon","Ich trinke Tee mit Zitrone.","我喝檸檬茶。","Zitrone"],
+  ["Honig","n","m","-","蜂蜜","honey","Tee mit Honig ist gesund.","蜂蜜茶很健康。","Honig"],
+  ["Marmelade","n","f","Marmeladen","果醬","jam","Zum Frühstück esse ich Brot mit Marmelade.","我早餐吃麵包配果醬。","Marmelade"],
+  ["Pfeffer","n","m","-","胡椒","pepper","Die Suppe braucht mehr Pfeffer.","湯需要多一點胡椒。","Pfeffer"],
+  ["Geschmack","n","m","-","味道；品味","taste","Der Käse hat einen starken Geschmack.","這起司味道很重。","Geschmack"],
+  ["Luft","n","f","-","空氣","air","Die Luft in den Bergen ist frisch.","山上的空氣很清新。","Luft"],
+  ["Feuer","n","n","Feuer","火","fire","Kinder dürfen nicht mit Feuer spielen.","小孩不可以玩火。","Feuer"],
+  ["Erde","n","f","-","地球；泥土","earth","Die Erde ist rund.","地球是圓的。","Erde"],
+  ["rund","adj","-","nocmp","圓的","round","Der Tisch ist rund.","桌子是圓的。","rund"],
+  ["Mond","n","m","Monde","月亮","moon","Der Mond ist heute sehr hell.","今天月亮很亮。","Mond"],
+  ["Stern","n","m","Sterne","星星","star","Am Himmel sind viele Sterne.","天上有很多星星。","Sterne"],
+  ["Gewitter","n","n","Gewitter","雷雨","thunderstorm","Am Abend kommt ein Gewitter.","傍晚會有雷雨。","Gewitter"],
+  ["Nebel","n","m","-","霧","fog","Heute Morgen war Nebel.","今天早上有霧。","Nebel"],
+  ["Klima","n","n","-","氣候","climate","Das Klima in Taiwan ist warm.","台灣氣候溫暖。","Klima"],
+  ["Umwelt","n","f","-","環境","environment","Wir müssen etwas für die Umwelt tun.","我們必須為環境做點什麼。","Umwelt"],
+  ["Blatt","n","n","Blätter","葉子；一張（紙）","leaf; sheet","Im Herbst sind die Blätter rot.","秋天的葉子是紅的。","Blätter"],
+  ["Gras","n","n","Gräser","草","grass","Wir sitzen im Gras.","我們坐在草地上。","Gras"],
+  ["Pflanze","n","f","Pflanzen","植物","plant","Die Pflanze braucht Wasser.","這株植物需要水。","Pflanze"],
+  ["Maus","n","f","Mäuse","老鼠；滑鼠","mouse","Die Katze sucht die Maus.","貓在找老鼠。","Maus"],
+  ["Kuh","n","f","Kühe","母牛","cow","Die Kuh gibt Milch.","母牛產奶。","Kuh"],
+  ["Schwein","n","n","Schweine","豬","pig","Das Schwein ist sehr dick.","這隻豬很胖。","Schwein"],
+  ["Gürtel","n","m","Gürtel","皮帶","belt","Ich brauche einen Gürtel.","我需要一條皮帶。","Gürtel"],
+  ["Stiefel","n","m","Stiefel","靴子","boot","Im Winter trage ich Stiefel.","冬天我穿靴子。","Stiefel"],
+  ["Handschuh","n","m","Handschuhe","手套","glove","Ich habe meine Handschuhe verloren.","我弄丟了手套。","Handschuhe"],
+  ["Schal","n","m","Schals","圍巾","scarf","Der Schal ist sehr warm.","這條圍巾很暖。","Schal"],
+  ["Regenschirm","n","m","Regenschirme","雨傘","umbrella","Nimm einen Regenschirm mit!","帶把傘！","Regenschirm"],
+  ["höflich","adj","-","-","有禮貌的","polite","Der Kellner ist sehr höflich.","服務生很有禮貌。","höflich"],
+  ["ehrlich","adj","-","-","誠實的","honest","Sei bitte ehrlich!","請誠實說！","ehrlich"],
+  ["faul","adj","-","-","懶惰的","lazy","Meine Katze ist faul.","我的貓很懶。","faul"],
+  ["fleißig","adj","-","-","勤奮的","hard-working","Sie ist eine fleißige Studentin.","她是勤奮的學生。","fleißige"],
+  ["neugierig","adj","-","-","好奇的","curious","Kinder sind sehr neugierig.","孩子們很好奇。","neugierig"],
+  ["schüchtern","adj","-","-","害羞的","shy","Mein Sohn ist ziemlich schüchtern.","我兒子滿害羞的。","schüchtern"],
+  ["nervös","adj","-","-","緊張的","nervous","Vor der Prüfung bin ich nervös.","考試前我很緊張。","nervös"],
+  ["böse","adj","-","-","生氣的；壞的","angry; evil","Bist du mir böse?","你生我的氣嗎？","böse"],
+  ["mutig","adj","-","-","勇敢的","brave","Das Mädchen ist sehr mutig.","這女孩很勇敢。","mutig"],
+  ["dumm","adj","-","cmp=dümmer;sup=dümmsten","愚蠢的","stupid","Das ist eine dumme Idee.","這是蠢主意。","dumme"],
+  ["schlank","adj","-","-","苗條的","slim","Meine Schwester ist groß und schlank.","我姊姊又高又瘦。","schlank"],
+  ["blond","adj","-","-","金髮的","blond","Lena hat blonde Haare.","蕾娜是金髮。","blonde"],
+  ["seltsam","adj","-","-","奇怪的","strange","Das ist eine seltsame Frage.","這是奇怪的問題。","seltsame"],
+  ["normal","adj","-","-","正常的","normal","Das ist ganz normal.","這很正常。","normal"],
+  ["gefährlich","adj","-","-","危險的","dangerous","Die Straße ist nachts gefährlich.","這條路晚上很危險。","gefährlich"],
+  ["nachts","adv","-","-","在夜裡","at night","Nachts ist es hier sehr ruhig.","這裡晚上很安靜。","Nachts"],
+  ["nützlich","adj","-","-","有用的","useful","Das Wörterbuch ist nützlich.","字典很有用。","nützlich"],
+  ["notwendig","adj","-","-","必要的","necessary","Das ist nicht notwendig.","那沒有必要。","notwendig"],
+  ["unmöglich","adj","-","nocmp","不可能的","impossible","Das ist unmöglich!","這不可能！","unmöglich"],
+  ["perfekt","adj","-","nocmp","完美的","perfect","Dein Deutsch ist perfekt.","你的德文很完美。","perfekt"],
+  ["schrecklich","adj","-","-","糟糕的","terrible","Das Wetter ist schrecklich.","天氣很糟。","schrecklich"],
+  ["breit","adj","-","-","寬的","wide","Der Fluss ist sehr breit.","這條河很寬。","breit"],
+  ["eng","adj","-","-","窄的；緊的","narrow; tight","Die Hose ist zu eng.","褲子太緊了。","eng"],
+  ["tief","adj","-","-","深的","deep","Der See ist sehr tief.","這座湖很深。","tief"],
+  ["nass","adj","-","-","濕的","wet","Meine Schuhe sind nass.","我的鞋子濕了。","nass"],
+  ["trocken","adj","-","-","乾的","dry","Das Handtuch ist trocken.","毛巾是乾的。","trocken"],
+  ["roh","adj","-","nocmp","生的","raw","Ich esse keinen rohen Fisch.","我不吃生魚。","rohen"],
+  ["bitter","adj","-","-","苦的","bitter","Der Kaffee ist bitter.","咖啡很苦。","bitter"],
+  ["salzig","adj","-","-","鹹的","salty","Die Suppe ist zu salzig.","湯太鹹了。","salzig"],
+  ["kostenlos","adj","-","nocmp","免費的","free of charge","Das Museum ist heute kostenlos.","博物館今天免費。","kostenlos"],
+  ["öffentlich","adj","-","nocmp","公共的","public","Das ist ein öffentlicher Park.","這是公共公園。","öffentlicher"],
+  ["eigen","adj","-","nocmp","自己的","own","Ich möchte ein eigenes Zimmer.","我想要自己的房間。","eigenes"],
+  ["fremd","adj","-","-","陌生的；外來的","foreign; strange","Die Stadt ist mir fremd.","我對這座城市很陌生。","fremd"],
+  ["bereit","adj","-","nocmp","準備好的","ready","Bist du bereit?","你準備好了嗎？","bereit"],
+  ["überrascht","adj","-","nocmp","驚訝的","surprised","Ich bin wirklich überrascht.","我真的很驚訝。","überrascht"],
+  ["plötzlich","adv","-","-","突然","suddenly","Plötzlich war es dunkel.","突然變暗了。","Plötzlich"],
+  ["wahrscheinlich","adv","-","-","大概","probably","Wahrscheinlich regnet es morgen.","明天大概會下雨。","Wahrscheinlich"],
+  ["bestimmt","adv","-","-","一定","certainly","Er kommt bestimmt später.","他一定晚點會來。","bestimmt"],
+  ["unbedingt","adv","-","-","務必","absolutely","Du musst den Film unbedingt sehen.","你一定要看這部電影。","unbedingt"],
+  ["wenigstens","adv","-","-","至少","at least","Ruf mich wenigstens an!","至少打個電話給我！","wenigstens"],
+  ["trotzdem","adv","-","-","儘管如此","nevertheless","Es regnet, trotzdem gehen wir spazieren.","下著雨，我們還是去散步。","trotzdem"],
+  ["spazieren gehen","expr","-","-","散步","to go for a walk","Wir möchten spazieren gehen.","我們想去散步。","spazieren gehen"],
+  ["deshalb","adv","-","-","所以","therefore","Ich bin krank, deshalb bleibe ich zu Hause.","我生病了，所以待在家。","deshalb"],
+  ["außerdem","adv","-","-","此外","besides","Das Hotel ist teuer und außerdem laut.","這飯店很貴，而且還很吵。","außerdem"],
+  ["überhaupt","adv","-","-","根本；到底","at all","Das ist überhaupt kein Problem.","這根本不是問題。","überhaupt"],
+  ["damals","adv","-","-","當時","back then","Damals hatten wir kein Auto.","當時我們沒有車。","Damals"],
+  ["inzwischen","adv","-","-","這段期間；如今","meanwhile; by now","Inzwischen spreche ich gut Deutsch.","我現在德文說得不錯了。","Inzwischen"],
+  ["nirgends","adv","-","-","哪裡都沒有","nowhere","Ich finde meine Brille nirgends.","我到處都找不到眼鏡。","nirgends"],
+  ["irgendwo","adv","-","-","某個地方","somewhere","Mein Schlüssel ist hier irgendwo.","我的鑰匙就在這裡某處。","irgendwo"],
+  ["obwohl","conj","-","-","雖然","although","Er arbeitet, obwohl er krank ist.","他雖然生病還是在工作。","obwohl"],
+  ["damit","conj","-","-","為了；以便","so that","Ich lerne viel, damit ich die Prüfung schaffe.","我很用功，好通過考試。","damit"],
+  ["während","prep","-","-","在…期間","during","Während der Pause essen wir.","休息時間我們吃東西。","Während"],
+  ["wegen","prep","-","-","因為","because of","Wegen des Wetters bleiben wir hier.","因為天氣，我們留在這裡。","Wegen"],
+  ["schaffen","v","-","-","做到；完成","to manage","Das schaffst du!","你做得到！","schaffst"],
+  ["sparen","v","-","-","存錢；節省","to save","Ich spare für eine Reise.","我在為旅行存錢。","spare"],
+  ["leihen","v-st","-","pp=geliehen","借","to lend; to borrow","Kannst du mir ein Buch leihen?","你可以借我一本書嗎？","leihen"],
+  ["begleiten","v","-","-","陪伴","to accompany","Ich begleite dich zum Bahnhof.","我陪你去車站。","begleite"],
+  ["küssen","v","-","-","親吻","to kiss","Er küsst seine Frau.","他親吻太太。","küsst"],
+  ["streiten","v-st","-","pp=gestritten","吵架","to argue","Meine Brüder streiten immer.","我的兄弟老是吵架。","streiten"],
+  ["schreien","v-st","-","pp=geschrien","大叫","to shout","Warum schreist du?","你為什麼大叫？","schreist"],
+  ["hassen","v","-","-","討厭；恨","to hate","Ich hasse den Winter.","我討厭冬天。","hasse"],
+  ["verbessern","v","-","-","改善","to improve","Ich möchte mein Deutsch verbessern.","我想加強德文。","verbessern"],
+  ["prüfen","v","-","-","檢查","to check","Bitte prüfen Sie die Rechnung.","請檢查帳單。","prüfen"],
+  ["schneiden","v-st","-","pp=geschnitten","切；剪","to cut","Ich schneide das Brot.","我在切麵包。","schneide"],
+  ["probieren","v","-","-","嘗試；品嚐","to try","Möchtest du den Kuchen probieren?","你想嚐嚐蛋糕嗎？","probieren"],
+  ["wiegen","v-st","-","pp=gewogen","重；稱重","to weigh","Der Koffer wiegt zwanzig Kilo.","行李箱重二十公斤。","wiegt"],
+  ["backen","v-st","-","pp=gebacken","烘焙","to bake","Oma backt einen Kuchen.","奶奶在烤蛋糕。","backt"],
+  ["braten","v-st","-","pp=gebraten;du=brätst","煎；烤","to fry; to roast","Ich brate das Fleisch.","我在煎肉。","brate"],
+  ["werfen","v-st","-","pp=geworfen;du=wirfst","丟；投","to throw","Das Kind wirft den Ball.","孩子丟球。","wirft"],
+  ["Ball","n","m","Bälle","球","ball","Der Ball ist im Garten.","球在花園裡。","Ball"],
+  ["fangen","v-st","-","pp=gefangen;du=fängst","抓；接住","to catch","Die Katze fängt eine Maus.","貓抓到一隻老鼠。","fängt"],
+  ["fallen","v-st","-","pp=gefallen;du=fällst;aux=sein","掉落；跌倒","to fall","Das Glas ist auf den Boden gefallen.","玻璃杯掉到地上。","gefallen"],
+  ["springen","v-st","-","pp=gesprungen;aux=sein","跳","to jump","Die Katze springt auf den Tisch.","貓跳上桌子。","springt"],
+  ["steigen","v-st","-","pp=gestiegen;aux=sein","爬升；登上","to climb; to rise","Die Preise steigen.","價格在上漲。","steigen"],
+  ["sterben","v-st","-","pp=gestorben;du=stirbst;aux=sein","死","to die","Er ist vor zwei Jahren gestorben.","他兩年前過世了。","gestorben"],
+  ["wachsen","v-st","-","pp=gewachsen;du=wächst;aux=sein","成長","to grow","Kinder wachsen schnell.","孩子們長得很快。","wachsen"],
+  ["ziehen","v-st","-","pp=gezogen","拉；搬","to pull; to move","Der Hund zieht sehr stark.","狗拉得很用力。","zieht"],
+  ["drücken","v","-","-","按；推","to press; to push","Drücken Sie hier, bitte.","請按這裡。","Drücken"],
+  ["teilen","v","-","-","分享；分","to share","Wir teilen die Pizza.","我們分著吃披薩。","teilen"],
+  ["verschwinden","v-st","-","pp=verschwunden;aux=sein","消失","to disappear","Meine Brille ist verschwunden.","我的眼鏡不見了。","verschwunden"],
+  ["entscheiden","v-st","-","pp=entschieden","決定","to decide","Du musst entscheiden.","你得決定。","entscheiden"],
+  ["versprechen","v-st","-","pp=versprochen;du=versprichst","答應","to promise","Ich verspreche dir alles.","我什麼都答應你。","verspreche"],
+  ["erlauben","v","-","-","允許","to allow","Meine Eltern erlauben das nicht.","我爸媽不允許。","erlauben"],
+  ["verbieten","v-st","-","pp=verboten","禁止","to forbid","Rauchen ist hier verboten.","這裡禁止抽菸。","verboten"],
+  ["lösen","v","-","-","解決","to solve","Wir müssen das Problem lösen.","我們得解決這個問題。","lösen"],
+  ["beschreiben","v-st","-","pp=beschrieben","描述","to describe","Beschreiben Sie das Bild.","請描述這張圖。","Beschreiben"],
+  ["übersetzen","v","-","pp=übersetzt","翻譯","to translate","Ich übersetze den Text.","我在翻譯這篇文章。","übersetze"],
+  ["erinnern","v","-","-","提醒","to remind","Erinnere mich bitte an den Termin.","請提醒我這個約。","Erinnere"],
+  ["bauen","v","-","-","建造","to build","Sie bauen ein neues Haus.","他們在蓋新房子。","bauen"],
+  ["ändern","v","-","-","改變","to change","Ich muss den Plan ändern.","我得改計畫。","ändern"],
+  ["sammeln","v","-","-","收集","to collect","Er sammelt alte Uhren.","他收集舊時鐘。","sammelt"],
+  ["planen","v","-","-","計畫","to plan","Wir planen eine Reise.","我們在計畫旅行。","planen"],
+  ["hoffen","v","-","-","希望","to hope","Ich hoffe, du kommst mit.","我希望你一起來。","hoffe"],
+  ["fühlen","v","-","-","感覺","to feel","Ich fühle den Regen auf der Haut.","我感覺到雨落在皮膚上。","fühle"],
+  ["grillen","v","-","-","烤肉","to barbecue","Im Sommer grillen wir im Garten.","夏天我們在花園烤肉。","grillen"],
+  ["joggen","v","-","aux=sein","慢跑","to jog","Ich jogge jeden Morgen.","我每天早上慢跑。","jogge"],
+  ["jeden Tag","expr","-","-","每天","every day","Ich lerne jeden Tag Deutsch.","我每天學德文。","jeden Tag"],
+  ["umtauschen","v","-","sep=um;pp=umgetauscht","換貨；兌換","to exchange","Kann ich die Hose umtauschen?","我可以換這條褲子嗎？","umtauschen"],
+  ["anprobieren","v","-","sep=an;pp=anprobiert","試穿","to try on","Ich möchte das Kleid anprobieren.","我想試穿這件洋裝。","anprobieren"],
+  ["ausgeben","v-st","-","sep=aus;pp=ausgegeben;du=gibst","花（錢）","to spend","Ich will nicht viel Geld ausgeben.","我不想花很多錢。","ausgeben"],
+  ["vorbereiten","v","-","sep=vor;pp=vorbereitet","準備","to prepare","Ich muss das Essen vorbereiten.","我得準備餐點。","vorbereiten"],
+  ["einschlafen","v-st","-","sep=ein;pp=eingeschlafen;du=schläfst;aux=sein","睡著","to fall asleep","Ich kann nicht einschlafen.","我睡不著。","einschlafen"],
+  ["aufwachen","v","-","sep=auf;pp=aufgewacht;aux=sein","醒來","to wake up","Ich bin um sechs aufgewacht.","我六點醒來。","aufgewacht"],
+  ["wegwerfen","v-st","-","sep=weg;pp=weggeworfen;du=wirfst","丟掉","to throw away","Du kannst das Papier wegwerfen.","你可以把那張紙丟掉。","wegwerfen"],
+  ["sich ärgern","v","-","-","生氣","to be annoyed","Mein Vater ärgert sich oft.","我爸爸常生氣。","ärgert"],
+  ["sich verlieben","v","-","-","愛上","to fall in love","Lukas hat sich verliebt.","盧卡斯戀愛了。","verliebt"],
+  ["sich beschweren","v","-","-","抱怨","to complain","Der Gast beschwert sich.","客人在抱怨。","beschwert"],
+  ["sich bewerben","v-st","-","pp=beworben;du=bewirbst","應徵","to apply","Ich möchte mich bewerben.","我想應徵。","bewerben"],
+  ["sich konzentrieren","v","-","-","專心","to concentrate","Ich kann mich nicht konzentrieren.","我無法專心。","konzentrieren"],
+  ["sich verabschieden","v","-","-","道別","to say goodbye","Wir müssen uns jetzt verabschieden.","我們現在得道別了。","verabschieden"],
+  ["Alles Gute","expr","-","-","祝一切順利","all the best","Alles Gute zum Geburtstag!","生日快樂！","Alles Gute"],
+  ["zum Beispiel","expr","-","-","例如","for example","Ich mag Tiere, zum Beispiel Katzen.","我喜歡動物，例如貓。","zum Beispiel"],
+  ["Das macht nichts","expr","-","-","沒關係","never mind","Das macht nichts, wir haben Zeit.","沒關係，我們有時間。","Das macht nichts"],
+  ["auf jeden Fall","expr","-","-","無論如何；一定","definitely","Ich komme auf jeden Fall.","我一定會來。","auf jeden Fall"]
+  ];
+  L.W = (L.W || []).concat(L.W2);
+  L.EXTRA_LOOKUP = Object.assign(L.EXTRA_LOOKUP || {}, {});
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
@@ -3713,13 +4019,14 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const POS_ZH = { n: '名詞', adj: '形容詞', adv: '副詞', prep: '介係詞', art: '冠詞', pron: '代名詞', conj: '連接詞', num: '數字', det: '限定詞', q: '疑問詞', expr: '常用語', 'v-are': '動詞 -are', 'v-ere': '動詞 -ere', 'v-ire': '動詞 -ire', 'v-isc': '動詞 -ire（-isc-）', 'v-irr': '不規則動詞', ...(LC.posZh || {}), my: '我的單字' };
 const isVerbPos = p => /^v/.test(p);
 const pgOf = p => isVerbPos(p) ? 'v' : (p === 'n' || p === 'adj' ? p : 'o');
+const LV2 = new Set(IT.W2 || []);   // 第二級的字（A2、C1；shared/level.js）
 const WORDS = IT.W.map(e => {
   const pos = e[1];
   const title = pos === 'n' ? IT.nounForms(e).sg : e[0];
-  return { id: LP + e[0] + '|' + pos, e, word: e[0], title, pos, pg: pgOf(pos), zh: e[4], en: e[5], sent: e[6], sentZh: e[7], ans: e[8], kind: 'w' };
+  return { id: LP + e[0] + '|' + pos, e, word: e[0], title, pos, pg: pgOf(pos), zh: e[4], en: e[5], sent: e[6], sentZh: e[7], ans: e[8], kind: 'w', lvn: LV2.has(e) ? 2 : 1 };
 });
 const WMAP = Object.fromEntries(WORDS.map(w => [w.id, w]));
-const ALL_IDS = WORDS.map(w => w.id);
+const ALL_IDS = WORDS.map(w => w.id).concat(LP + '@lv2');   // '@lv2'：升級測驗通過的紀錄
 const LOOK = IT.getLookup();
 const idOfEntry = e => LP + e[0] + '|' + e[1];
 // ---- 我的單字（自己新增的字）----
@@ -3845,7 +4152,7 @@ function record(w, mode, correct, source, opt) {
   const old = getRec(w.id), now = Date.now();
   const rec = applyAnswer(old, mode, correct, source, today(), now, opt);
   if (!rec.q && (rec.s === 'queued' || rec.s === 'learned')) rec.q = (old.s === 'queued' || old.s === 'learned') && old.t ? old.t : now;
-  S.items[w.id] = rec;
+  S.items[w.id] = rec; Level.tick(old.s, rec.s);
   // 單選不算進每日題數（只記錄對錯）；其他（填空、聽寫…）照常加一題
   if (mode !== 'mc') bumpDay(); else saveLocal();
   Usage.hit(LC.id, mode + 'A');   // 後台：作答次數
@@ -4386,6 +4693,7 @@ function openWord(id) {
   const w = WMAP[id]; if (!w) return;
   const r = getRec(id);
   const tags = [`<span class="st ${r.s}">${STATUS_TXT[r.s] || '未學'}</span>`];
+  if (w.lvn === 2) tags.push(`<span class="st">${Level.name(2)}</span>`);
   if (r.w && r.w.mc) tags.push(`<span class="st wr">單選${r.w.mc === 1 ? '錯題' : '錯題複習'}</span>`);
   if (r.w && r.w.fill) tags.push(`<span class="st wr">填空${r.w.fill === 1 ? '錯題' : '錯題複習'}</span>`);
   if (r.w && r.w.form) tags.push(`<span class="st wr">${CT('變化錯題', 'Form mistake')}</span>`);
@@ -4444,7 +4752,7 @@ function dueToday() {
 function wordPool(src) {
   const t = today();
   const f = {
-    new: w => getRec(w.id).s === 'new',
+    new: w => getRec(w.id).s === 'new' && (w.lvn !== 2 || Level.open()),
     learn: w => getRec(w.id).s === 'queued',
     queued: w => getRec(w.id).s === 'queued',
     learned: w => getRec(w.id).s === 'learned',
@@ -4458,7 +4766,8 @@ function wordPool(src) {
     excluded: w => getRec(w.id).s === 'excluded',
     mine: w => !!w.custom
   }[src];
-  return (src === 'new' ? ORDER : WORDS).filter(w => f(w));
+  if (src === 'new') return ORDER.filter(f).sort((a, b) => (a.lvn || 0) - (b.lvn || 0));   // 第一級的先出
+  return WORDS.filter(w => f(w));
 }
 const filtered = src => wordPool(src).filter(posOK);
 const srcPool = src => src === 'recent' ? wordPool('recent') : filtered(src);
@@ -4615,9 +4924,9 @@ function pickWordDistractors(target, qmode, n = 3) {
   const accept = w => { if (chosen.length >= n) return; if (chosen.some(c => c.title === w.title || sameMeaning(c.zh, w.zh) || sameMeaning(c.en, w.en))) return; chosen.push(w); };
   // 先放最多兩個容易搞混的（core.js 的 hardOptions），剩下的照舊隨機
   const mk = meaningKeys(target.zh);
-  hardOptions(target, WORDS, getRec, { forms: w => [IT.stripAccents(w.word).toLowerCase()], usable: w => ok(w) && !meaningOverlap(mk, meaningKeys(w.zh)) }).forEach(accept);
-  shuffle(WORDS.filter(w => w.pg === target.pg && ok(w))).forEach(accept);
-  if (chosen.length < n) shuffle(WORDS.filter(ok)).forEach(accept);
+  hardOptions(target, lvWords(), getRec, { forms: w => [IT.stripAccents(w.word).toLowerCase()], usable: w => ok(w) && !meaningOverlap(mk, meaningKeys(w.zh)) }).forEach(accept);
+  shuffle(lvWords().filter(w => w.pg === target.pg && ok(w))).forEach(accept);
+  if (chosen.length < n) shuffle(lvWords().filter(ok)).forEach(accept);
   return chosen;
 }
 
@@ -5462,7 +5771,7 @@ function gramIndex() {
   GIDX = {};
   for (const g of IT.GRAMMAR) {
     const out = (g.ex || []).map(x => ({ s: x[0], zh: x[1], r: IT.grammarMatch(g, x[0]) }));
-    for (const w of WORDS) { if (w.custom) continue; const r = IT.grammarMatch(g, w.sent); if (r.length) out.push({ s: w.sent, zh: w.sentZh, r, w }); }
+    for (const w of lvWords()) { if (w.custom) continue; const r = IT.grammarMatch(g, w.sent); if (r.length) out.push({ s: w.sent, zh: w.sentZh, r, w }); }
     const seen = new Set();
     GIDX[g.id] = out.filter(x => !seen.has(x.s) && seen.add(x.s)).sort((a, b) => (a.w ? 1 : 0) - (b.w ? 1 : 0) || a.s.length - b.s.length);
   }
@@ -5517,7 +5826,7 @@ function renderGram() {
   const back = () => { UI.gramSel = ''; saveUI(); renderGram(); window.scrollTo(0, 0); };
   const rule = IT.RULES.find(r => r.id === UI.gramSel);
   if (rule) {
-    const words = WORDS.filter(w => !w.custom && rule.filter(w.e));
+    const words = lvWords().filter(w => !w.custom && rule.filter(w.e));
     host.innerHTML = `<button class="gr-back" id="grBack">‹ 文法列表</button>
       <div class="card"><div class="gr-head"><h2>${esc(rule.title)}</h2><span class="lv">詞性變化規則</span></div><div class="gbody scroll-x">${rule.body}</div></div>
       <div class="card"><div class="gp-title">實際變化例子</div><div class="rc-list">${ruleDemo(rule)}</div></div>
@@ -5775,6 +6084,7 @@ const PAGE = {
     },
     more: w => `data-word="${esc(w.id)}"`
   },
+  level: { id: LP + '@lv2', names: LC.levels, mc: w => w.pos !== 'art', read: null },   // 分級（shared/level.js）
   pop: { key: LP + 'pop', mode: 'it2zh', rev: 'zh2it', readQ: () => null },   // 突擊測驗（shared/pop-quiz.js）
   voice: {
     GOOD: /natural|neural|premium|enhanced|online|google|siri/i,
@@ -6060,7 +6370,7 @@ function renderLib() {
   const P = PAGE.lib;
   const host = $('#tab-lib');
   const c = libCounts();
-  const pct = Math.round(c.learned / Math.max(1, c.total - c.excluded) * 100);
+  const pct = Level.pct(Level.stat(Level.cur())); Level.paint();
   const ents = [['fill', 'due', '到期複習', c.due], ['mc', 'mcWrong', '單選錯題', c.mcW], ['fill', 'fillWrong', '填空錯題', c.fillW], ['fill', 'formWrong', '變化錯題', PAGE.fill.formSrc ? c.form : 0], ['mc', 'mcReview', '單選錯題複習', c.mcR], ['fill', 'fillReview', '填空錯題複習', c.fillR]].filter(x => x[3] > 0);
   host.innerHTML = `<div id="authTop"></div>
     <div class="stats">
@@ -6068,6 +6378,7 @@ function renderLib() {
       <div class="stat"><b>${c.due}</b><span>今天到期</span></div>
       <div class="stat"><b>${c.queued}</b><span>待考</span></div>
     </div>
+    ${Level.html()}
     <div class="search"><input id="q" type="search" placeholder="${esc(P.searchPh)}" aria-label="搜尋單字" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(UI.libQ || '')}"></div>
     <div class="results" id="results"></div>
     ${PAGE.mine ? '<button class="btn quiet block" id="addMine">＋ 新增自己的單字</button>' : ''}
@@ -6154,6 +6465,7 @@ function renderLib() {
     h.onclick = () => { const on = !s.classList.contains('open'); on ? setOpen.add(i) : setOpen.delete(i); show(on); Sfx.tick(); };
     h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.onclick(); } };
   });
+  Level.bind(host);
   const lb = $('#listBox');
   lb.addEventListener('toggle', () => { if (lb.open) fillList(lb); });
   $$('[data-list]', lb).forEach(b => b.onclick = () => { libList = b.dataset.list; $$('[data-list]', lb).forEach(x => x.setAttribute('aria-pressed', String(x === b))); fillList(lb); });
@@ -6244,6 +6556,129 @@ function fillList(d) {
     const n = $(`[data-list="${key}"] .n`, d); if (n) n.textContent = lv ? wrongPool(lv, 'all').length : Math.max(0, +n.textContent - 1);
   });
 }
+// ================= 分級和升級測驗（日文頁和語言頁共用：n5src/shared/level.js） =================
+// build.js 會把這個檔複製進兩邊的頁面（見 lib-tab.js 開頭的說明）。2026-12-29 使用者要求。
+// 每個語言兩級（日文 N5→N4、義西德俄 A1→A2、英文 B2→C1）。單字的 w.lvn＝2 是第二級（資料在 <語言>/lv2.txt），自己新增的字不算級別。
+// 第一級的單字全部「已學會」→ 可以考升級測驗（30 題，答對 24 題通過）→ 第二級的字才會出現在「新字」。
+// 有沒有通過存成一筆學習紀錄 PAGE.level.id（s: 'learned'），所以會跟著 Google 同步、也在備份碼裡。
+// PAGE.level = { id, names: ['A1', 'A2'], speak(w) 看單字選意思時要不要念, mc(w) 可不可以出選擇題, read(w) 日文的讀音題（沒有就 null） }
+const LVT = (zh, en) => LANG === 'en' ? en : zh;
+const EXAM_N = 30, EXAM_PASS = 24;
+const Level = {
+  open() { return getRec(PAGE.level.id).s === 'learned'; },
+  cur() { return this.open() ? 2 : 1; },
+  name(n) { return PAGE.level.names[n - 1]; },
+  words(n) { return WORDS.filter(w => !w.custom && (w.lvn || 1) === n && getRec(w.id).s !== 'excluded'); },
+  stat(n) { const ws = this.words(n); return { total: ws.length, learned: ws.filter(w => getRec(w.id).s === 'learned').length }; },
+  ready() { const s = this.stat(1); return s.total > 0 && s.learned === s.total; },
+  // 百分比：還沒全部學會就不要四捨五入成 100%
+  pct(s) { return s.learned === s.total ? 100 : Math.min(99, Math.floor(s.learned / Math.max(1, s.total) * 100)); },
+  // 標題列的級別（A1 → A2）
+  paint() { const b = document.querySelector('.brand .lvl'); if (b) b.textContent = this.name(this.cur()); },
+  // record() 之後呼叫：剛好把第一級學完時提醒一次
+  tick(old, now) { if (now === 'learned' && old !== 'learned' && !this.open() && this.ready()) toast(LVT(`${this.name(1)} 單字全部學會了！到「單字庫」考升級測驗`, `All ${this.name(1)} words learned! Take the level test in Words`)); },
+  html() {
+    const open = this.open(), ready = this.ready();
+    const row = n => {
+      const s = this.stat(n), p = this.pct(s), lock = n === 2 && !open;
+      return `<div class="lv-row${lock ? ' lock' : ''}"><b>${this.name(n)}</b><span class="lv-bar" role="img" aria-label="${this.name(n)} ${p}%"><i style="width:${p}%"></i></span><span class="lv-n">${lock ? LVT('未開放', 'Locked') : `${s.learned}/${s.total}`}</span></div>`;
+    };
+    const a = this.name(1), b = this.name(2), left = this.stat(1);
+    const note = open ? '' : ready
+      ? LVT(`${a} 單字全部學會了。通過測驗就開放 ${b}。`, `You’ve learned every ${a} word. Pass the test to open ${b}.`)
+      : LVT(`再學會 ${left.total - left.learned} 個 ${a} 單字，就可以考 ${b} 升級測驗。`, `Learn ${left.total - left.learned} more ${a} words to take the ${b} test.`);
+    return `<div class="card lv-card">${row(1)}${row(2)}${note ? `<p class="meta">${note}</p>` : ''}
+      <div class="btnrow">${open ? '' : `<button class="btn ${ready ? 'solid' : 'quiet'}" id="lvExam"${ready ? '' : ' disabled'}>${LVT('升級測驗', 'Level test')}</button>`}<button class="btn quiet" id="lvPeek">${LVT(`看 ${b} 單字`, `See ${b} words`)}</button></div></div>`;
+  },
+  bind(host) {
+    const x = $('#lvExam', host), p = $('#lvPeek', host);
+    if (x) x.onclick = () => this.exam();
+    if (p) p.onclick = () => {
+      const ws = this.words(2);
+      Sheet.open(LVT(`${this.name(2)} 單字（${ws.length}）`, `${this.name(2)} words (${ws.length})`), `<div class="lv-list">${ws.map(w => `<button type="button" data-word="${esc(w.id)}"><b lang="${PAGE.mine.lang}">${esc(w.title || w.word)}</b><span>${esc(meanPlainLv(w))}</span></button>`).join('')}</div>`);
+    };
+  },
+  // 出題：看單字選意思 10、看意思選單字 8（日文其中 6 題換成讀音）、填空 12，單字都不重複
+  plan() {
+    const P = PAGE.level, all = shuffle(this.words(1)), used = new Set(), out = [];
+    const take = (n, ok, mk) => { for (const w of all) { if (n <= 0) break; if (used.has(w.id) || !ok(w)) continue; used.add(w.id); out.push(mk(w)); n--; } };
+    if (P.read) take(6, w => !!P.read(w), w => ({ kind: 'read', w }));
+    take(10, P.mc, w => ({ kind: 'mc', w, mode: PAGE.pop.mode }));
+    take(P.read ? 2 : 8, P.mc, w => ({ kind: 'mc', w, mode: PAGE.pop.rev }));
+    take(EXAM_N - out.length, () => true, w => ({ kind: 'fill', w }));
+    // 先選擇、後填空，各自打亂
+    return shuffle(out.filter(q => q.kind !== 'fill')).concat(shuffle(out.filter(q => q.kind === 'fill')));
+  },
+  exam() {
+    if (Pop.active || !this.ready()) return;
+    const qs = this.plan(), a = this.name(1), b = this.name(2);
+    Usage.hit(PAGE.mine.lang, 'exam');
+    const el = document.createElement('div');
+    el.className = 'pop-full exam'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', LVT('升級測驗', 'Level test'));
+    el.innerHTML = `<div class="pop-in"><div class="exam-top"><b>${a} → ${b}</b><span id="examStep"></span><button type="button" class="btn quiet" id="examQuit">${LVT('離開', 'Quit')}</button></div><div id="examq"></div></div>`;
+    document.body.appendChild(el);
+    const host = $('#examq', el), stepEl = $('#examStep', el), fillTab = $('#tab-fill');
+    const prev = Quiz.active; Quiz.active = null; Pop.active = true;   // 測驗中不跳突擊測驗
+    let cleared = false, i = 0, right = 0, passed = false; const wrong = [];
+    const close = () => {
+      Pop.active = false; document.body.classList.remove('typing'); Quiz.active = prev; document.removeEventListener('keydown', keys, true);
+      if (passed) return location.reload();   // 新的一級要重新整理單字、變化練習的清單
+      el.classList.remove('in'); setTimeout(() => el.remove(), 200);
+      if (cleared && !fillTab.hidden) renderFill();
+      renderLib();
+    };
+    let asked = false;
+    const quit = () => {
+      if (i >= qs.length || i === 0 || asked) return close();
+      asked = true; $('#examQuit', el).textContent = LVT('確定離開？', 'Quit for sure?'); setTimeout(() => { asked = false; const q = $('#examQuit', el); if (q) q.textContent = LVT('離開', 'Quit'); }, 3000);
+    };
+    const keys = e => { if (e.key === 'Escape') { e.stopPropagation(); quit(); } };
+    document.addEventListener('keydown', keys, true);
+    $('#examQuit', el).onclick = quit;
+    requestAnimationFrame(() => el.classList.add('in'));
+    const R = { queue: qs, idx: 0, total: qs.length, right: 0, done: false };
+    const done = (w, ok) => { if (ok) right++; else wrong.push(w); };
+    const result = () => {
+      stepEl.textContent = ''; passed = right >= EXAM_PASS; el.scrollTop = 0;
+      if (passed) { touch(PAGE.level.id, { s: 'learned', n: right }); this.paint(); }
+      $('#examQuit', el).hidden = true;
+      host.innerHTML = `<div class="card pop-intro exam-result"><div class="pop-big">${right}<small>/${qs.length}</small></div>
+        <h2>${passed ? LVT(`通過！${b} 開放了`, `Passed! ${b} is open`) : LVT('差一點，再練一下', 'Not quite, keep practising')}</h2>
+        <p>${passed ? LVT(`字卡的「新字」現在會出現 ${b} 單字。`, `${b} words now show up under New in Cards.`) : LVT(`答對 ${EXAM_PASS} 題才算通過。隨時可以再考，每次題目不一樣。`, `You need ${EXAM_PASS} right to pass. Try again any time; the questions change.`)}</p>
+        ${passed ? '' : `<button class="btn solid block" id="examAgain">${LVT('再考一次', 'Try again')}</button>`}<button class="btn ${passed ? 'solid' : 'quiet'} block" id="examDone">${passed ? LVT(`開始學 ${b}`, `Start ${b}`) : LVT('回單字庫', 'Back to Words')}</button></div>
+        ${wrong.length ? `<div class="card"><div class="gp-title">${LVT('這次答錯的字', 'Words you missed')}</div><div class="lv-list">${wrong.map(w => `<div><b lang="${PAGE.mine.lang}">${esc(w.title || w.word)}</b><span>${esc(meanPlainLv(w))}</span></div>`).join('')}</div></div>` : ''}`;
+      $('#examDone', el).onclick = () => { if (passed) { UI.cardSrc = 'new'; UI.tab = 'card'; saveUI(); } close(); };
+      const ag = $('#examAgain', el); if (ag) ag.onclick = () => { close(); this.exam(); };
+      buzz(passed); passed ? Sfx.ok() : Sfx.ng && Sfx.ng();
+    };
+    const step = () => {
+      R.idx = i; R.done = false; R.right = 0; Quiz.active = null;
+      if (i >= qs.length) return result();
+      stepEl.textContent = `${i + 1}/${qs.length}`; el.scrollTop = 0;
+      const { w, kind, mode } = qs[i], go = () => { i++; step(); };
+      if (kind === 'fill') {
+        if (fillTab && fillTab.innerHTML.trim()) { fillTab.innerHTML = ''; cleared = true; }   // 填空用固定的 id，同時只能有一題
+        fillQuestion(host, w, R, 'learn', go);
+        $$('.qhead', host).forEach(x => x.remove());
+        const mo = new MutationObserver(() => { if (R.done) { mo.disconnect(); done(w, R.right > 0); } });
+        mo.observe($('#fillAfter', host), { childList: true });
+        return;
+      }
+      const M = PAGE.mc.word, spec = kind === 'read' ? PAGE.level.read(w) : null, opts = spec ? null : shuffle([w, ...M.distractors(w, mode)]);
+      renderChoice(host, {
+        head: '', promptHTML: spec ? spec.prompt : M.prompt(w, mode),
+        options: spec ? spec.options : opts.map(o => Object.assign(M.option(o, mode), { correct: o.id === w.id })),
+        onAnswer: (ok, n) => { record(w, 'mc', ok, 'learned', { cf: ok || !opts ? '' : opts[n].id }); done(w, ok); },
+        afterHTML: () => spec ? spec.after : M.after(w)
+      }, go);
+      if (!spec && M.speak) M.speak(w, mode);
+    };
+    step();
+  }
+};
+const meanPlainLv = w => LANG === 'en' && w.en ? w.en : w.zh;
+// 還沒開放第二級時，第二級的字不拿來當選項、例句和練習（自己從搜尋加進來的除外）
+const lvWords = () => Level.open() ? WORDS : WORDS.filter(w => w.lvn !== 2 || getRec(w.id).s !== 'new');
 // ================= 線上查字典（n5src/shared/dict.js） =================
 // 給「我的單字」表單和點字查詢用：查英文解釋（英文版 Wiktionary 的 REST API，依語言分好）和中文意思。
 // 中文意思依序找：① 中文版維基詞典（人寫的，最準）② AI 翻譯（自己的 Cloudflare Worker，見 repo 的 dict-worker/；
@@ -6850,11 +7285,12 @@ syncMine();
 applyTheme();
 renderGoal();
 Voice.init();
+Level.paint();
 showTab(UI.tab);
 Cloud.init();
 Tour.auto();
 Pop.start();
-window.ITApp = { otherWordOf, showTab, Tour, Pop, openWord, openToken, getRec, record, touch, S: () => S, UI, SET, WORDS };
+window.ITApp = { otherWordOf, showTab, Tour, Pop, openWord, openToken, Level, getRec, record, touch, S: () => S, UI, SET, WORDS };
 })();
 
 </script>

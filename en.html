@@ -831,6 +831,29 @@ rt .sy.on{box-shadow:0 2px 0 var(--pri)}
 details.lst .set-more:not([open])>summary::after{transform:rotate(45deg)}
 details.lst .set-more>summary{padding:0}
 
+/* ===== 分級和升級測驗（shared/level.js） ===== */
+.lv-card{display:flex;flex-direction:column;gap:12px}
+#examq{display:flex;flex-direction:column;gap:12px}
+.lv-card .meta,.lv-card .btnrow{margin:0}
+.lv-row{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;gap:10px}
+.lv-row b{font-size:17px}
+.lv-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.lv-bar i{display:block;height:100%;border-radius:99px;background:var(--pri)}
+.lv-n{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lv-row.lock b{color:var(--muted)}
+.lv-list{display:flex;flex-direction:column}
+.lv-list>*{display:flex;align-items:baseline;gap:12px;min-height:44px;padding:10px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);text-align:left;font-size:15px}
+.lv-list b{flex:none;max-width:55%;font-size:17px;font-weight:600}
+.lv-list span{flex:1;min-width:0;color:var(--muted)}
+.exam-top{display:flex;align-items:center;gap:12px}
+.exam-top b{font-size:18px}
+.exam-top span{flex:1;color:var(--muted);font-variant-numeric:tabular-nums}
+.exam-top .btn{min-height:44px;flex:none}
+.exam #fillHintBtn,.exam #fillHint{display:none}
+.exam-result{gap:12px}
+.exam-result h2{margin:0;font-size:20px}
+.exam-result small{font-size:.5em;font-weight:600;color:var(--muted)}
+
 /* 語言頁（義大利文、西班牙文、德文、俄文…）：沿用日文 App 的樣式（建置時從 ../index.html 抽出），這裡只補語言頁需要的部分 */
 :root{--font-ja:var(--font-ui);--font-kana:var(--font-ui)}
 [lang="it"],[lang="es"],[lang="de"],[lang="ru"],[lang="en"]{font-family:var(--font-ui)}
@@ -1045,7 +1068,7 @@ body.hide-gen .sent{line-height:1.75}
 </style>
 </head><body>
 <header class="top"><div class="wrap">
-  <div class="brand"><b>Aa</b><span class="full">英文 </span>B2</div>
+  <div class="brand"><b>Aa</b><span class="full">英文 </span><span class="lvl">B2</span></div>
   <div class="goal"><div class="goal-row"><span id="goalText" aria-live="polite"><span class="gpre">今日 </span>0/20<span class="gunit"> 題</span></span><button class="streak" id="streakBtn" aria-label="連勝"></button></div><div class="bar"><i id="goalBar"></i></div></div>
   <button class="iconbtn furibtn" id="genBtn" aria-pressed="true" aria-label="名詞上的性別標示" title="名詞上的性別：開"></button>
   <button class="iconbtn" id="themeBtn" aria-label="外觀"></button>
@@ -1077,7 +1100,7 @@ body.hide-gen .sent{line-height:1.75}
 <script>
 /* 英文頁的設定 */
 window.LANGCFG = {
-  id: 'en', name: '英文', short: '英', level: 'B2', glyph: 'Aa', tts: 'en-US',
+  id: 'en', name: '英文', short: '英', level: 'B2', levels: ['B2', 'C1'], glyph: 'Aa', tts: 'en-US',
   tourIntro: '給已經有 B1 程度的人：學 B2 的單字、片語動詞、搭配和文法。用 30 秒認識每個分頁。',
   tourPron: '「字母」裡是 32 個音標，點一下可以聽發音、看例字；「規則」講重音、弱讀、-ed／-s 的唸法和連音，「練習」有聽音選拼字、看拼字選讀法。',
   tourFill: '英式拼法（colour、realise）也算對。',
@@ -2895,6 +2918,284 @@ write|寫
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
+/* 由 lv2.js 從 lv2.txt 產生，不要直接改 */
+(function (G) {
+  const L = G.EN || (G.EN = {});
+  L.W2 = [
+  ["albeit","conj","-","-","儘管；雖然","although","The plan was good, albeit expensive.","這計畫不錯，儘管很貴。","albeit"],
+  ["notwithstanding","prep","-","-","儘管","despite","Notwithstanding the rain, the event went on.","儘管下雨，活動還是繼續進行。","Notwithstanding"],
+  ["hence","adv","-","-","因此","for this reason","She was late; hence she missed the meeting.","她遲到了，因此錯過會議。","hence"],
+  ["whereby","conj","-","-","藉此；憑著…的","by which","It is a system whereby workers share the profit.","這是讓員工分享利潤的制度。","whereby"],
+  ["lest","conj","-","-","以免；唯恐","in order to prevent","He wrote it down lest he forget.","他寫下來以免忘記。","lest"],
+  ["nonetheless","adv","-","-","儘管如此","in spite of that","It was risky. Nonetheless, they tried.","那很冒險，儘管如此他們還是試了。","Nonetheless"],
+  ["conversely","adv","-","-","相反地","in an opposite way","Some people love cities; conversely, others prefer the country.","有些人愛城市，相反地，有些人偏好鄉下。","conversely"],
+  ["seemingly","adv","-","-","表面上；似乎","appearing to be something","It was a seemingly simple question.","這是個看似簡單的問題。","seemingly"],
+  ["allegedly","adv","-","-","據說；據稱","said to be true but not proved","He allegedly stole the money.","據稱他偷了錢。","allegedly"],
+  ["arguably","adv","-","-","可以說","used when an opinion can be supported","She is arguably the best singer of her generation.","她可以說是她那一代最好的歌手。","arguably"],
+  ["predominantly","adv","-","-","主要地","mostly","The audience was predominantly young.","觀眾以年輕人為主。","predominantly"],
+  ["substantially","adv","-","-","大幅地","to a large degree","Prices have substantially increased.","價格大幅上漲。","substantially"],
+  ["marginally","adv","-","-","稍微地","slightly","The new model is marginally faster.","新款稍微快一點。","marginally"],
+  ["inherently","adv","-","-","本質上","as a basic part of something","Climbing is inherently dangerous.","攀岩本質上就很危險。","inherently"],
+  ["invariably","adv","-","-","總是；一律","always","He is invariably late.","他總是遲到。","invariably"],
+  ["simultaneously","adv","-","-","同時地","at the same time","Two phones rang simultaneously.","兩支電話同時響起。","simultaneously"],
+  ["deliberately","adv","-","-","故意地","on purpose","She deliberately ignored me.","她故意不理我。","deliberately"],
+  ["inadvertently","adv","-","-","不小心地","without meaning to","I inadvertently deleted the file.","我不小心刪了檔案。","inadvertently"],
+  ["reluctantly","adv","-","-","勉強地","without wanting to","He reluctantly agreed.","他勉強同意了。","reluctantly"],
+  ["thoroughly","adv","-","-","徹底地","completely and carefully","Wash your hands thoroughly.","把手徹底洗乾淨。","thoroughly"],
+  ["swiftly","adv","-","-","迅速地","quickly","The police acted swiftly.","警察迅速行動。","swiftly"],
+  ["subtly","adv","-","-","微妙地","in a way that is hard to notice","The color has subtly changed.","顏色起了微妙的變化。","subtly"],
+  ["ultimately","adv","-","-","最終","in the end","Ultimately, the choice is yours.","最終，選擇權在你。","Ultimately"],
+  ["presumably","adv","-","-","想必；大概","used for something you think is true","Presumably, he missed the train.","他想必沒搭上火車。","Presumably"],
+  ["supposedly","adv","-","-","據說","as people say","The house is supposedly very old.","這棟房子據說很老。","supposedly"],
+  ["ambiguity","n","-","pl=ambiguities","模稜兩可","when something has more than one meaning","There is some ambiguity in the contract.","合約裡有些模糊的地方。","ambiguity"],
+  ["analogy","n","-","pl=analogies","類比；比喻","a comparison between two similar things","The teacher used an analogy to explain it.","老師用比喻來解釋。","analogy"],
+  ["assumption","n","-","-","假設；假定","something you believe without proof","That is a dangerous assumption.","那是很危險的假設。","assumption"],
+  ["asset","n","-","-","資產；優勢","a useful or valuable thing or person","Her patience is a great asset.","她的耐心是很大的優勢。","asset"],
+  ["awareness","n","-","unc","意識；認知","knowledge that something exists","We need to raise public awareness.","我們需要提高大眾的意識。","awareness"],
+  ["backlash","n","-","-","反彈；強烈反對","a strong negative reaction","The new law caused a backlash.","新法律引起反彈。","backlash"],
+  ["bias","n","-","pl=biases","偏見；偏頗","an unfair preference","The report shows a clear bias.","這份報告有明顯的偏頗。","bias"],
+  ["breakthrough","n","-","-","突破","an important new discovery","It was a breakthrough in cancer research.","這是癌症研究的突破。","breakthrough"],
+  ["burden","n","-","-","負擔","a difficult responsibility","I do not want to be a burden.","我不想成為負擔。","burden"],
+  ["catalyst","n","-","-","催化劑；促因","something that causes change","The speech was a catalyst for change.","那場演講促成了改變。","catalyst"],
+  ["clash","n","-","pl=clashes","衝突","a fight or strong disagreement","There was a clash between two groups.","兩個團體發生衝突。","clash"],
+  ["commitment","n","-","-","承諾；投入","a promise to do something","Learning music takes commitment.","學音樂需要投入。","commitment"],
+  ["compromise","n","-","-","妥協","an agreement where both sides give up something","They finally reached a compromise.","他們終於達成妥協。","compromise"],
+  ["consensus","n","-","unc","共識","general agreement","There is no consensus on this issue.","這個議題沒有共識。","consensus"],
+  ["constraint","n","-","-","限制","something that limits you","Time is our biggest constraint.","時間是我們最大的限制。","constraint"],
+  ["controversy","n","-","pl=controversies","爭議","public disagreement","The film caused a lot of controversy.","這部電影引起很多爭議。","controversy"],
+  ["criterion","n","-","pl=criteria","標準；準則","a standard used to judge something","Price is not the only criterion.","價格不是唯一的標準。","criterion"],
+  ["dedication","n","-","unc","奉獻；投入","hard work because you care","Thank you for your dedication.","謝謝你的付出。","dedication"],
+  ["deficit","n","-","-","赤字；不足","an amount that is too small","The country has a huge deficit.","這個國家有巨額赤字。","deficit"],
+  ["dilemma","n","-","-","兩難","a difficult choice between two things","I am facing a dilemma.","我正面臨兩難。","dilemma"],
+  ["discrepancy","n","-","pl=discrepancies","不一致；差異","a difference that should not exist","There is a discrepancy between the two figures.","這兩個數字不一致。","discrepancy"],
+  ["disruption","n","-","-","中斷；干擾","when something is stopped from working normally","The strike caused disruption.","罷工造成混亂。","disruption"],
+  ["diversity","n","-","unc","多樣性","a range of different people or things","The city is proud of its diversity.","這座城市以多元為傲。","diversity"],
+  ["drawback","n","-","-","缺點","a disadvantage","The only drawback is the price.","唯一的缺點是價格。","drawback"],
+  ["endeavor","n","-","-","努力；嘗試","a serious attempt","Good luck in your new endeavor.","祝你的新事業順利。","endeavor"],
+  ["essence","n","-","unc","本質；精髓","the most important part of something","Trust is the essence of friendship.","信任是友誼的本質。","essence"],
+  ["flaw","n","-","-","瑕疵；缺陷","a fault","There is a flaw in your argument.","你的論點有個漏洞。","flaw"],
+  ["framework","n","-","-","架構；框架","a basic structure of ideas","We need a legal framework.","我們需要法律架構。","framework"],
+  ["glimpse","n","-","-","一瞥","a very short look","I caught a glimpse of the singer.","我瞥見了那位歌手。","glimpse"],
+  ["grievance","n","-","-","不滿；委屈","a complaint about unfair treatment","Workers can report a grievance.","員工可以申訴不滿。","grievance"],
+  ["hindsight","n","-","unc","事後的領悟","understanding something after it happens","In hindsight, it was a mistake.","事後看來，那是個錯誤。","hindsight"],
+  ["hurdle","n","-","-","障礙","a problem you must get over","Money is the first hurdle.","錢是第一道障礙。","hurdle"],
+  ["implication","n","-","-","可能的影響；含意","a possible result; something suggested","Think about the implications of your choice.","想想你的選擇會帶來什麼影響。","implications"],
+  ["incentive","n","-","-","誘因；獎勵","something that encourages you","Lower prices are an incentive to buy.","低價是購買的誘因。","incentive"],
+  ["insight","n","-","-","洞察；見解","a deep understanding","The book gives us an insight into his life.","這本書讓我們深入了解他的人生。","insight"],
+  ["integrity","n","-","unc","正直；完整","being honest with strong principles","She is a leader of great integrity.","她是非常正直的領導者。","integrity"],
+  ["legacy","n","-","pl=legacies","遺產；影響","something left by someone from the past","His music is his legacy.","他的音樂是他留下的遺產。","legacy"],
+  ["leverage","n","-","unc","影響力；籌碼","power to influence people","We have no leverage in this deal.","我們在這筆交易中沒有籌碼。","leverage"],
+  ["likelihood","n","-","unc","可能性","how probable something is","There is little likelihood of rain.","下雨的可能性很低。","likelihood"],
+  ["loophole","n","-","-","（法律）漏洞","a small mistake in a law that lets people avoid it","Companies use loopholes to pay less tax.","公司利用漏洞少繳稅。","loopholes"],
+  ["mindset","n","-","-","心態","a way of thinking","You need a positive mindset.","你需要正向的心態。","mindset"],
+  ["momentum","n","-","unc","動力；氣勢","the force that keeps something moving","The campaign is gaining momentum.","這場活動的聲勢正在上升。","momentum"],
+  ["nuance","n","-","-","細微差別","a small difference in meaning","A good translator understands every nuance.","好的譯者了解每個細微差別。","nuance"],
+  ["obstacle","n","-","-","障礙","something that blocks your way","Fear is the biggest obstacle.","恐懼是最大的障礙。","obstacle"],
+  ["outcome","n","-","-","結果","the final result","Nobody could predict the outcome.","沒有人能預測結果。","outcome"],
+  ["paradox","n","-","pl=paradoxes","矛盾；悖論","something that seems impossible but is true","It is a paradox that we work more but earn less.","我們工作更多卻賺更少，這很矛盾。","paradox"],
+  ["perception","n","-","-","看法；知覺","the way you see something","Public perception of the company has changed.","大眾對這家公司的看法變了。","perception"],
+  ["perseverance","n","-","unc","毅力","continuing even when it is hard","Success takes perseverance.","成功需要毅力。","perseverance"],
+  ["phenomenon","n","-","pl=phenomena","現象","something that happens and can be seen","Rain is a natural phenomenon.","下雨是自然現象。","phenomenon"],
+  ["pitfall","n","-","-","陷阱；隱患","a hidden problem","Avoid the common pitfalls.","避開常見的陷阱。","pitfalls"],
+  ["precedent","n","-","-","先例","something that happened before and is an example","This decision sets a precedent.","這個決定開了先例。","precedent"],
+  ["prejudice","n","-","-","偏見","an unfair opinion","We must fight prejudice.","我們必須對抗偏見。","prejudice"],
+  ["premise","n","-","-","前提","an idea that an argument is based on","The premise of the book is simple.","這本書的前提很簡單。","premise"],
+  ["prospect","n","-","-","前景；可能性","a chance for the future","The job has good prospects.","這份工作前景不錯。","prospects"],
+  ["rationale","n","-","-","理由；根據","the reasons for a decision","What is the rationale behind this policy?","這項政策背後的理由是什麼？","rationale"],
+  ["remedy","n","-","pl=remedies","補救；療法","a way to cure or fix something","There is no quick remedy for poverty.","貧窮沒有速效的解方。","remedy"],
+  ["resilience","n","-","unc","韌性；復原力","the ability to recover","Children often show great resilience.","孩子們常展現很強的韌性。","resilience"],
+  ["scrutiny","n","-","unc","仔細審查","careful examination","The company is under public scrutiny.","這家公司正受到大眾檢視。","scrutiny"],
+  ["setback","n","-","-","挫折","a problem that delays progress","The injury was a major setback.","那次受傷是重大挫折。","setback"],
+  ["shift","n","-","-","轉變；輪班","a change; a period of work","There has been a shift in public opinion.","民意有了轉變。","shift"],
+  ["stance","n","-","-","立場","a public opinion or position","What is your stance on this issue?","你對這個議題的立場是什麼？","stance"],
+  ["stereotype","n","-","-","刻板印象","a fixed idea about a group","The film avoids stereotypes.","這部電影避開刻板印象。","stereotypes"],
+  ["threshold","n","-","-","門檻；界限","the level at which something starts","He has a high pain threshold.","他很能忍痛。","threshold"],
+  ["pain","n","-","-","疼痛","the feeling when your body hurts","She felt a sharp pain in her leg.","她感到腿上一陣劇痛。","pain"],
+  ["trait","n","-","-","特質","a quality of someone's character","Patience is a useful trait.","耐心是有用的特質。","trait"],
+  ["transition","n","-","-","過渡；轉變","a change from one state to another","The transition to college was hard.","升上大學的過渡期很辛苦。","transition"],
+  ["turmoil","n","-","unc","動盪；混亂","a state of confusion","The country is in political turmoil.","這個國家正處於政治動盪。","turmoil"],
+  ["undertaking","n","-","-","艱鉅的工作；事業","a big or difficult job","Building a bridge is a huge undertaking.","蓋橋是浩大的工程。","undertaking"],
+  ["vicinity","n","-","unc","附近","the area near a place","There are no shops in the vicinity.","附近沒有商店。","vicinity"],
+  ["well-being","n","-","unc","幸福；健康","the state of being healthy and happy","Sleep is important for your well-being.","睡眠對身心健康很重要。","well-being"],
+  ["abandon","v","-","-","拋棄；放棄","to leave forever","They had to abandon the car.","他們不得不棄車。","abandon"],
+  ["accelerate","v","-","-","加速","to go faster","The car began to accelerate.","車子開始加速。","accelerate"],
+  ["accumulate","v","-","-","累積","to get more over time","Dust accumulates quickly.","灰塵累積得很快。","accumulates"],
+  ["dust","n","-","unc","灰塵","very small dry pieces of dirt","The books were covered in dust.","書上蓋滿灰塵。","dust"],
+  ["advocate","v","-","-","提倡","to publicly support","She advocates equal rights.","她提倡平等權利。","advocates"],
+  ["alleviate","v","-","-","減輕；緩解","to make less severe","This medicine will alleviate the pain.","這種藥會減輕疼痛。","alleviate"],
+  ["allocate","v","-","-","分配","to give for a purpose","We allocated more money to research.","我們分配更多錢給研究。","allocated"],
+  ["anticipate","v","-","-","預期","to expect","We do not anticipate any problems.","我們不預期會有問題。","anticipate"],
+  ["assert","v","-","-","堅稱；主張","to say firmly","He asserted that he was innocent.","他堅稱自己是無辜的。","asserted"],
+  ["innocent","adj","-","more","無辜的","not guilty","The jury found her innocent.","陪審團認定她無罪。","innocent"],
+  ["jury","n","-","pl=juries","陪審團","a group that decides in a court","The jury could not agree.","陪審團無法達成一致。","jury"],
+  ["assess","v","-","-","評估","to judge the quality or amount","We need to assess the damage.","我們需要評估損害。","assess"],
+  ["attain","v","-","-","達到；獲得","to succeed in getting","She attained her goal.","她達成了目標。","attained"],
+  ["attribute","v","-","-","歸因於","to say something is caused by","He attributes his success to hard work.","他把成功歸功於努力。","attributes"],
+  ["bolster","v","-","-","增強","to make stronger","The win will bolster their confidence.","這場勝利會增強他們的信心。","bolster"],
+  ["coincide","v","-","-","同時發生；一致","to happen at the same time","My birthday coincides with the holiday.","我的生日剛好碰上假日。","coincides"],
+  ["collaborate","v","-","-","合作","to work together","The two artists collaborated on a song.","兩位藝術家合作了一首歌。","collaborated"],
+  ["compel","v","-","dbl","迫使","to force","The law compels them to pay.","法律迫使他們付錢。","compels"],
+  ["compensate","v","-","-","補償","to pay for loss","Nothing can compensate for lost time.","沒有什麼能補償失去的時間。","compensate"],
+  ["comply","v","-","-","遵守","to obey a rule","All drivers must comply with the law.","所有駕駛都必須守法。","comply"],
+  ["conceal","v","-","-","隱藏","to hide","He could not conceal his anger.","他藏不住怒氣。","conceal"],
+  ["condemn","v","-","-","譴責","to say something is very bad","The leader condemned the attack.","那位領導人譴責這起攻擊。","condemned"],
+  ["confront","v","-","-","面對；對質","to face a problem or person","You must confront your fears.","你必須面對恐懼。","confront"],
+  ["constitute","v","-","-","構成","to be or form something","Women constitute half of the team.","女性占團隊的一半。","constitute"],
+  ["contradict","v","-","-","與…矛盾；反駁","to say the opposite","The two reports contradict each other.","這兩份報告互相矛盾。","contradict"],
+  ["cultivate","v","-","-","培養；耕種","to develop; to grow","Try to cultivate good habits.","試著培養好習慣。","cultivate"],
+  ["curb","v","-","-","抑制","to control or limit","The city wants to curb pollution.","這座城市想抑制污染。","curb"],
+  ["depict","v","-","-","描繪","to show in words or pictures","The painting depicts a village.","這幅畫描繪一座村莊。","depicts"],
+  ["derive","v","-","-","源自；得到","to come from","Many English words derive from French.","許多英文字源自法文。","derive"],
+  ["deteriorate","v","-","-","惡化","to become worse","His health is deteriorating.","他的健康正在惡化。","deteriorating"],
+  ["devote","v","-","-","奉獻；投入","to give time to something","She devoted her life to science.","她把一生奉獻給科學。","devoted"],
+  ["diminish","v","-","-","減少；減弱","to become smaller","The pain will slowly diminish.","疼痛會慢慢減輕。","diminish"],
+  ["discard","v","-","-","丟棄","to throw away","Please discard old food.","請丟掉舊的食物。","discard"],
+  ["disclose","v","-","-","透露","to make known","He refused to disclose the price.","他拒絕透露價格。","disclose"],
+  ["dismiss","v","-","-","不予理會；解雇","to refuse to consider; to fire","They dismissed my idea.","他們不理會我的想法。","dismissed"],
+  ["disregard","v","-","-","無視","to ignore","Please disregard my last email.","請忽略我上一封信。","disregard"],
+  ["elaborate","v","-","-","詳細說明","to give more details","Could you elaborate on that?","你可以詳細說明嗎？","elaborate"],
+  ["eliminate","v","-","-","消除；淘汰","to remove completely","We cannot eliminate all risk.","我們無法消除所有風險。","eliminate"],
+  ["embrace","v","-","-","擁抱；欣然接受","to accept gladly","We should embrace change.","我們應該擁抱改變。","embrace"],
+  ["emerge","v","-","-","出現；浮現","to appear","New problems emerged.","新的問題出現了。","emerged"],
+  ["emphasize","v","-","-","強調","to show that something is important","The teacher emphasized the last point.","老師強調最後一點。","emphasized"],
+  ["endorse","v","-","-","背書；公開支持","to publicly approve","A famous actor endorsed the product.","一位知名演員替這產品代言。","endorsed"],
+  ["endure","v","-","-","忍受；持續","to suffer something patiently","They endured a long winter.","他們熬過漫長的冬天。","endured"],
+  ["enforce","v","-","-","執行（法律）","to make people obey","The police enforce the law.","警察執法。","enforce"],
+  ["enhance","v","-","-","提升；增強","to make better","Music can enhance your mood.","音樂可以提升心情。","enhance"],
+  ["evoke","v","-","-","喚起","to bring a feeling to mind","The song evokes childhood memories.","這首歌喚起童年回憶。","evokes"],
+  ["exacerbate","v","-","-","使惡化","to make worse","Stress can exacerbate the disease.","壓力會讓病情惡化。","exacerbate"],
+  ["exceed","v","-","-","超過","to be more than","Do not exceed the speed limit.","不要超過速限。","exceed"],
+  ["exploit","v","-","-","剝削；利用","to use unfairly","Some companies exploit their workers.","有些公司剝削員工。","exploit"],
+  ["facilitate","v","-","-","促進；使便利","to make easier","Technology facilitates communication.","科技讓溝通更容易。","facilitates"],
+  ["communication","n","-","-","溝通；通訊","sharing information","Good communication is the key.","良好的溝通是關鍵。","communication"],
+  ["fluctuate","v","-","-","波動","to keep changing","Prices fluctuate every day.","價格每天波動。","fluctuate"],
+  ["foster","v","-","-","培養；促進","to help develop","Teachers should foster creativity.","老師應該培養創意。","foster"],
+  ["creativity","n","-","unc","創意","the ability to make new ideas","The job requires creativity.","這份工作需要創意。","creativity"],
+  ["hinder","v","-","-","阻礙","to make difficult","Bad weather hindered the search.","壞天氣阻礙了搜索。","hindered"],
+  ["impose","v","-","-","強加；徵收","to force on someone","The government imposed a new tax.","政府開徵新稅。","imposed"],
+  ["infer","v","-","dbl","推斷","to decide from facts","What can we infer from this?","我們能從中推斷出什麼？","infer"],
+  ["initiate","v","-","-","發起","to start","She initiated the project.","她發起了這個專案。","initiated"],
+  ["mitigate","v","-","-","減輕；緩和","to make less harmful","Trees help mitigate climate change.","樹木有助減緩氣候變遷。","mitigate"],
+  ["negotiate","v","-","-","談判；協商","to discuss to reach agreement","They are negotiating a new contract.","他們正在協商新合約。","negotiating"],
+  ["neglect","v","-","-","忽略；疏於照顧","to not give enough care","Do not neglect your health.","不要忽略健康。","neglect"],
+  ["outweigh","v","-","-","比…更重要","to be more important than","The benefits outweigh the risks.","好處大於風險。","outweigh"],
+  ["overlook","v","-","-","忽略；俯瞰","to not notice; to look down on","It is easy to overlook small mistakes.","小錯誤很容易被忽略。","overlook"],
+  ["perceive","v","-","-","察覺；認為","to notice or see in a certain way","How do others perceive you?","別人怎麼看你？","perceive"],
+  ["persist","v","-","-","堅持；持續","to continue","If the pain persists, see a doctor.","如果疼痛持續，請看醫生。","persists"],
+  ["postpone","v","-","-","延後","to move to a later time","The concert was postponed.","音樂會延期了。","postponed"],
+  ["prevail","v","-","-","獲勝；盛行","to win in the end; to be common","In the end, truth will prevail.","最終真相會勝出。","prevail"],
+  ["truth","n","-","-","真相","what is true","Please tell me the truth.","請告訴我真相。","truth"],
+  ["provoke","v","-","-","激怒；引起","to cause a reaction","His words provoked anger.","他的話激起了怒氣。","provoked"],
+  ["pursue","v","-","ing=pursuing","追求","to try to achieve","She wants to pursue a career in music.","她想追求音樂事業。","pursue"],
+  ["refrain","v","-","-","克制；避免","to stop yourself from doing","Please refrain from smoking.","請勿吸菸。","refrain"],
+  ["reinforce","v","-","-","加強","to make stronger","Practice reinforces what you learn.","練習會鞏固你學到的東西。","reinforces"],
+  ["relinquish","v","-","-","放棄；交出","to give up power or control","He refused to relinquish control.","他拒絕交出控制權。","relinquish"],
+  ["resolve","v","-","-","解決；下定決心","to find a solution","We must resolve this issue today.","我們今天必須解決這個問題。","resolve"],
+  ["restrain","v","-","-","抑制；阻止","to hold back","I could not restrain my tears.","我忍不住眼淚。","restrain"],
+  ["resume","v","-","-","繼續；恢復","to start again","The meeting will resume at two.","會議兩點繼續。","resume"],
+  ["retain","v","-","-","保留","to keep","The city retains its old charm.","這座城市保留了舊日的魅力。","retains"],
+  ["charm","n","-","-","魅力","a pleasing quality","He won her with his charm.","他用魅力贏得她的心。","charm"],
+  ["scrutinize","v","-","-","仔細檢查","to examine carefully","They scrutinized every page.","他們仔細檢查每一頁。","scrutinized"],
+  ["stem","v","-","dbl","源於（from）","to come from as a cause","Many problems stem from fear.","許多問題源於恐懼。","stem"],
+  ["stimulate","v","-","-","刺激","to make active","Coffee stimulates the brain.","咖啡會刺激大腦。","stimulates"],
+  ["strive","v","-","past=strove;pp=striven","努力；奮鬥","to try very hard","We strive to improve.","我們努力求進步。","strive"],
+  ["surpass","v","-","-","超越","to do better than","The result surpassed our expectations.","結果超出我們的預期。","surpassed"],
+  ["expectation","n","-","-","期望","a belief about what will happen","The film met my expectations.","這部電影符合我的期望。","expectations"],
+  ["tackle","v","-","-","著手處理","to deal with a problem","We need to tackle poverty.","我們需要著手解決貧窮。","tackle"],
+  ["undergo","v","-","past=underwent;pp=undergone","經歷；接受","to experience something difficult","He underwent treatment last year.","他去年接受了治療。","underwent"],
+  ["undermine","v","-","-","削弱；暗中破壞","to make weaker","Lies undermine trust.","謊言會削弱信任。","undermine"],
+  ["uphold","v","-","past=upheld;pp=upheld","維護；支持","to support a law or principle","The judge upheld the decision.","法官維持原判。","upheld"],
+  ["withhold","v","-","past=withheld;pp=withheld","保留；不給","to refuse to give","He withheld important information.","他隱瞞了重要資訊。","withheld"],
+  ["withstand","v","-","past=withstood;pp=withstood","承受；抵擋","to stay strong against","The building can withstand strong winds.","這棟建築能承受強風。","withstand"],
+  ["yield","v","-","-","產生；屈服","to produce; to give in","The research yielded new evidence.","這項研究得出新證據。","yielded"],
+  ["back out","v-ph","-","-","退出；反悔","to decide not to do something","He backed out at the last minute.","他在最後一刻退出。","backed out"],
+  ["boil down to","v-ph","-","-","歸結為","to be mainly about","It all boils down to money.","這一切歸結起來就是錢。","boils down to"],
+  ["bring about","v-ph","-","past=brought;pp=brought","導致；帶來","to cause","The internet brought about huge changes.","網路帶來巨大改變。","brought about"],
+  ["brush up on","v-ph","-","-","複習；溫習","to improve skills you have","I need to brush up on my French.","我需要複習法文。","brush up on"],
+  ["come down to","v-ph","-","past=came;pp=come","取決於；歸結為","to depend mainly on","It comes down to trust.","這取決於信任。","comes down to"],
+  ["crack down on","v-ph","-","-","嚴厲打擊","to act strictly against","Police cracked down on crime.","警方嚴厲打擊犯罪。","cracked down on"],
+  ["do away with","v-ph","-","past=did;pp=done","廢除","to get rid of","They want to do away with the old rule.","他們想廢除舊規定。","do away with"],
+  ["draw on","v-ph","-","past=drew;pp=drawn","利用；借助","to use knowledge or experience","She drew on her experience.","她運用了自己的經驗。","drew on"],
+  ["fall through","v-ph","-","past=fell;pp=fallen","落空；告吹","to fail to happen","Our plans fell through.","我們的計畫告吹了。","fell through"],
+  ["gloss over","v-ph","-","-","輕描淡寫帶過","to avoid talking about a problem","The report glosses over the problems.","這份報告對問題輕描淡寫。","glosses over"],
+  ["iron out","v-ph","-","-","解決（小問題）","to solve small problems","We need to iron out a few details.","我們需要解決幾個細節。","iron out"],
+  ["detail","n","-","-","細節","a small piece of information","She remembers every detail.","她記得每個細節。","detail"],
+  ["live up to","v-ph","-","-","不辜負；符合","to be as good as expected","The film did not live up to my expectations.","這部電影不如我的期望。","live up to"],
+  ["opt for","v-ph","-","-","選擇","to choose","Most people opt for the cheaper one.","大多數人選比較便宜的。","opt for"],
+  ["phase out","v-ph","-","-","逐步淘汰","to slowly stop using","The city will phase out old buses.","這座城市會逐步淘汰舊公車。","phase out"],
+  ["rule out","v-ph","-","-","排除","to decide something is not possible","The doctor ruled out cancer.","醫生排除了癌症。","ruled out"],
+  ["cancer","n","-","-","癌症","a serious disease","She survived cancer.","她戰勝了癌症。","cancer"],
+  ["shed light on","expr","-","-","闡明；讓人了解","to make clearer","The study may shed light on the cause.","這項研究可能闡明原因。","shed light on"],
+  ["tap into","v-ph","-","-","善用；開發","to use a supply of something","We should tap into local knowledge.","我們應該善用在地知識。","tap into"],
+  ["weigh up","v-ph","-","-","權衡","to think about good and bad points","Weigh up your options first.","先權衡你的選項。","Weigh up"],
+  ["adamant","adj","-","more","堅決的","refusing to change your mind","He was adamant that he was right.","他堅稱自己是對的。","adamant"],
+  ["adverse","adj","-","more","不利的","bad or harmful","The drug has no adverse effects.","這種藥沒有不良作用。","adverse"],
+  ["ambiguous","adj","-","more","模稜兩可的","having more than one meaning","His answer was ambiguous.","他的回答模稜兩可。","ambiguous"],
+  ["apparent","adj","-","more","明顯的","easy to see","The reason soon became apparent.","原因很快就變得明顯。","apparent"],
+  ["arbitrary","adj","-","more","任意的；武斷的","not based on reason","The rule seems arbitrary.","這條規定似乎很武斷。","arbitrary"],
+  ["coherent","adj","-","more","有條理的；連貫的","clear and logical","He could not give a coherent answer.","他說不出有條理的答案。","coherent"],
+  ["compelling","adj","-","more","令人信服的；引人入勝的","very convincing or interesting","She made a compelling argument.","她提出令人信服的論點。","compelling"],
+  ["comprehensive","adj","-","more","全面的","including everything","We need a comprehensive plan.","我們需要全面的計畫。","comprehensive"],
+  ["concise","adj","-","more","簡潔的","short and clear","Keep your answer concise.","回答要簡潔。","concise"],
+  ["conspicuous","adj","-","more","顯眼的","easy to notice","His red hat was conspicuous.","他的紅帽子很顯眼。","conspicuous"],
+  ["contemporary","adj","-","nocmp","當代的","of the present time","I love contemporary art.","我喜歡當代藝術。","contemporary"],
+  ["credible","adj","-","more","可信的","able to be believed","His story is not credible.","他的說法不可信。","credible"],
+  ["cumbersome","adj","-","more","笨重的；麻煩的","large and hard to use","The process is slow and cumbersome.","這個流程又慢又麻煩。","cumbersome"],
+  ["daunting","adj","-","more","令人卻步的","making you feel less confident","Speaking in public can be daunting.","公開演講可能讓人卻步。","daunting"],
+  ["detrimental","adj","-","more","有害的","harmful","Smoking is detrimental to your health.","抽菸有害健康。","detrimental"],
+  ["diligent","adj","-","more","勤奮的","working hard and carefully","She is a diligent student.","她是勤奮的學生。","diligent"],
+  ["distinct","adj","-","more","截然不同的；清楚的","clearly different","The two words have distinct meanings.","這兩個字意思截然不同。","distinct"],
+  ["elusive","adj","-","more","難以捉摸的","hard to find or catch","Success remained elusive.","成功依然難以企及。","elusive"],
+  ["empirical","adj","-","nocmp","實證的","based on experiments","There is no empirical evidence.","沒有實證證據。","empirical"],
+  ["fragile","adj","-","more","脆弱的","easily broken","Be careful, it is fragile.","小心，這很脆弱。","fragile"],
+  ["futile","adj","-","more","徒勞的","having no chance of success","All our efforts were futile.","我們所有努力都是徒勞。","futile"],
+  ["imminent","adj","-","nocmp","即將發生的","about to happen","A storm is imminent.","暴風雨即將來臨。","imminent"],
+  ["impartial","adj","-","more","公正的","not supporting one side","A judge must be impartial.","法官必須公正。","impartial"],
+  ["imperative","adj","-","nocmp","極其重要的","extremely important","It is imperative that we act now.","我們現在必須行動。","imperative"],
+  ["inclined","adj","-","more","傾向於","likely to do something","I am inclined to agree with you.","我傾向同意你。","inclined"],
+  ["indispensable","adj","-","more","不可或缺的","too important to be without","My phone is indispensable.","我的手機不可或缺。","indispensable"],
+  ["intricate","adj","-","more","錯綜複雜的；精細的","having many small parts","The watch has an intricate design.","這支錶的設計很精細。","intricate"],
+  ["lucrative","adj","-","more","賺錢的","making a lot of money","It is a lucrative business.","這是門賺錢的生意。","lucrative"],
+  ["meticulous","adj","-","more","一絲不苟的","very careful about details","He is meticulous in his work.","他工作一絲不苟。","meticulous"],
+  ["mundane","adj","-","more","平凡乏味的","ordinary and boring","I am tired of mundane tasks.","我厭倦了乏味的工作。","mundane"],
+  ["notable","adj","-","more","值得注意的","important or interesting","The town is notable for its old church.","這座小鎮以古老的教堂聞名。","notable"],
+  ["obsolete","adj","-","nocmp","過時的","no longer used","This technology is now obsolete.","這項技術已經過時。","obsolete"],
+  ["pervasive","adj","-","more","無所不在的","present everywhere","The influence of social media is pervasive.","社群媒體的影響無所不在。","pervasive"],
+  ["plausible","adj","-","more","看似合理的","seeming to be true","That is a plausible explanation.","那是看似合理的解釋。","plausible"],
+  ["pragmatic","adj","-","more","務實的","practical","We need a pragmatic approach.","我們需要務實的做法。","pragmatic"],
+  ["prominent","adj","-","more","重要的；顯著的","important and well known","She is a prominent scientist.","她是傑出的科學家。","prominent"],
+  ["prone","adj","-","more","容易…的","likely to have something bad","He is prone to injury.","他很容易受傷。","prone"],
+  ["redundant","adj","-","nocmp","多餘的；被裁員的","not needed","This sentence is redundant.","這句話是多餘的。","redundant"],
+  ["reluctant","adj","-","more","不情願的","not wanting to do something","She was reluctant to speak.","她不願意開口。","reluctant"],
+  ["rigorous","adj","-","more","嚴格的；嚴謹的","very careful and strict","The test is rigorous.","這個測試很嚴格。","rigorous"],
+  ["robust","adj","-","more","強健的；穩固的","strong","The economy is robust.","經濟很穩健。","robust"],
+  ["scarce","adj","-","more","稀少的","not enough of something","Water is scarce in this area.","這個地區缺水。","scarce"],
+  ["sophisticated","adj","-","more","精密的；老練的","complex and advanced","It is a sophisticated device.","這是精密的裝置。","sophisticated"],
+  ["spontaneous","adj","-","more","自發的；即興的","not planned","It was a spontaneous decision.","那是即興的決定。","spontaneous"],
+  ["stagnant","adj","-","more","停滯的","not growing or moving","Wages have been stagnant.","薪資一直停滯。","stagnant"],
+  ["subsequent","adj","-","nocmp","隨後的","coming after","Subsequent tests showed nothing.","隨後的檢查沒有發現什麼。","Subsequent"],
+  ["subtle","adj","-","more","微妙的；細微的","not easy to notice","There is a subtle difference.","有細微的差別。","subtle"],
+  ["tangible","adj","-","more","具體的；可觸摸的","real and clear","We need tangible results.","我們需要具體的成果。","tangible"],
+  ["tedious","adj","-","more","冗長乏味的","long and boring","The work is tedious but necessary.","這工作很乏味但必要。","tedious"],
+  ["tentative","adj","-","more","暫定的","not certain yet","We have a tentative date.","我們有個暫定日期。","tentative"],
+  ["ubiquitous","adj","-","nocmp","無所不在的","found everywhere","Phones are now ubiquitous.","手機現在到處都是。","ubiquitous"],
+  ["unprecedented","adj","-","nocmp","史無前例的","never having happened before","It was an unprecedented success.","那是史無前例的成功。","unprecedented"],
+  ["viable","adj","-","more","可行的","able to work or succeed","Is there a viable option?","有可行的選項嗎？","viable"],
+  ["vulnerable","adj","-","more","脆弱的；易受傷害的","easily hurt","Old people are more vulnerable to heat.","老人比較容易受高溫影響。","vulnerable"],
+  ["at the expense of","expr","-","-","以…為代價","causing harm to something else","He worked at the expense of his health.","他犧牲健康工作。","at the expense of"],
+  ["by and large","expr","-","-","大體上","in general","By and large, the trip was a success.","大體上，這趟旅行很成功。","By and large"],
+  ["for the time being","expr","-","-","暫時","for now","You can stay here for the time being.","你可以暫時待在這裡。","for the time being"],
+  ["in the long run","expr","-","-","長遠來看","over a long time","It will save money in the long run.","長遠來看會省錢。","in the long run"],
+  ["in the wake of","expr","-","-","在…之後","after and because of","Laws changed in the wake of the disaster.","那場災難之後，法律改變了。","in the wake of"],
+  ["on the verge of","expr","-","-","瀕臨；即將","very close to","She was on the verge of tears.","她快哭出來了。","on the verge of"],
+  ["take for granted","expr","-","-","視為理所當然","to not value something enough","We take for granted the water we drink.","我們把喝的水視為理所當然。","take for granted"],
+  ["think outside the box","expr","-","-","跳脫框架思考","to think in a new way","The job needs people who think outside the box.","這份工作需要能跳脫框架思考的人。","think outside the box"]
+  ];
+  L.W = (L.W || []).concat(L.W2);
+  L.EXTRA_LOOKUP = Object.assign(L.EXTRA_LOOKUP || {}, {"event":["event","活動；事件"],"workers":["worker","員工；工人（複數）"],"profit":["profit","利潤"],"risky":["risky","冒險的"],"others":["other","其他人"],"singer":["singer","歌手"],"model":["model","型號；模型"],"acted":["act","行動（過去式）"],"act":["act","行動"],"choice":["choice","選擇"],"yours":["yours","你的（東西）"],"raise":["raise","提高"],"caused":["cause","引起（過去式）"],"speech":["speech","演講"],"groups":["group","團體（複數）"],"facing":["face","面臨（-ing 形）"],"luck":["luck","運氣"],"friendship":["friendship","友誼"],"tax":["tax","稅"],"translator":["translator","譯者"],"fight":["fight","對抗；打架"],"quick":["quick","快速的"],"sharp":["sharp","尖銳的；劇烈的"],"college":["college","大學"],"political":["political","政治的"],"equal":["equal","平等的"],"rights":["right","權利（複數）"],"holiday":["holiday","假日"],"artists":["artist","藝術家（複數）"],"song":["song","歌曲"],"drivers":["driver","駕駛（複數）"],"anger":["anger","怒氣"],"attack":["attack","攻擊"],"half":["half","一半"],"science":["science","科學"],"actor":["actor","演員"],"speed":["speed","速度"],"trees":["tree","樹（複數）"],"control":["control","控制"],"page":["page","頁"],"strong":["strong","強的"],"winds":["wind","風（複數）"],"drew":["draw","draw 的過去式（drew on＝運用了）"],"cheaper":["cheap","比較便宜的"],"drug":["drug","藥物"],"hat":["hat","帽子"],"art":["art","藝術"],"meanings":["meaning","意思（複數）"],"remained":["remain","仍然是（過去式）"],"careful":["careful","小心的"],"design":["design","設計"],"tasks":["task","工作；任務（複數）"],"church":["church","教堂"],"sentence":["sentence","句子"],"wages":["wage","薪資（複數）"],"date":["date","日期"],"heat":["heat","高溫；熱"]});
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* B2 文法點與變化規則（英文）
    每個文法點：id、title、tag（分類）、body（說明 HTML）、m（比對規則）、ex（額外例句）
    比對規則 m：{ re: 正規式字串（不分大小寫） } 或 { tok: 判斷函式名稱 } */
@@ -3932,13 +4233,14 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const POS_ZH = { n: '名詞', adj: '形容詞', adv: '副詞', prep: '介係詞', art: '冠詞', pron: '代名詞', conj: '連接詞', num: '數字', det: '限定詞', q: '疑問詞', expr: '常用語', 'v-are': '動詞 -are', 'v-ere': '動詞 -ere', 'v-ire': '動詞 -ire', 'v-isc': '動詞 -ire（-isc-）', 'v-irr': '不規則動詞', ...(LC.posZh || {}), my: '我的單字' };
 const isVerbPos = p => /^v/.test(p);
 const pgOf = p => isVerbPos(p) ? 'v' : (p === 'n' || p === 'adj' ? p : 'o');
+const LV2 = new Set(IT.W2 || []);   // 第二級的字（A2、C1；shared/level.js）
 const WORDS = IT.W.map(e => {
   const pos = e[1];
   const title = pos === 'n' ? IT.nounForms(e).sg : e[0];
-  return { id: LP + e[0] + '|' + pos, e, word: e[0], title, pos, pg: pgOf(pos), zh: e[4], en: e[5], sent: e[6], sentZh: e[7], ans: e[8], kind: 'w' };
+  return { id: LP + e[0] + '|' + pos, e, word: e[0], title, pos, pg: pgOf(pos), zh: e[4], en: e[5], sent: e[6], sentZh: e[7], ans: e[8], kind: 'w', lvn: LV2.has(e) ? 2 : 1 };
 });
 const WMAP = Object.fromEntries(WORDS.map(w => [w.id, w]));
-const ALL_IDS = WORDS.map(w => w.id);
+const ALL_IDS = WORDS.map(w => w.id).concat(LP + '@lv2');   // '@lv2'：升級測驗通過的紀錄
 const LOOK = IT.getLookup();
 const idOfEntry = e => LP + e[0] + '|' + e[1];
 // ---- 我的單字（自己新增的字）----
@@ -4064,7 +4366,7 @@ function record(w, mode, correct, source, opt) {
   const old = getRec(w.id), now = Date.now();
   const rec = applyAnswer(old, mode, correct, source, today(), now, opt);
   if (!rec.q && (rec.s === 'queued' || rec.s === 'learned')) rec.q = (old.s === 'queued' || old.s === 'learned') && old.t ? old.t : now;
-  S.items[w.id] = rec;
+  S.items[w.id] = rec; Level.tick(old.s, rec.s);
   // 單選不算進每日題數（只記錄對錯）；其他（填空、聽寫…）照常加一題
   if (mode !== 'mc') bumpDay(); else saveLocal();
   Usage.hit(LC.id, mode + 'A');   // 後台：作答次數
@@ -4605,6 +4907,7 @@ function openWord(id) {
   const w = WMAP[id]; if (!w) return;
   const r = getRec(id);
   const tags = [`<span class="st ${r.s}">${STATUS_TXT[r.s] || '未學'}</span>`];
+  if (w.lvn === 2) tags.push(`<span class="st">${Level.name(2)}</span>`);
   if (r.w && r.w.mc) tags.push(`<span class="st wr">單選${r.w.mc === 1 ? '錯題' : '錯題複習'}</span>`);
   if (r.w && r.w.fill) tags.push(`<span class="st wr">填空${r.w.fill === 1 ? '錯題' : '錯題複習'}</span>`);
   if (r.w && r.w.form) tags.push(`<span class="st wr">${CT('變化錯題', 'Form mistake')}</span>`);
@@ -4663,7 +4966,7 @@ function dueToday() {
 function wordPool(src) {
   const t = today();
   const f = {
-    new: w => getRec(w.id).s === 'new',
+    new: w => getRec(w.id).s === 'new' && (w.lvn !== 2 || Level.open()),
     learn: w => getRec(w.id).s === 'queued',
     queued: w => getRec(w.id).s === 'queued',
     learned: w => getRec(w.id).s === 'learned',
@@ -4677,7 +4980,8 @@ function wordPool(src) {
     excluded: w => getRec(w.id).s === 'excluded',
     mine: w => !!w.custom
   }[src];
-  return (src === 'new' ? ORDER : WORDS).filter(w => f(w));
+  if (src === 'new') return ORDER.filter(f).sort((a, b) => (a.lvn || 0) - (b.lvn || 0));   // 第一級的先出
+  return WORDS.filter(w => f(w));
 }
 const filtered = src => wordPool(src).filter(posOK);
 const srcPool = src => src === 'recent' ? wordPool('recent') : filtered(src);
@@ -4834,9 +5138,9 @@ function pickWordDistractors(target, qmode, n = 3) {
   const accept = w => { if (chosen.length >= n) return; if (chosen.some(c => c.title === w.title || sameMeaning(c.zh, w.zh) || sameMeaning(c.en, w.en))) return; chosen.push(w); };
   // 先放最多兩個容易搞混的（core.js 的 hardOptions），剩下的照舊隨機
   const mk = meaningKeys(target.zh);
-  hardOptions(target, WORDS, getRec, { forms: w => [IT.stripAccents(w.word).toLowerCase()], usable: w => ok(w) && !meaningOverlap(mk, meaningKeys(w.zh)) }).forEach(accept);
-  shuffle(WORDS.filter(w => w.pg === target.pg && ok(w))).forEach(accept);
-  if (chosen.length < n) shuffle(WORDS.filter(ok)).forEach(accept);
+  hardOptions(target, lvWords(), getRec, { forms: w => [IT.stripAccents(w.word).toLowerCase()], usable: w => ok(w) && !meaningOverlap(mk, meaningKeys(w.zh)) }).forEach(accept);
+  shuffle(lvWords().filter(w => w.pg === target.pg && ok(w))).forEach(accept);
+  if (chosen.length < n) shuffle(lvWords().filter(ok)).forEach(accept);
   return chosen;
 }
 
@@ -5681,7 +5985,7 @@ function gramIndex() {
   GIDX = {};
   for (const g of IT.GRAMMAR) {
     const out = (g.ex || []).map(x => ({ s: x[0], zh: x[1], r: IT.grammarMatch(g, x[0]) }));
-    for (const w of WORDS) { if (w.custom) continue; const r = IT.grammarMatch(g, w.sent); if (r.length) out.push({ s: w.sent, zh: w.sentZh, r, w }); }
+    for (const w of lvWords()) { if (w.custom) continue; const r = IT.grammarMatch(g, w.sent); if (r.length) out.push({ s: w.sent, zh: w.sentZh, r, w }); }
     const seen = new Set();
     GIDX[g.id] = out.filter(x => !seen.has(x.s) && seen.add(x.s)).sort((a, b) => (a.w ? 1 : 0) - (b.w ? 1 : 0) || a.s.length - b.s.length);
   }
@@ -5736,7 +6040,7 @@ function renderGram() {
   const back = () => { UI.gramSel = ''; saveUI(); renderGram(); window.scrollTo(0, 0); };
   const rule = IT.RULES.find(r => r.id === UI.gramSel);
   if (rule) {
-    const words = WORDS.filter(w => !w.custom && rule.filter(w.e));
+    const words = lvWords().filter(w => !w.custom && rule.filter(w.e));
     host.innerHTML = `<button class="gr-back" id="grBack">‹ 文法列表</button>
       <div class="card"><div class="gr-head"><h2>${esc(rule.title)}</h2><span class="lv">詞性變化規則</span></div><div class="gbody scroll-x">${rule.body}</div></div>
       <div class="card"><div class="gp-title">實際變化例子</div><div class="rc-list">${ruleDemo(rule)}</div></div>
@@ -5994,6 +6298,7 @@ const PAGE = {
     },
     more: w => `data-word="${esc(w.id)}"`
   },
+  level: { id: LP + '@lv2', names: LC.levels, mc: w => w.pos !== 'art', read: null },   // 分級（shared/level.js）
   pop: { key: LP + 'pop', mode: 'it2zh', rev: 'zh2it', readQ: () => null },   // 突擊測驗（shared/pop-quiz.js）
   voice: {
     GOOD: /natural|neural|premium|enhanced|online|google|siri/i,
@@ -6279,7 +6584,7 @@ function renderLib() {
   const P = PAGE.lib;
   const host = $('#tab-lib');
   const c = libCounts();
-  const pct = Math.round(c.learned / Math.max(1, c.total - c.excluded) * 100);
+  const pct = Level.pct(Level.stat(Level.cur())); Level.paint();
   const ents = [['fill', 'due', '到期複習', c.due], ['mc', 'mcWrong', '單選錯題', c.mcW], ['fill', 'fillWrong', '填空錯題', c.fillW], ['fill', 'formWrong', '變化錯題', PAGE.fill.formSrc ? c.form : 0], ['mc', 'mcReview', '單選錯題複習', c.mcR], ['fill', 'fillReview', '填空錯題複習', c.fillR]].filter(x => x[3] > 0);
   host.innerHTML = `<div id="authTop"></div>
     <div class="stats">
@@ -6287,6 +6592,7 @@ function renderLib() {
       <div class="stat"><b>${c.due}</b><span>今天到期</span></div>
       <div class="stat"><b>${c.queued}</b><span>待考</span></div>
     </div>
+    ${Level.html()}
     <div class="search"><input id="q" type="search" placeholder="${esc(P.searchPh)}" aria-label="搜尋單字" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(UI.libQ || '')}"></div>
     <div class="results" id="results"></div>
     ${PAGE.mine ? '<button class="btn quiet block" id="addMine">＋ 新增自己的單字</button>' : ''}
@@ -6373,6 +6679,7 @@ function renderLib() {
     h.onclick = () => { const on = !s.classList.contains('open'); on ? setOpen.add(i) : setOpen.delete(i); show(on); Sfx.tick(); };
     h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.onclick(); } };
   });
+  Level.bind(host);
   const lb = $('#listBox');
   lb.addEventListener('toggle', () => { if (lb.open) fillList(lb); });
   $$('[data-list]', lb).forEach(b => b.onclick = () => { libList = b.dataset.list; $$('[data-list]', lb).forEach(x => x.setAttribute('aria-pressed', String(x === b))); fillList(lb); });
@@ -6463,6 +6770,129 @@ function fillList(d) {
     const n = $(`[data-list="${key}"] .n`, d); if (n) n.textContent = lv ? wrongPool(lv, 'all').length : Math.max(0, +n.textContent - 1);
   });
 }
+// ================= 分級和升級測驗（日文頁和語言頁共用：n5src/shared/level.js） =================
+// build.js 會把這個檔複製進兩邊的頁面（見 lib-tab.js 開頭的說明）。2026-12-29 使用者要求。
+// 每個語言兩級（日文 N5→N4、義西德俄 A1→A2、英文 B2→C1）。單字的 w.lvn＝2 是第二級（資料在 <語言>/lv2.txt），自己新增的字不算級別。
+// 第一級的單字全部「已學會」→ 可以考升級測驗（30 題，答對 24 題通過）→ 第二級的字才會出現在「新字」。
+// 有沒有通過存成一筆學習紀錄 PAGE.level.id（s: 'learned'），所以會跟著 Google 同步、也在備份碼裡。
+// PAGE.level = { id, names: ['A1', 'A2'], speak(w) 看單字選意思時要不要念, mc(w) 可不可以出選擇題, read(w) 日文的讀音題（沒有就 null） }
+const LVT = (zh, en) => LANG === 'en' ? en : zh;
+const EXAM_N = 30, EXAM_PASS = 24;
+const Level = {
+  open() { return getRec(PAGE.level.id).s === 'learned'; },
+  cur() { return this.open() ? 2 : 1; },
+  name(n) { return PAGE.level.names[n - 1]; },
+  words(n) { return WORDS.filter(w => !w.custom && (w.lvn || 1) === n && getRec(w.id).s !== 'excluded'); },
+  stat(n) { const ws = this.words(n); return { total: ws.length, learned: ws.filter(w => getRec(w.id).s === 'learned').length }; },
+  ready() { const s = this.stat(1); return s.total > 0 && s.learned === s.total; },
+  // 百分比：還沒全部學會就不要四捨五入成 100%
+  pct(s) { return s.learned === s.total ? 100 : Math.min(99, Math.floor(s.learned / Math.max(1, s.total) * 100)); },
+  // 標題列的級別（A1 → A2）
+  paint() { const b = document.querySelector('.brand .lvl'); if (b) b.textContent = this.name(this.cur()); },
+  // record() 之後呼叫：剛好把第一級學完時提醒一次
+  tick(old, now) { if (now === 'learned' && old !== 'learned' && !this.open() && this.ready()) toast(LVT(`${this.name(1)} 單字全部學會了！到「單字庫」考升級測驗`, `All ${this.name(1)} words learned! Take the level test in Words`)); },
+  html() {
+    const open = this.open(), ready = this.ready();
+    const row = n => {
+      const s = this.stat(n), p = this.pct(s), lock = n === 2 && !open;
+      return `<div class="lv-row${lock ? ' lock' : ''}"><b>${this.name(n)}</b><span class="lv-bar" role="img" aria-label="${this.name(n)} ${p}%"><i style="width:${p}%"></i></span><span class="lv-n">${lock ? LVT('未開放', 'Locked') : `${s.learned}/${s.total}`}</span></div>`;
+    };
+    const a = this.name(1), b = this.name(2), left = this.stat(1);
+    const note = open ? '' : ready
+      ? LVT(`${a} 單字全部學會了。通過測驗就開放 ${b}。`, `You’ve learned every ${a} word. Pass the test to open ${b}.`)
+      : LVT(`再學會 ${left.total - left.learned} 個 ${a} 單字，就可以考 ${b} 升級測驗。`, `Learn ${left.total - left.learned} more ${a} words to take the ${b} test.`);
+    return `<div class="card lv-card">${row(1)}${row(2)}${note ? `<p class="meta">${note}</p>` : ''}
+      <div class="btnrow">${open ? '' : `<button class="btn ${ready ? 'solid' : 'quiet'}" id="lvExam"${ready ? '' : ' disabled'}>${LVT('升級測驗', 'Level test')}</button>`}<button class="btn quiet" id="lvPeek">${LVT(`看 ${b} 單字`, `See ${b} words`)}</button></div></div>`;
+  },
+  bind(host) {
+    const x = $('#lvExam', host), p = $('#lvPeek', host);
+    if (x) x.onclick = () => this.exam();
+    if (p) p.onclick = () => {
+      const ws = this.words(2);
+      Sheet.open(LVT(`${this.name(2)} 單字（${ws.length}）`, `${this.name(2)} words (${ws.length})`), `<div class="lv-list">${ws.map(w => `<button type="button" data-word="${esc(w.id)}"><b lang="${PAGE.mine.lang}">${esc(w.title || w.word)}</b><span>${esc(meanPlainLv(w))}</span></button>`).join('')}</div>`);
+    };
+  },
+  // 出題：看單字選意思 10、看意思選單字 8（日文其中 6 題換成讀音）、填空 12，單字都不重複
+  plan() {
+    const P = PAGE.level, all = shuffle(this.words(1)), used = new Set(), out = [];
+    const take = (n, ok, mk) => { for (const w of all) { if (n <= 0) break; if (used.has(w.id) || !ok(w)) continue; used.add(w.id); out.push(mk(w)); n--; } };
+    if (P.read) take(6, w => !!P.read(w), w => ({ kind: 'read', w }));
+    take(10, P.mc, w => ({ kind: 'mc', w, mode: PAGE.pop.mode }));
+    take(P.read ? 2 : 8, P.mc, w => ({ kind: 'mc', w, mode: PAGE.pop.rev }));
+    take(EXAM_N - out.length, () => true, w => ({ kind: 'fill', w }));
+    // 先選擇、後填空，各自打亂
+    return shuffle(out.filter(q => q.kind !== 'fill')).concat(shuffle(out.filter(q => q.kind === 'fill')));
+  },
+  exam() {
+    if (Pop.active || !this.ready()) return;
+    const qs = this.plan(), a = this.name(1), b = this.name(2);
+    Usage.hit(PAGE.mine.lang, 'exam');
+    const el = document.createElement('div');
+    el.className = 'pop-full exam'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', LVT('升級測驗', 'Level test'));
+    el.innerHTML = `<div class="pop-in"><div class="exam-top"><b>${a} → ${b}</b><span id="examStep"></span><button type="button" class="btn quiet" id="examQuit">${LVT('離開', 'Quit')}</button></div><div id="examq"></div></div>`;
+    document.body.appendChild(el);
+    const host = $('#examq', el), stepEl = $('#examStep', el), fillTab = $('#tab-fill');
+    const prev = Quiz.active; Quiz.active = null; Pop.active = true;   // 測驗中不跳突擊測驗
+    let cleared = false, i = 0, right = 0, passed = false; const wrong = [];
+    const close = () => {
+      Pop.active = false; document.body.classList.remove('typing'); Quiz.active = prev; document.removeEventListener('keydown', keys, true);
+      if (passed) return location.reload();   // 新的一級要重新整理單字、變化練習的清單
+      el.classList.remove('in'); setTimeout(() => el.remove(), 200);
+      if (cleared && !fillTab.hidden) renderFill();
+      renderLib();
+    };
+    let asked = false;
+    const quit = () => {
+      if (i >= qs.length || i === 0 || asked) return close();
+      asked = true; $('#examQuit', el).textContent = LVT('確定離開？', 'Quit for sure?'); setTimeout(() => { asked = false; const q = $('#examQuit', el); if (q) q.textContent = LVT('離開', 'Quit'); }, 3000);
+    };
+    const keys = e => { if (e.key === 'Escape') { e.stopPropagation(); quit(); } };
+    document.addEventListener('keydown', keys, true);
+    $('#examQuit', el).onclick = quit;
+    requestAnimationFrame(() => el.classList.add('in'));
+    const R = { queue: qs, idx: 0, total: qs.length, right: 0, done: false };
+    const done = (w, ok) => { if (ok) right++; else wrong.push(w); };
+    const result = () => {
+      stepEl.textContent = ''; passed = right >= EXAM_PASS; el.scrollTop = 0;
+      if (passed) { touch(PAGE.level.id, { s: 'learned', n: right }); this.paint(); }
+      $('#examQuit', el).hidden = true;
+      host.innerHTML = `<div class="card pop-intro exam-result"><div class="pop-big">${right}<small>/${qs.length}</small></div>
+        <h2>${passed ? LVT(`通過！${b} 開放了`, `Passed! ${b} is open`) : LVT('差一點，再練一下', 'Not quite, keep practising')}</h2>
+        <p>${passed ? LVT(`字卡的「新字」現在會出現 ${b} 單字。`, `${b} words now show up under New in Cards.`) : LVT(`答對 ${EXAM_PASS} 題才算通過。隨時可以再考，每次題目不一樣。`, `You need ${EXAM_PASS} right to pass. Try again any time; the questions change.`)}</p>
+        ${passed ? '' : `<button class="btn solid block" id="examAgain">${LVT('再考一次', 'Try again')}</button>`}<button class="btn ${passed ? 'solid' : 'quiet'} block" id="examDone">${passed ? LVT(`開始學 ${b}`, `Start ${b}`) : LVT('回單字庫', 'Back to Words')}</button></div>
+        ${wrong.length ? `<div class="card"><div class="gp-title">${LVT('這次答錯的字', 'Words you missed')}</div><div class="lv-list">${wrong.map(w => `<div><b lang="${PAGE.mine.lang}">${esc(w.title || w.word)}</b><span>${esc(meanPlainLv(w))}</span></div>`).join('')}</div></div>` : ''}`;
+      $('#examDone', el).onclick = () => { if (passed) { UI.cardSrc = 'new'; UI.tab = 'card'; saveUI(); } close(); };
+      const ag = $('#examAgain', el); if (ag) ag.onclick = () => { close(); this.exam(); };
+      buzz(passed); passed ? Sfx.ok() : Sfx.ng && Sfx.ng();
+    };
+    const step = () => {
+      R.idx = i; R.done = false; R.right = 0; Quiz.active = null;
+      if (i >= qs.length) return result();
+      stepEl.textContent = `${i + 1}/${qs.length}`; el.scrollTop = 0;
+      const { w, kind, mode } = qs[i], go = () => { i++; step(); };
+      if (kind === 'fill') {
+        if (fillTab && fillTab.innerHTML.trim()) { fillTab.innerHTML = ''; cleared = true; }   // 填空用固定的 id，同時只能有一題
+        fillQuestion(host, w, R, 'learn', go);
+        $$('.qhead', host).forEach(x => x.remove());
+        const mo = new MutationObserver(() => { if (R.done) { mo.disconnect(); done(w, R.right > 0); } });
+        mo.observe($('#fillAfter', host), { childList: true });
+        return;
+      }
+      const M = PAGE.mc.word, spec = kind === 'read' ? PAGE.level.read(w) : null, opts = spec ? null : shuffle([w, ...M.distractors(w, mode)]);
+      renderChoice(host, {
+        head: '', promptHTML: spec ? spec.prompt : M.prompt(w, mode),
+        options: spec ? spec.options : opts.map(o => Object.assign(M.option(o, mode), { correct: o.id === w.id })),
+        onAnswer: (ok, n) => { record(w, 'mc', ok, 'learned', { cf: ok || !opts ? '' : opts[n].id }); done(w, ok); },
+        afterHTML: () => spec ? spec.after : M.after(w)
+      }, go);
+      if (!spec && M.speak) M.speak(w, mode);
+    };
+    step();
+  }
+};
+const meanPlainLv = w => LANG === 'en' && w.en ? w.en : w.zh;
+// 還沒開放第二級時，第二級的字不拿來當選項、例句和練習（自己從搜尋加進來的除外）
+const lvWords = () => Level.open() ? WORDS : WORDS.filter(w => w.lvn !== 2 || getRec(w.id).s !== 'new');
 // ================= 線上查字典（n5src/shared/dict.js） =================
 // 給「我的單字」表單和點字查詢用：查英文解釋（英文版 Wiktionary 的 REST API，依語言分好）和中文意思。
 // 中文意思依序找：① 中文版維基詞典（人寫的，最準）② AI 翻譯（自己的 Cloudflare Worker，見 repo 的 dict-worker/；
@@ -7069,11 +7499,12 @@ syncMine();
 applyTheme();
 renderGoal();
 Voice.init();
+Level.paint();
 showTab(UI.tab);
 Cloud.init();
 Tour.auto();
 Pop.start();
-window.ITApp = { otherWordOf, showTab, Tour, Pop, openWord, openToken, getRec, record, touch, S: () => S, UI, SET, WORDS };
+window.ITApp = { otherWordOf, showTab, Tour, Pop, openWord, openToken, Level, getRec, record, touch, S: () => S, UI, SET, WORDS };
 })();
 
 </script>
