@@ -5860,10 +5860,10 @@ const PAGE = {
       const n = letterCount(ans);
       const blankEmpty = '＿'.repeat(Math.max(2, Math.min(Math.ceil(ans.length / 2), 6)));
       const showHint = SET.fillHint === 'show';
-      // 會變化的俄文字：提示多給原形
-      const base = IT.wrongForm && formsOf(w).size > 1 ? `<span class="fill-base" style="display:block">${CT('原形：', 'Basic form: ')}<b lang="${LC.id}" style="color:var(--fg)">${esc(w.title)}</b></span>` : '';
-      const hasHint = n > 1 || !!base;
-      const hint = hasHint ? `<span class="meta" id="fillHint"${showHint ? '' : ' hidden'}>${base}提示：第一個字母是 <b style="color:var(--fg)">${esc(ans[0])}</b>，共 ${n} 個字母${/ /.test(ans) ? `（${ans.split(' ').length} 個字）` : ''}</span>` : '';
+      // 「變化錯題」：提示只給整個原形（詞本來就會，要練的是變化）。其他來源照舊只給第一個字母和字數（使用者要求）
+      const base = R.src === 'formWrong' && formsOf(w).size > 1;
+      const hasHint = n > 1 || base;
+      const hint = !hasHint ? '' : `<span class="meta" id="fillHint"${showHint ? '' : ' hidden'}>${base ? `${CT('原形：', 'Basic form: ')}<b lang="${LC.id}" style="color:var(--fg)">${esc(w.title)}</b>` : `提示：第一個字母是 <b style="color:var(--fg)">${esc(ans[0])}</b>，共 ${n} 個字母${/ /.test(ans) ? `（${ans.split(' ').length} 個字）` : ''}`}</span>`;
       let triedSyn = false;
       return {
         blankEmpty, hintSound: true,
