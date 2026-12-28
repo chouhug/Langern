@@ -7,12 +7,12 @@
   const CUR = (me && me.dataset.lang) || 'ja';
   const ROOT = new URL('.', me ? me.src : location.href).href;   // lang.js 所在的資料夾＝App 根目錄
   const LANGS = [
-    { id: 'ja', name: '日語', sub: 'N5', glyph: 'あ', path: 'index.html', ready: true, desc: '從五十音開始，學 N5 單字和文法' },
-    { id: 'it', name: '義大利文', sub: 'A1', glyph: 'à', path: 'it.html', ready: true, desc: '入門：字母、發音、基本單字和文法' },
-    { id: 'es', name: '西班牙文', sub: 'A1', glyph: 'ñ', path: 'es.html', ready: true, desc: '入門：字母、發音、基本單字和文法' },
-    { id: 'de', name: '德文', sub: 'A1', glyph: 'ß', path: 'de.html', ready: true, desc: '入門：字母、發音、基本單字和文法' },
-    { id: 'ru', name: '俄文', sub: 'A1', glyph: 'Я', path: 'ru.html', ready: true, desc: '入門：從西里爾字母開始' },
-    { id: 'en', name: '英文', sub: 'B2', glyph: 'Aa', path: 'en.html', ready: true, desc: '給已經 B1 的人：B2 單字和片語' }
+    { id: 'ja', name: '日語', sub: 'N5・N4', glyph: 'あ', path: 'index.html', ready: true, desc: '從五十音開始，學 N5 單字和文法' },
+    { id: 'it', name: '義大利文', sub: 'A1・A2', glyph: 'à', path: 'it.html', ready: true, desc: '入門：字母、發音、基本單字和文法' },
+    { id: 'es', name: '西班牙文', sub: 'A1・A2', glyph: 'ñ', path: 'es.html', ready: true, desc: '入門：字母、發音、基本單字和文法' },
+    { id: 'de', name: '德文', sub: 'A1・A2', glyph: 'ß', path: 'de.html', ready: true, desc: '入門：字母、發音、基本單字和文法' },
+    { id: 'ru', name: '俄文', sub: 'A1・A2', glyph: 'Я', path: 'ru.html', ready: true, desc: '入門：從西里爾字母開始' },
+    { id: 'en', name: '英文', sub: 'B2・C1', glyph: 'Aa', path: 'en.html', ready: true, desc: '給已經 B1 的人：B2 單字和片語' }
   ];
   const BY = Object.fromEntries(LANGS.map(l => [l.id, l]));
   const store = {

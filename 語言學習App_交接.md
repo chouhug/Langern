@@ -8,6 +8,7 @@
 
 - Langern 是多語言學習 PWA，原本只有日語 N5（GitHub：`chouhug/Langern`，用 GitHub Pages 發布）。名稱「Langern」（2026-11-30 從「Langgern」改名；2026-11-12 從「Vocablearn」改成 Langgern，更早叫「語言學習」；2026-11-30 repo 也改名為 `Langern`，網址 https://chouhug.github.io/Langern/，舊網址不會轉址）。
 - 已完成的語言：**日語 N5**（index.html）、**義大利文 A1**（it.html）、**西班牙文 A1**（es.html）、**德文 A1**（de.html）、**俄文 A1**（ru.html）、**英文 B2**（en.html）。
+- 每個語言有兩級（日文 N5→N4、義西德俄 A1→A2、英文 B2→C1），見下面「分級」。
 - 選單裡的語言全部都能用了。
 - 介面是繁體中文，外觀、音效、震動、每輪題數、單字意思、介面語言這些設定，各語言共用。
 
@@ -115,6 +116,13 @@ n5work/               目前網站上的所有檔案（build.js 的輸出）
   - 發音頁的「字母」改成 32 個音標（`LANGCFG.letterAsIs`、`letterTitle`、`letterNameLabel`），規則是重音、弱讀、-ed／-s 的唸法、連音等。
 - lang-app.js 新增的掛勾（語言包有提供才用，義、西不受影響）：`LX.GENDER`、`LX.formsTable`（單字頁變化表）、`LX.demoTable`（規則頁示範表）、冠詞題的 `info`、`checkAnswer` 第三個參數、`LANGCFG.accentNote`。
 - 俄文加的掛勾（同樣不影響其他語言）：`LANGCFG.pastPersons`／`sayPast`（過去式表的人稱）、`conjugate().presTab`（完成體的分頁顯示「將來式」）、動詞題的 `label`、`LANGCFG.gramPh`（文法搜尋框提示）、formsTable 也用在代名詞等非動詞、填空提示的字母數支援所有文字（\p{L}）、很長的字（超過 10、14 個字母）字卡字級縮小。（it、es、de 三頁已用新版 lang-app.js 重建。）
+
+## 分級（2026-12-29）
+
+- 第二級的單字寫在 `n5src/<語言>/lv2.txt`（一行一個字，欄位用 ^ 分開，格式寫在 `n5src/lv2.js` 開頭）。改完跑 `node n5src/lv2.js`，產生 `data6.js`（單字）和 `i18n6.js`（例句英文），再 build。**不要直接改 data6.js、i18n6.js**。
+- 單字的 `w.lvn`：1＝第一級、2＝第二級；自己新增的字不算。程式在 `shared/level.js`（Level、升級測驗、lvWords），各頁設定在 `PAGE.level`。
+- 通過測驗存成一筆紀錄 `<語言>:@lv2`（日文 `v:@lv2`），`s: 'learned'`、`n`＝答對題數；會同步、也在備份碼裡。
+- 還沒開放時，第二級的字不會出現在新字、選項、助詞和變化練習、文法例句（用 `lvWords()` 代替 `WORDS`）；搜尋和點字查詢查得到。
 
 ## 資料與同步
 
