@@ -156,6 +156,9 @@ const Picker = {
     this.back.onclick = () => this.close();
     this.el.addEventListener('click', e => {
       if (e.target.closest('.pk-x')) return this.close();
+      if (e.target.closest('.qs-done')) return this.close();
+      const c = e.target.closest('[data-for]');
+      if (c && this.box) return QBar.pick(c);
       const b = e.target.closest('[data-v]');
       if (!b || !this.sel) return;
       Sfx.tick(); const sel = this.sel; this.close();
@@ -182,7 +185,7 @@ const Picker = {
   close() {
     if (!this.el || this.el.hidden) return;
     this.back.classList.remove('in'); this.el.classList.remove('in');
-    const sel = this.sel; this.sel = null;
+    const sel = this.sel; this.sel = null; this.box = null;
     setTimeout(() => { this.back.hidden = true; this.el.hidden = true; }, 180);
     if (sel && document.contains(sel)) sel.focus({ preventScroll: true });
   }
@@ -194,6 +197,101 @@ document.addEventListener('click', e => {
   if (sel && !sel.disabled) { e.preventDefault(); Picker.open(sel); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && Picker.el && !Picker.el.hidden) { e.stopPropagation(); Picker.close(); } }, true);
+
+// ================= 練習頁上面的控制列（2026-12-28 使用者要求：不要什麼都藏在下拉選單） =================
+// 各分頁照舊畫 <div class="ctl"> 和裡面的 <select>（選單的值、選了之後做什麼都還是它們管），這裡把它換成：
+//   左邊：最常用的三個來源直接攤開；右邊一顆按鈕：打開一張面板，題型、來源、詞性分組全部列出來，選了馬上套用。
+// 原本的 <select> 縮成看不見（還在頁面上，測試和程式照樣可以用）。數字變了（refreshSrcCounts）會跟著更新。
+const QMAIN = { mcSrc: ['learn', 'wrong', 'learned'], cardSrc: ['new', 'queued', 'wrong'], fillSrc: ['learn', 'due', 'fillWrong'], dictSrc: ['learn', 'recent', 'dictWrong'], kMode: null, pronMode: null };
+const QSHORT = { learned: '已學會', fillWrong: '錯題', dictWrong: '錯題', due: '到期', recent: '最近' };
+const ICON_SET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg>';
+const QBar = {
+  sels: box => [...box.querySelectorAll('.pw>select')],
+  // 「待考 14」→ 名字和數字分開
+  part(o, sel) { const m = o.textContent.match(/^(.*?)\s+(\d+)$/); return { v: o.value, name: o.value === 'all' && sel.hasAttribute('data-possel') ? K.t('全部') : m ? m[1] : o.textContent, n: m ? m[2] : null }; },
+  draw(box) {
+    const sels = this.sels(box); if (!sels.length) return;
+    const main = sels.find(s => s.id in QMAIN), rest = sels.filter(s => s !== main);
+    let h = '';
+    if (main) {
+      let ks = QMAIN[main.id] || [...main.options].map(o => o.value);
+      if (!ks.includes(main.value)) ks = ks.slice(0, -1).concat(main.value);   // 選了不常用的來源：放在最後一格，看得到現在選的是什麼
+      h += `<div class="qs-main" role="group" aria-label="${esc(main.getAttribute('aria-label'))}">` + ks.map(k => [...main.options].find(o => o.value === k)).filter(Boolean).map(o => {
+        const p = this.part(o, main), on = o.value === main.value;
+        return `<button type="button" data-qv="${esc(o.value)}" aria-pressed="${on}"${p.n === '0' ? ' class="zero"' : ''}><span>${esc(QMAIN[main.id] && QSHORT[o.value] ? K.t(QSHORT[o.value]) : p.name)}</span>${p.n !== null ? `<b>${p.n}</b>` : ''}</button>`;
+      }).join('') + '</div>';
+    }
+    if (rest.length || (main && QMAIN[main.id])) {
+      // 按鈕上寫現在的題型，和有改過的篩選
+      const cur = rest.filter(s => s.id === 'mcMode' || (s.id !== 'recentSel' && s.value !== 'all')).map(s => this.part(s.options[s.selectedIndex] || s.options[0], s).name);
+      h += `<button type="button" class="qs-more${rest.some(s => s.hasAttribute('data-possel') && s.value !== 'all') ? ' on' : ''}" aria-haspopup="dialog" aria-label="${esc(K.t('題型和範圍') + (cur.length ? '：' + cur.join('・') : ''))}">${ICON_SET}${cur.length ? `<span>${esc(cur.join('・'))}</span>` : ''}</button>`;
+    }
+    let bar = box.querySelector('.qs');
+    if (!bar) { bar = document.createElement('div'); bar.className = 'qs'; box.prepend(bar); box.classList.add('ctl-qs'); sels.forEach(s => { s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); }); }
+    if (bar._h !== h) { bar._h = h; bar.innerHTML = h; bar.classList.toggle('solo', !main); const on = $('.qs-main [aria-pressed="true"]', bar); if (on && on.parentElement.scrollWidth > on.parentElement.clientWidth) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.offsetLeft - 20; }
+  },
+  groups(box) {
+    return this.sels(box).map((s, i) => `<section class="qs-g"><h4>${esc(s.getAttribute('aria-label') || '')}</h4><div class="qs-opts">${[...s.options].map(o => {
+      const p = this.part(o, s);
+      return `<button type="button" class="chip${p.n === '0' ? ' zero' : ''}" data-for="${i}" data-v="${esc(o.value)}" aria-pressed="${o.value === s.value}">${esc(p.name)}${p.n !== null ? `<span class="n">${p.n}</span>` : ''}</button>`;
+    }).join('')}</div></section>`).join('');
+  },
+  open(box) {
+    if (!Picker.el) Picker.build();
+    Picker.sel = null; Picker.box = box; Picker.host = box.parentElement;
+    Picker.el.setAttribute('aria-label', K.t('題型和範圍'));
+    Picker.el.innerHTML = `<div class="pk-grab" aria-hidden="true"></div><div class="pk-top"><b>${esc(K.t('題型和範圍'))}</b><button class="pk-x" aria-label="關閉">${ICON.ng}</button></div><div class="pk-list qs-list">${this.groups(box)}</div><button type="button" class="btn solid qs-done">${esc(K.t('完成'))}</button>`;
+    Picker.back.hidden = false; Picker.el.hidden = false;
+    requestAnimationFrame(() => { Picker.back.classList.add('in'); Picker.el.classList.add('in'); $('.qs-done', Picker.el).focus({ preventScroll: true }); });
+  },
+  pick(c) {
+    const s = this.sels(Picker.box)[+c.dataset.for]; if (!s) return;
+    Sfx.tick();
+    const ask = c.dataset.v[0] === '+';   // 自訂天數、字數：另外跳視窗問
+    if (s.value === c.dataset.v && !ask) return;
+    const host = Picker.host; if (ask) Picker.close();
+    this.set(s, c.dataset.v);
+    if (ask) return;
+    // 分頁重畫了：面板留著，換成新的內容
+    const box = host.querySelector('.ctl'); if (!box || !document.contains(box)) return Picker.close();
+    Picker.box = box; const list = $('.qs-list', Picker.el), y = list.scrollTop; list.innerHTML = this.groups(box); list.scrollTop = y;
+  },
+  set(s, v) { s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('.qs button'); if (!b) return;
+  const box = b.closest('.ctl');
+  if (b.classList.contains('qs-more')) return QBar.open(box);
+  const s = QBar.sels(box).find(x => x.id in QMAIN);
+  if (s && s.value !== b.dataset.qv) QBar.set(s, b.dataset.qv);
+});
+// 設定裡只有兩三個短選項的：直接攤開成按鈕
+function openSets() {
+  document.querySelectorAll('.setgrp select:not([data-sg])').forEach(s => {
+    s.dataset.sg = '';
+    // 放得下才攤開：中文字算 2 格、其他算 1 格（英文介面可能還沒翻好，先翻再量）；「自訂…」要另外問的不攤開
+    const wide = t => [...t].reduce((n, c) => n + (c > '\u2e80' ? 2 : 1), 0), text = o => s.hasAttribute('data-noi18n') ? o.textContent : K.t(o.textContent);
+    if (s.disabled || s.options.length > 3 || [...s.options].some(o => o.value[0] === '+' || wide(text(o)) > (s.options.length === 3 ? 13 : 16))) return;
+    const g = document.createElement('div'); g.className = 'seg set-seg'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', s.id);
+    if (s.hasAttribute('data-noi18n')) g.setAttribute('data-noi18n', '');
+    g.innerHTML = [...s.options].map(o => `<button type="button" data-sv="${esc(o.value)}" aria-pressed="${o.value === s.value}">${esc(text(o))}</button>`).join('');
+    s.classList.add('sr-sel'); s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); s.after(g);
+    const sync = () => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sv === s.value)));
+    s.addEventListener('change', sync);
+    g.onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.sv !== s.value) QBar.set(s, b.dataset.sv); };
+  });
+}
+new MutationObserver(ms => {
+  const boxes = new Set();
+  for (const m of ms) {
+    const el = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (!el) continue;
+    if (el.closest('.qs')) continue;
+    const b = el.closest('.ctl'); if (b) boxes.add(b);
+  }
+  document.querySelectorAll('.ctl:not(.ctl-qs)').forEach(b => boxes.add(b));
+  boxes.forEach(b => QBar.draw(b));
+  openSets();
+}).observe(document.body, { childList: true, subtree: true, characterData: true });
 
 // ================= 滑動開關：記住上一個位置，重畫後從舊位置滑到新位置 =================
 const segPrev = {};

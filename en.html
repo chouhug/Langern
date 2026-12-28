@@ -790,6 +790,47 @@ main{padding-bottom:calc(var(--tabh)*var(--dz) + env(safe-area-inset-bottom,0px)
 rt .sy.on{box-shadow:0 2px 0 var(--pri)}
 @media (prefers-reduced-motion:reduce){.sy{transition:none}}
 
+/* ===== 練習頁控制列（ui.js 的 QBar）：常用來源攤開，其他的放在右邊按鈕的面板裡 ===== */
+.ctl-qs{display:block;position:relative}
+.ctl-qs>.pw,.sr-sel{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;overflow:hidden;pointer-events:none}
+.qs{display:flex;align-items:center;gap:8px}
+.qs-main{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none}
+.qs-main::-webkit-scrollbar{display:none}
+.qs-main button{flex:none;min-height:44px;display:inline-flex;align-items:center;gap:4px;padding:0 9px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font-size:15px;font-weight:600;white-space:nowrap}
+.qs-main button b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.8}
+.qs-main button[aria-pressed="true"]{color:var(--fg);border-bottom-color:var(--pri)}
+.qs-main button:focus-visible{outline:2px solid var(--pri);outline-offset:-2px;border-radius:8px}
+.qs-more{flex:none;max-width:42%;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 11px;border-radius:12px;border:2px solid var(--frame);background:var(--btn);color:var(--btn-ink);font-size:14px;font-weight:600}
+.qs-more svg{width:20px;height:20px;flex:none}
+.qs-more span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qs-more.on{border-color:var(--pri);color:var(--pri)}
+.qs.solo .qs-more{flex:1;max-width:none}
+.ctl-qs .case-note{margin:8px 2px 0}
+.qs-list{gap:18px;padding-bottom:12px}
+.qs-g h4{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:600}
+.qs-opts{display:flex;flex-wrap:wrap;gap:8px}
+.qs-opts .chip{min-height:44px}
+.qs-opts .chip.zero:not([aria-pressed="true"]){color:var(--muted)}
+.qs-done{flex:none;width:100%}
+/* 設定：每一區可以收合 */
+.setgrp{gap:0}
+.setgrp section + section{border-top:1px solid var(--line);padding-top:0}
+.setgrp section{gap:8px}
+.setgrp h4.set-h{display:flex;align-items:center;min-height:52px;font-size:15px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.setgrp h4.set-h::after{content:"";margin-left:auto;margin-right:6px;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.setgrp section.open h4.set-h::after{transform:translateY(2px) rotate(225deg)}
+.setgrp section:not(.open)>:not(h4){display:none!important}
+.setgrp section.open{padding-bottom:18px}
+.setgrp h4.set-h:focus-visible{outline:2px solid var(--pri);border-radius:8px}
+.set-seg{align-self:stretch}
+.set-more>summary{min-height:44px;display:flex;align-items:center;color:var(--pri);font-size:14px;font-weight:600;cursor:pointer}
+/* 點到的字：外框，黃色螢光的字也看得出來 */
+.tk.on{box-shadow:0 0 0 2px var(--pri);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.stats{grid-template-columns:repeat(3,1fr)}
+.set-seg button{padding:0 4px}
+details.lst .set-more:not([open])>summary::after{transform:rotate(45deg)}
+details.lst .set-more>summary{padding:0}
+
 /* 語言頁（義大利文、西班牙文、德文、俄文…）：沿用日文 App 的樣式（建置時從 ../index.html 抽出），這裡只補語言頁需要的部分 */
 :root{--font-ja:var(--font-ui);--font-kana:var(--font-ui)}
 [lang="it"],[lang="es"],[lang="de"],[lang="ru"],[lang="en"]{font-family:var(--font-ui)}
@@ -6212,6 +6253,7 @@ const PAGE = {
 //   resetRounds() 換每輪題數時要清掉的其他回合、onEntryMc() 從入口進單選前要做的事、
 // 頁面有 PAGE.mine 才顯示「新增自己的單字」和「我的單字」清單（表單 editMine 在 shared/mine.js）
 let libList = 'queued';
+const setOpen = new Set();
 const entryBtn = (tab, src, title, n) => `<button data-go="${tab}:${src}"${n ? '' : ' class="zero"'}><span>${title}</span><b>${n}</b></button>`;
 function libCounts() {
   const t = today(), rset = recentIds();
@@ -6238,20 +6280,18 @@ function renderLib() {
   const host = $('#tab-lib');
   const c = libCounts();
   const pct = Math.round(c.learned / Math.max(1, c.total - c.excluded) * 100);
-  const ents = [['fill', 'due', '到期複習', c.due], ['mc', 'mcWrong', '單選錯題', c.mcW], ['fill', 'fillWrong', '填空錯題', c.fillW], ['fill', 'formWrong', '變化錯題', PAGE.fill.formSrc ? c.form : 0], ['mc', 'mcReview', '單選錯題複習', c.mcR], ['fill', 'fillReview', '填空錯題複習', c.fillR], ['mc', 'recent', '單選最近學過', c.recent], ['fill', 'recent', '填空最近學過', c.recent], ['card', 'recent', '字卡最近學過', c.recent], ['mc', 'learned', '複習單選', c.learned], ['card', 'learned', '複習字卡', c.learned]].filter(x => x[3] > 0);
+  const ents = [['fill', 'due', '到期複習', c.due], ['mc', 'mcWrong', '單選錯題', c.mcW], ['fill', 'fillWrong', '填空錯題', c.fillW], ['fill', 'formWrong', '變化錯題', PAGE.fill.formSrc ? c.form : 0], ['mc', 'mcReview', '單選錯題複習', c.mcR], ['fill', 'fillReview', '填空錯題複習', c.fillR]].filter(x => x[3] > 0);
   host.innerHTML = `<div id="authTop"></div>
     <div class="stats">
       <div class="stat"><b>${pct}%</b><span>已學會</span></div>
       <div class="stat"><b>${c.due}</b><span>今天到期</span></div>
       <div class="stat"><b>${c.queued}</b><span>待考</span></div>
-      <div class="stat"><b>${c.mcW}</b><span>單選錯題</span></div>
-      <div class="stat"><b>${c.fillW}</b><span>填空錯題</span></div>
     </div>
     <div class="search"><input id="q" type="search" placeholder="${esc(P.searchPh)}" aria-label="搜尋單字" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(UI.libQ || '')}"></div>
     <div class="results" id="results"></div>
     ${PAGE.mine ? '<button class="btn quiet block" id="addMine">＋ 新增自己的單字</button>' : ''}
     ${ents.length ? `<div class="entry">${ents.map(x => entryBtn(...x)).join('')}</div>` : '<p class="meta" style="margin:0">目前沒有要複習的題目。練習時答錯的字、到期的字會出現在這裡。</p>'}
-    <details class="lst" id="listBox"><summary>清單（待考、已學會、錯題${PAGE.mine ? '、我的單字' : ''}）</summary>
+    <details class="lst" id="listBox"><summary>單字清單</summary>
       <div class="chips lst-chips">${[['queued', '待考', c.queued], ['learned', '已學會', c.learned], ['wrong', '錯題', c.wrong], ['wrongReview', '錯題複習', c.wrongR], ['excluded', '已排除', c.excluded]].concat(PAGE.fill.formSrc ? [['formWrong', '變化錯題', c.form]] : []).concat(PAGE.mine ? [['mine', '我的單字', c.mine]] : []).map(([k, l, n]) => `<button class="chip" data-list="${k}" aria-pressed="${libList === k}">${l}<span class="n">${n}</span></button>`).join('')}</div>
       <div class="chips lst-sub" hidden></div>
       <div class="lrows"></div>
@@ -6267,8 +6307,8 @@ function renderLib() {
           <select id="vibSel"${canVibrate ? '' : ' disabled'}>${[['on', '開'], ['off', '關']].map(([k, l]) => `<option value="${k}"${SET.vib === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
           <div class="meta">${canVibrate ? '答對短震一下，答錯震兩下。' : '這個瀏覽器不支援震動（iPhone 的網頁 App 目前都不支援）。'}${inFrame ? '<br>現在是在別的頁面裡預覽，手機通常不會震；用 Chrome 或主畫面上的 App 開才會震。' : ''}</div>
           <button class="btn quiet" id="vibTest" style="min-height:40px;margin-top:6px">測試震動</button>
-          <div class="label" style="margin-top:6px">試聽（同一類按鈕用同一個聲音）</div>
-          <div class="sfx-try">${[['blue', '青軸：列入考題、下一題'], ['soft', '輕聲嘎：次要按鈕'], ['wood', '木魚：底部分頁'], ['toggle', '開關：上方按鈕'], ['slide', '滑動開關'], ['tick', '滴：篩選標籤'], ['mallet', '木琴：' + P.mallet], ['flip', '翻頁：文法、清單'], ['peek', '啾：點單字'], ['pop', '啵：打開選單'], ['unpop', '收起'], ['ok', '答對'], ['ng', '答錯'], ['done', '一輪完成']].map(([k, l]) => `<button class="chip" data-sfx="${k}">${l}</button>`).join('')}</div>
+          <details class="set-more"><summary>試聽（同一類按鈕用同一個聲音）</summary>
+          <div class="sfx-try">${[['blue', '青軸：列入考題、下一題'], ['soft', '輕聲嘎：次要按鈕'], ['wood', '木魚：底部分頁'], ['toggle', '開關：上方按鈕'], ['slide', '滑動開關'], ['tick', '滴：篩選標籤'], ['mallet', '木琴：' + P.mallet], ['flip', '翻頁：文法、清單'], ['peek', '啾：點單字'], ['pop', '啵：打開選單'], ['unpop', '收起'], ['ok', '答對'], ['ng', '答錯'], ['done', '一輪完成']].map(([k, l]) => `<button class="chip" data-sfx="${k}">${l}</button>`).join('')}</div></details>
         </section>
         <section><h4>練習</h4>
           <label class="label" for="roundSel">每輪題數</label>
@@ -6279,7 +6319,7 @@ function renderLib() {
           <select id="hintSel"><option value="tap"${SET.fillHint !== 'show' ? ' selected' : ''}>按「提示」才顯示</option><option value="show"${SET.fillHint === 'show' ? ' selected' : ''}>一開始就顯示</option></select>
           <div class="meta">每輪題數會套用到${P.roundTabs}。「最近學過」一輪會出完範圍內的全部字；錯題複習每輪 10 題，從以前錯過的字輪流抽，抽過的要等其他字都出過才會再出現。</div>
           <label class="label" for="flipSel">字卡的意思</label>
-          <select id="flipSel"><option value="on"${SET.flip !== 'off' ? ' selected' : ''}>先遮住，按了才顯示</option><option value="off"${SET.flip === 'off' ? ' selected' : ''}>直接顯示</option></select>
+          <select id="flipSel"><option value="on"${SET.flip !== 'off' ? ' selected' : ''}>先遮住</option><option value="off"${SET.flip === 'off' ? ' selected' : ''}>直接顯示</option></select>
           <div class="meta">先念一次、想想意思再看答案，會比直接看記得牢。</div>
           <label class="label" for="flipSaySel">翻開字卡時播放發音</label>
           <select id="flipSaySel"><option value="on"${SET.flipSay !== 'off' ? ' selected' : ''}>開</option><option value="off"${SET.flipSay === 'off' ? ' selected' : ''}>關</option></select>
@@ -6291,10 +6331,10 @@ function renderLib() {
           <select id="goalSel">${GOAL_OPTS.map(n => `<option value="${n}"${goalN() === n ? ' selected' : ''}>${n} 題</option>`).join('')}</select>
           <div class="meta">上方「今日」的目標題數（單選不算）。連勝只要一天做 ${STREAK_MIN} 題就算，跟目標無關。</div>
           <label class="label" for="vtipSel">題目下面的動詞變化</label>
-          <select id="vtipSel"><option value="on"${VerbTip.on() ? ' selected' : ''}>顯示</option><option value="off"${VerbTip.on() ? '' : ' selected'}>不顯示（題目偏上）</option></select>
+          <select id="vtipSel"><option value="on"${VerbTip.on() ? ' selected' : ''}>顯示</option><option value="off"${VerbTip.on() ? '' : ' selected'}>不顯示</option></select>
           <div class="meta">字卡、單選、填空的題目下面有空位時，放一個你學過的動詞的變化。</div>
           <label class="label" for="popSel">突擊測驗</label>
-          <select id="popSel"><option value="on"${Pop.on() ? ' selected' : ''}>開（每做 ${POP_MIN}～${POP_MAX} 題，單選不算）</option><option value="off"${Pop.on() ? '' : ' selected'}>關閉</option></select>
+          <select id="popSel"><option value="on"${Pop.on() ? ' selected' : ''}>開</option><option value="off"${Pop.on() ? '' : ' selected'}>關</option></select>
           <div class="meta">每做 ${POP_MIN}～${POP_MAX} 題（每次不一定；單選不算，填空、聽寫等才算），或隔了 ${POP_AWAY_DAYS} 天以上沒打開，會跳出一組三題考你學過的字：兩題選擇（日文有漢字的字會考讀音）、一題填空。</div>
         </section>
         ${P.langHTML()}
@@ -6324,6 +6364,14 @@ function renderLib() {
     if (tab === 'fill') { UI.fillSrc = src; if (UI.fillMode === 'case') UI.fillMode = 'word'; fillRound = null; }
     if (tab === 'card') { UI.cardSrc = src; deck = null; }
     saveUI(); showTab(tab);
+  });
+  // 設定：每一區點標題展開，記住哪幾區是開著的（這次打開 App 期間）
+  $$('.setgrp>section', host).forEach((s, i) => {
+    const h = $('h4', s); h.classList.add('set-h'); h.tabIndex = 0; h.setAttribute('role', 'button');
+    const show = on => { s.classList.toggle('open', on); h.setAttribute('aria-expanded', String(on)); };
+    show(setOpen.has(i));
+    h.onclick = () => { const on = !s.classList.contains('open'); on ? setOpen.add(i) : setOpen.delete(i); show(on); Sfx.tick(); };
+    h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.onclick(); } };
   });
   const lb = $('#listBox');
   lb.addEventListener('toggle', () => { if (lb.open) fillList(lb); });
@@ -6781,7 +6829,7 @@ PAGE.tour = {
     { el: '.brand', t: '切換語言', d: '點左上角的語言名稱可以換到別的語言；也可以鎖定只學其中幾個語言，避免一次學太多。' },
     { el: '[data-tab="pron"]', tab: 'pron', t: '發音', d: LC.tourPron || '字母表點一下可以聽發音、看例字；「規則」整理拼字怎麼唸，「練習」有聽音選拼字、看拼字選讀法。' },
     { el: '[data-tab="card"]', tab: 'card', t: '字卡：挑要學的字', d: '新字一張一張看：先念一次、想想意思再按「看意思」。已經會的按「已經會了」，想練的按「列入考題」，之後單選和填空就會出這些字。' },
-    { el: '[data-tab="mc"]', tab: 'mc', t: '單選', d: `${MC_MODES.map(m => m[1]).join('、')}，左上角可以換題型和題目來源。` },
+    { el: '[data-tab="mc"]', tab: 'mc', t: '單選', d: `${MC_MODES.map(m => m[1]).join('、')}，右上角的按鈕可以換題型和範圍。` },
     { el: '[data-tab="fill"]', tab: 'fill', t: '填空', d: '看例句打出空格裡的字，答對才算「已學會」，之後照時間排到期複習。' + (LC.tourFill || '') },
     { el: '[data-tab="gram"]', tab: 'gram', t: '文法', d: '文法分成好幾關，照順序學：每個文法點有說明、拆開的範例和練習題，答對八成就過關。下面還有詞性變化規則。' },
     { el: '[data-tab="lib"]', tab: 'lib', t: '單字庫・設定', d: '看進度、搜尋單字、進入錯題和到期複習。下面的「設定」可以調音效、選語音、用 Google 登入同步進度。' },
