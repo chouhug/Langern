@@ -63,9 +63,14 @@ function applyAnswer(rec, mode, correct, source, today, now, opt = {}) {
   // 答錯 → 錯題；答對一次 → 離開錯題，留在錯題複習；錯題複習答錯 → 回到錯題
   // 填空例外（2026-11-15 使用者要求）：只有在「填空錯題」答對才離開錯題；在待考、到期複習、突擊測驗答對不會順便清掉錯題
   const w = rec.w[mode] || 0;
-  if (!correct) rec.w[mode] = 1;
+  // 變化錯題（w.form，俄文填空，2026-12-28 使用者要求）：詞對、變化錯了（opt.form）。算答錯，但只記在這裡，不進填空錯題；
+  // 在「變化錯題」答對兩次才移掉（1 → 2 → 沒有），答錯後同一輪再考的（opt.again）不算
+  const formMiss = !correct && !!opt.form;
+  if (formMiss) rec.w.form = 1;
+  else if (!correct) rec.w[mode] = 1;
   else if (w === 1 && (mode !== 'fill' || source === 'wrong')) rec.w[mode] = 2;
   if (!rec.w[mode]) delete rec.w[mode];
+  if (correct && source === 'form' && !opt.again) { if (rec.w.form === 1) rec.w.form = 2; else delete rec.w.form; }
   if (source === 'review') { rec.rv = rec.rv || {}; rec.rv[mode] = now; }   // 上次在錯題複習出現的時間，用來輪流抽
   if (source === 'due') rec.dd = today;                                    // 今天做過到期複習（算每日上限）
 
@@ -78,7 +83,10 @@ function applyAnswer(rec, mode, correct, source, today, now, opt = {}) {
       if (rec.s === 'learned') {
         if (source === 'due' && rec.due && rec.due <= today) { if (!opt.slow) rec.lv = Math.min((rec.lv || 0) + 1, SRS.length - 1); rec.due = addDays(today, spread(SRS[rec.lv || 0])); }
       } else if (rec.s !== 'excluded') learn();
-    } else if (rec.s === 'learned') reset();
+    } else if (rec.s === 'learned') {
+      // 變化錯了＝字還記得：不降級；到期複習的明天再考一次
+      if (!formMiss) reset(); else if (source === 'due' && !opt.again) rec.due = addDays(today, 1);
+    }
   }
   if (mode === 'kana') {
     if (correct) {
@@ -205,9 +213,9 @@ function packState(st, todayStr) {
   for (const id in st.items || {}) {
     const r = st.items[id]; if (!r) continue;
     const w = r.w || {};
-    const blank = (r.s || 'new') === 'new' && !r.n && !w.mc && !w.fill && !w.kana && !w.dict;
+    const blank = (r.s || 'new') === 'new' && !r.n && !w.mc && !w.fill && !w.kana && !w.dict && !w.form;
     if (blank && !r.t) continue;
-    const wc = (w.mc || 0) + 3 * (w.fill || 0) + 9 * (w.kana || 0) + 27 * (w.dict || 0);   // 聽寫放最高位，舊的備份碼照樣能讀
+    const wc = (w.mc || 0) + 3 * (w.fill || 0) + 9 * (w.kana || 0) + 27 * (w.dict || 0) + 81 * (w.form || 0);   // 後來加的放最高位，舊的備份碼照樣能讀
     const f = [b36(r.n), wc ? wc.toString(36) : '', b36(r.lv), r.due ? b36(dayNum(r.due) + 1) : '', b36(r.st), b36((r.t || 0) - PACK_EPOCH > 0 ? ((r.t - PACK_EPOCH) / 6e4) : 0), b36((r.q || 0) - PACK_EPOCH > 0 ? ((r.q - PACK_EPOCH) / 6e4) : 0)];
     while (f.length && f[f.length - 1] === '') f.pop();
     recs.push(shortKey(id) + (ST2C[r.s] || 'n') + f.join(','));
@@ -228,7 +236,7 @@ function unpackState(code, allIds) {
     if (!id || !C2ST[rec[4]]) { unknown++; continue; }
     const [n, wc, lv, due, st, t, q] = rec.slice(5).split(',');
     const wv = p(wc), w = {};
-    if (wv % 3) w.mc = wv % 3; if (Math.floor(wv / 3) % 3) w.fill = Math.floor(wv / 3) % 3; if (Math.floor(wv / 9) % 3) w.kana = Math.floor(wv / 9) % 3; if (Math.floor(wv / 27) % 3) w.dict = Math.floor(wv / 27) % 3;
+    if (wv % 3) w.mc = wv % 3; if (Math.floor(wv / 3) % 3) w.fill = Math.floor(wv / 3) % 3; if (Math.floor(wv / 9) % 3) w.kana = Math.floor(wv / 9) % 3; if (Math.floor(wv / 27) % 3) w.dict = Math.floor(wv / 27) % 3; if (Math.floor(wv / 81) % 3) w.form = Math.floor(wv / 81) % 3;
     items[id] = { s: C2ST[rec[4]], n: p(n), w, lv: p(lv), due: due ? numDay(p(due) - 1) : '', st: p(st), t: t ? PACK_EPOCH + p(t) * 6e4 : 0 };
     if (q) items[id].q = PACK_EPOCH + p(q) * 6e4;
   }

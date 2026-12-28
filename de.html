@@ -4347,6 +4347,7 @@ function openWord(id) {
   const tags = [`<span class="st ${r.s}">${STATUS_TXT[r.s] || '未學'}</span>`];
   if (r.w && r.w.mc) tags.push(`<span class="st wr">單選${r.w.mc === 1 ? '錯題' : '錯題複習'}</span>`);
   if (r.w && r.w.fill) tags.push(`<span class="st wr">填空${r.w.fill === 1 ? '錯題' : '錯題複習'}</span>`);
+  if (r.w && r.w.form) tags.push(`<span class="st wr">${CT('變化錯題', 'Form mistake')}</span>`);
   const dueTxt = r.s === 'learned' && r.due ? `<div class="meta">下次複習：${r.due.slice(5).replace('-', '/')}（第 ${(r.lv || 0) + 1} 級）</div>` : '';
   const btns = r.s === 'new' || r.s === 'excluded'
     ? `<div class="btnrow"><button class="btn known" data-wa="known">${ICON.ok}已經會了</button><button class="btn solid" data-wa="queue">列入考題</button></div>`
@@ -4412,6 +4413,7 @@ function wordPool(src) {
     mcReview: w => wrongOf(w.id, 'mc') === 2,
     fillWrong: w => wrongOf(w.id, 'fill') === 1,
     fillReview: w => wrongOf(w.id, 'fill') === 2,
+    formWrong: w => wrongOf(w.id, 'form') > 0,
     excluded: w => getRec(w.id).s === 'excluded',
     mine: w => !!w.custom
   }[src];
@@ -4917,6 +4919,7 @@ function emptyWords(host, src) {
     learned: ['還沒有已學會的字。填空答對就算學會。', '去填空', () => showTab('fill')],
     recent: [`「${recentLabel()}」範圍內還沒有學過的字。可以在上方把範圍調大，或先到字卡把字列入考題。`, '去字卡挑字', goCard],
     fillWrong: ['目前沒有填空錯題。', '練習待考的字', () => { UI.fillSrc = 'learn'; saveUI(); renderFill(); }],
+    formWrong: ['目前沒有變化錯題。填空時詞對、但變化填錯的字會放在這裡。', '練習待考的字', () => { UI.fillSrc = 'learn'; saveUI(); renderFill(); }],
     fillReview: ['目前沒有填空錯題複習。', '練習待考的字', () => { UI.fillSrc = 'learn'; saveUI(); renderFill(); }],
     due: ['今天沒有到期要複習的字。', '練習待考的字', () => { UI.fillSrc = 'learn'; saveUI(); renderFill(); }],
     dictWrong: ['目前沒有聽寫錯題。', '練習待考的字', () => { UI.dictSrc = 'learn'; saveUI(); renderFill(); }]
@@ -5197,6 +5200,18 @@ function answerSpan(w) {
   return [0, 0];
 }
 const letterCount = s => s.replace(/[^\p{L}]/gu, '').length;
+// 一個字所有的變化形（LOOK 反過來查；俄文填空的「變化錯題」和原形提示用）
+let FORMS = null;
+function formsOf(w) {
+  if (!FORMS) {
+    FORMS = new Map();
+    LOOK.forEach((infos, k) => infos.forEach(x => {
+      if (!(x.idx >= 0) || /的一部分/.test(x.desc || '')) return;
+      const id = idOfEntry(IT.W[x.idx]); if (!FORMS.has(id)) FORMS.set(id, new Set()); FORMS.get(id).add(k);
+    }));
+  }
+  return FORMS.get(w.id) || new Set();
+}
 // 填的字是不是另一個意思相同的單字（看原形和它的變化形）
 function synonymOf(input, w) {
   const k = IT.norm(String(input).trim()).toLowerCase().replace(/[?!.,]$/, '');
@@ -5254,13 +5269,17 @@ function markDiff(ans, mine) {
 //     correct(v, shown) 答錯時的正確答案, other(v) 答錯時填的是單字庫裡另一個字 → 標出那個字和意思（沒有回傳 ''）,
 //     wordRow() 單字那一行, after(ok) 答完之後（語言頁：念例句）,
 //     log(ok) 不是單字題時自己記錄（俄文格的變化；有這個就不記到單字上、也不顯示單字例句） }
+//     form(v) 詞對但變化錯了 → 回傳說明用的資料（沒有就 null；俄文），formNote(f) 那一塊說明
 let fillRound = null;
 const FILL_SRCS = [['learn', '待考'], ['recent', '最近學過'], ['fillWrong', '填空錯題'], ['fillReview', '錯題複習'], ['due', '到期複習']];
+// 變化錯題：只有俄文有（ru/engine.js 的 wrongForm）；這裡執行時 PAGE 還沒建好，直接看 IT
+if (typeof IT !== 'undefined' && IT.wrongForm) FILL_SRCS.splice(3, 0, ['formWrong', '變化錯題']);
 function renderFill() {
   const P = PAGE.fill;
   const host = $('#tab-fill');
   Quiz.active = null;
   if (P.alt && P.alt()) return;
+  if (!FILL_SRCS.some(x => x[0] === UI.fillSrc)) UI.fillSrc = 'learn';
   const counts = Object.fromEntries(FILL_SRCS.map(([k]) => [k, srcPool(k).length]));
   host.innerHTML = `${P.top()}
     <div class="ctl">${pillSelect('fillSrc', '題目來源', FILL_SRCS.map(([k, l]) => [k, srcText(k, l, counts[k])]), UI.fillSrc)}${UI.fillSrc === 'recent' ? recentCtl().html : posChips()}</div>
@@ -5284,7 +5303,7 @@ function nextFillQ(keepFocus) {
   const R = fillRound, host = $('#fq'); if (!R || !host) return;   // 自動跳下一題前範圍被換掉了（R 已清空）
   if (R.idx >= R.queue.length) { document.body.classList.remove('typing'); return roundDone(host, R, () => { fillRound = null; renderFill(); }); }
   const w = R.queue[R.idx];
-  const src = { fillWrong: 'wrong', fillReview: 'review', due: 'due' }[R.src] || 'learn';
+  const src = { fillWrong: 'wrong', fillReview: 'review', formWrong: 'form', due: 'due' }[R.src] || 'learn';
   fillQuestion(host, w, R, src, () => { R.idx++; R.done = false; nextFillQ(true); }, keepFocus);
 }
 // 畫一題填空並處理作答（填空分頁和「突然考一題」共用）。R 要有 queue、idx、total、right、done；
@@ -5315,14 +5334,14 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
     h.hidden = !on; hb.textContent = on ? '收起提示' : '提示'; hb.setAttribute('aria-pressed', String(on));
     if (q.hintSound) Sfx.tick();
   };
-  const finish = (res, shown) => {
+  const finish = (res, shown, form) => {
     answered = true;
     const ok = res !== 'wrong';
     const again = markRound(R, w, ok, host);
     tickProg(host);
     began(); document.removeEventListener('visibilitychange', leave);
     const slow = ok && src === 'due' && !again && isSlow(think, away);
-    if (q.log) q.log(ok); else record(w, 'fill', ok, src, { again, slow });
+    if (q.log) q.log(ok); else record(w, 'fill', ok, src, { again, slow, form: !!form });
     ok ? Sfx.ok() : Sfx.ng(); buzz(ok);
     q.reveal(blank);
     blank.classList.add(ok ? 'ok' : 'ng');
@@ -5334,7 +5353,8 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
     $('#fillAfter').innerHTML = `<div class="afterbox">
       ${q.verdict(res, shown, inp.value)}
       ${!ok ? q.correct(inp.value, shown) : ''}
-      ${!ok && !shown && q.other ? q.other(inp.value) : ''}
+      ${form ? q.formNote(form) : ''}
+      ${!ok && !shown && !form && q.other ? q.other(inp.value) : ''}
       ${learnedNow ? `<div class="meta">已學會，明天（${r.due.slice(5).replace('-', '/')}）會出現在到期複習。</div>` : ''}
       ${ok && src === 'due' ? `<div class="meta">${slow ? `想了 ${Math.round(think / 1000)} 秒才開始寫，這次先不拉長間隔。` : ''}下次複習：${r.due.slice(5).replace('-', '/')}</div>` : ''}
       ${q.wordRow()}
@@ -5348,6 +5368,8 @@ function fillQuestion(host, w, R, src, next, keepFocus) {
     if (answered) return next();
     if (!inp.value.trim()) { inp.focus(); return; }
     const res = q.check(inp.value);
+    const form = res !== 'ok' && q.form ? q.form(inp.value) : null;
+    if (form) return finish('wrong', false, form);
     if (res === 'wrong' && q.retry && q.retry(inp.value)) return;
     finish(res, false);
   });
@@ -5826,6 +5848,7 @@ const PAGE = {
     }
   },
   fill: {
+    formSrc: !!IT.wrongForm,   // 俄文：詞對但變化錯了，放進「變化錯題」
     top: () => fillSeg(),
     bindTop: host => bindFillSeg(host),
     alt: () => { if (!IT.CASE_FRAMES || UI.fillMode !== 'case') return false; renderCaseFill(); return true; },
@@ -5837,7 +5860,10 @@ const PAGE = {
       const n = letterCount(ans);
       const blankEmpty = '＿'.repeat(Math.max(2, Math.min(Math.ceil(ans.length / 2), 6)));
       const showHint = SET.fillHint === 'show';
-      const hint = n > 1 ? `<span class="meta" id="fillHint"${showHint ? '' : ' hidden'}>提示：第一個字母是 <b style="color:var(--fg)">${esc(ans[0])}</b>，共 ${n} 個字母${/ /.test(ans) ? `（${ans.split(' ').length} 個字）` : ''}</span>` : '';
+      // 會變化的俄文字：提示多給原形
+      const base = IT.wrongForm && formsOf(w).size > 1 ? `<span class="fill-base" style="display:block">${CT('原形：', 'Basic form: ')}<b lang="${LC.id}" style="color:var(--fg)">${esc(w.title)}</b></span>` : '';
+      const hasHint = n > 1 || !!base;
+      const hint = hasHint ? `<span class="meta" id="fillHint"${showHint ? '' : ' hidden'}>${base}提示：第一個字母是 <b style="color:var(--fg)">${esc(ans[0])}</b>，共 ${n} 個字母${/ /.test(ans) ? `（${ans.split(' ').length} 個字）` : ''}</span>` : '';
       let triedSyn = false;
       return {
         blankEmpty, hintSound: true,
@@ -5849,10 +5875,20 @@ const PAGE = {
       <input id="fillIn" type="text" lang="${LC.id}" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="輸入${LC.name}" aria-label="填入答案">
       <button class="btn solid" type="submit" id="fillGo">送出</button>
     </form>
-    <div class="btnrow" style="margin-top:12px">${n > 1 ? `<button class="btn quiet" id="fillHintBtn" aria-pressed="${showHint}">${showHint ? '收起提示' : '提示'}</button>` : ''}<button class="btn quiet" id="fillShow">看答案</button></div>
+    <div class="btnrow" style="margin-top:12px">${hasHint ? `<button class="btn quiet" id="fillHintBtn" aria-pressed="${showHint}">${showHint ? '收起提示' : '提示'}</button>` : ''}<button class="btn quiet" id="fillShow">看答案</button></div>
     <div id="fillAfter"></div>`,
         live(inp, blank) { blank.textContent = inp.value || blankEmpty; },
         check: v => IT.checkAnswer(v, ans, w),
+        // 俄文：詞對、但格／數／性別／人稱／時態填錯
+        form: v => IT.wrongForm ? IT.wrongForm(v, ans, { look: LOOK, mine: x => x.idx >= 0 && idOfEntry(IT.W[x.idx]) === w.id, forms: formsOf(w) }) : null,
+        formNote(f) {
+          const list = xs => xs.map(x => `<span>${esc(x)}</span>`).join(CT('；', '; '));
+          return `<div class="hl-warn form-miss"><b>${CT('詞對了，變化不對。', 'Right word, wrong form.')}</b>
+        <div><b lang="${LC.id}">${esc(f.typed)}</b>${CT('：', ': ')}${f.have.length ? list(f.have) : `<span>${CT('這裡不能這樣寫', 'doesn’t work here')}</span>`}</div>
+        ${f.need.length ? `<div><b lang="${LC.id}">${esc(ans)}</b>${CT('：', ': ')}${list(f.need)}</div>` : ''}
+        <div class="meta">${CT('已放進「變化錯題」，在那裡答對兩次就會移掉。', 'Added to “Form mistakes”. Get it right there twice to clear it.')}</div>
+        ${w.custom ? '' : `<button class="linkbtn" data-word="${esc(w.id)}">${CT('看完整變化表', 'See the full table')}</button>`}</div>`;
+        },
         // 填了意思相同的另一個字（例如「您好」填了 привет）：不算錯，提示再試一次
         retry(v) {
           const syn = synonymOf(v, w);
@@ -5960,7 +5996,7 @@ let libList = 'queued';
 const entryBtn = (tab, src, title, n) => `<button data-go="${tab}:${src}"${n ? '' : ' class="zero"'}><span>${title}</span><b>${n}</b></button>`;
 function libCounts() {
   const t = today(), rset = recentIds();
-  const c = { total: WORDS.length, learned: 0, queued: 0, excluded: 0, due: 0, dueAll: 0, mcW: 0, mcR: 0, fillW: 0, fillR: 0, wrong: 0, wrongR: 0, recent: 0, mine: 0 };
+  const c = { total: WORDS.length, learned: 0, queued: 0, excluded: 0, due: 0, dueAll: 0, mcW: 0, mcR: 0, fillW: 0, fillR: 0, form: 0, wrong: 0, wrongR: 0, recent: 0, mine: 0 };
   for (const w of WORDS) {
     const r = getRec(w.id);
     if (r.s === 'learned') { c.learned++; if (r.due && r.due <= t) c.dueAll++; }
@@ -5971,6 +6007,7 @@ function libCounts() {
     const ww = r.w || {};
     if (ww.mc === 1) c.mcW++; if (ww.mc === 2) c.mcR++;
     if (ww.fill === 1) c.fillW++; if (ww.fill === 2) c.fillR++;
+    if (ww.form) c.form++;
     if (ww.mc === 1 || ww.fill === 1) c.wrong++; if (ww.mc === 2 || ww.fill === 2) c.wrongR++;
   }
   c.due = dueToday().size;
@@ -5982,7 +6019,7 @@ function renderLib() {
   const host = $('#tab-lib');
   const c = libCounts();
   const pct = Math.round(c.learned / Math.max(1, c.total - c.excluded) * 100);
-  const ents = [['fill', 'due', '到期複習', c.due], ['mc', 'mcWrong', '單選錯題', c.mcW], ['fill', 'fillWrong', '填空錯題', c.fillW], ['mc', 'mcReview', '單選錯題複習', c.mcR], ['fill', 'fillReview', '填空錯題複習', c.fillR], ['mc', 'recent', '單選最近學過', c.recent], ['fill', 'recent', '填空最近學過', c.recent], ['card', 'recent', '字卡最近學過', c.recent], ['mc', 'learned', '複習單選', c.learned], ['card', 'learned', '複習字卡', c.learned]].filter(x => x[3] > 0);
+  const ents = [['fill', 'due', '到期複習', c.due], ['mc', 'mcWrong', '單選錯題', c.mcW], ['fill', 'fillWrong', '填空錯題', c.fillW], ['fill', 'formWrong', '變化錯題', PAGE.fill.formSrc ? c.form : 0], ['mc', 'mcReview', '單選錯題複習', c.mcR], ['fill', 'fillReview', '填空錯題複習', c.fillR], ['mc', 'recent', '單選最近學過', c.recent], ['fill', 'recent', '填空最近學過', c.recent], ['card', 'recent', '字卡最近學過', c.recent], ['mc', 'learned', '複習單選', c.learned], ['card', 'learned', '複習字卡', c.learned]].filter(x => x[3] > 0);
   host.innerHTML = `<div id="authTop"></div>
     <div class="stats">
       <div class="stat"><b>${pct}%</b><span>已學會</span></div>
@@ -5996,7 +6033,7 @@ function renderLib() {
     ${PAGE.mine ? '<button class="btn quiet block" id="addMine">＋ 新增自己的單字</button>' : ''}
     ${ents.length ? `<div class="entry">${ents.map(x => entryBtn(...x)).join('')}</div>` : '<p class="meta" style="margin:0">目前沒有要複習的題目。練習時答錯的字、到期的字會出現在這裡。</p>'}
     <details class="lst" id="listBox"><summary>清單（待考、已學會、錯題${PAGE.mine ? '、我的單字' : ''}）</summary>
-      <div class="chips lst-chips">${[['queued', '待考', c.queued], ['learned', '已學會', c.learned], ['wrong', '錯題', c.wrong], ['wrongReview', '錯題複習', c.wrongR], ['excluded', '已排除', c.excluded]].concat(PAGE.mine ? [['mine', '我的單字', c.mine]] : []).map(([k, l, n]) => `<button class="chip" data-list="${k}" aria-pressed="${libList === k}">${l}<span class="n">${n}</span></button>`).join('')}</div>
+      <div class="chips lst-chips">${[['queued', '待考', c.queued], ['learned', '已學會', c.learned], ['wrong', '錯題', c.wrong], ['wrongReview', '錯題複習', c.wrongR], ['excluded', '已排除', c.excluded]].concat(PAGE.fill.formSrc ? [['formWrong', '變化錯題', c.form]] : []).concat(PAGE.mine ? [['mine', '我的單字', c.mine]] : []).map(([k, l, n]) => `<button class="chip" data-list="${k}" aria-pressed="${libList === k}">${l}<span class="n">${n}</span></button>`).join('')}</div>
       <div class="chips lst-sub" hidden></div>
       <div class="lrows"></div>
     </details>
@@ -6133,7 +6170,7 @@ function fillList(d) {
   if (key === 'learned') arr = arr.slice().sort((a, b) => (getRec(a.id).due || '').localeCompare(getRec(b.id).due || ''));
   const box = $('.lrows', d);
   if (!arr.length) { box.innerHTML = '<div class="lrow"><span class="z">目前是空的</span></div>'; return; }
-  const act = { queued: '移除', learned: '移回未學', wrong: '移除', wrongReview: '移除', excluded: '恢復', mine: '編輯' }[key];
+  const act = { queued: '移除', learned: '移回未學', wrong: '移除', wrongReview: '移除', formWrong: '移除', excluded: '恢復', mine: '編輯' }[key];
   // 「全部」時標出是哪一種的錯題
   const kinds = r => [['mc', '單選'], ['fill', '填空']].filter(([m]) => ((r.w || {})[m] || 0) === lv).map(x => x[1]).join('・');
   box.innerHTML = arr.map(w => {
@@ -6147,6 +6184,7 @@ function fillList(d) {
     if (key === 'queued') touch(id, { s: 'new' });
     else if (key === 'learned') touch(id, { s: 'new', lv: 0, due: '' });
     else if (key === 'excluded') touch(id, { s: 'new' });
+    else if (key === 'formWrong') { const w = Object.assign({}, r.w); delete w.form; touch(id, { w }); }
     else {
       // 移除錯題：只移除目前分類的（「全部」就單選、填空都移除）
       const w = Object.assign({}, r.w);
