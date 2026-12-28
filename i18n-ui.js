@@ -38,7 +38,7 @@ const D = {
 '還沒有待考的字。先到「字卡」把想練的字「列入考題」。': 'No words to test yet. Go to Cards and tap “Add to quiz” on the words you want to practice.',
 '去字卡挑字': 'Pick words in Cards', '目前沒有單選錯題。': 'No choice mistakes right now.', '練習待考的字': 'Practice words to test', '目前沒有單選錯題複習。': 'No choice mistakes to review.',
 '還沒有已學會的字。填空答對就算學會。': 'No learned words yet. A word counts as learned when you get it right in Fill-in.', '去填空': 'Go to Fill-in',
-'目前沒有填空錯題。': 'No fill-in mistakes right now.', '變化錯題': 'Form mistakes', '目前沒有變化錯題。填空時詞對、但變化填錯的字會放在這裡。': 'No form mistakes right now. Words you get right but put in the wrong form show up here.', '目前沒有填空錯題複習。': 'No fill-in mistakes to review.', '今天沒有到期要複習的字。': 'Nothing due for review today.',
+'目前沒有填空錯題。': 'No fill-in mistakes right now.', '變化錯題': 'Form mistakes', '題型和範圍': 'Type & range', '單字清單': 'Word lists', '先遮住': 'Hidden', '不顯示': 'Hide', '最近': 'Recent', '完成': 'Done', '到期': 'Due', '目前沒有變化錯題。填空時詞對、但變化填錯的字會放在這裡。': 'No form mistakes right now. Words you get right but put in the wrong form show up here.', '目前沒有填空錯題複習。': 'No fill-in mistakes to review.', '今天沒有到期要複習的字。': 'Nothing due for review today.',
 '目前沒有聽寫錯題。': 'No dictation mistakes right now.', '這個分類沒有題目。': 'No questions in this category.', '回到待考': 'Back to words to test',
 // ---- 五十音 ----
 '假名': 'Kana', '檢視': 'View', '平假名': 'Hiragana', '片假名': 'Katakana', '五十音表': 'Chart', '練習': 'Practice', '表格分類': 'Chart sections',
@@ -169,7 +169,7 @@ const D = {
 '歡迎使用 Langern': 'Welcome to Langern', '從五十音開始，一路學到 N5 的單字和文法。先選介面語言，接下來用 30 秒認識每個分頁。': 'Start with kana and work up to N5 vocabulary and grammar. Pick a language first, then take 30 seconds to meet each tab.',
 '平假名、片假名的表，點一個字可以聽發音、看例字；切到「練習」做認字測驗。': 'Hiragana and katakana charts. Tap a kana to hear it and see an example word; switch to “Practice” to quiz yourself.',
 '字卡：挑要學的字': 'Cards: pick words to learn', '新字一張一張看：先念一次、想想意思再按「看意思」。已經會的按「已經會了」，想練的按「列入考題」，之後單選和填空就會出這些字。': 'Say the word aloud, think of the meaning, then tap “Show meaning”. Go through new words one by one: tap “I know this” for words you know and “Add to quiz” for ones to practice. Choice and Fill-in will then quiz you on them.',
-'日→中、中→日、聽發音、漢字讀音、助詞填空、詞性變化，左上角可以換題型和題目來源。': 'Japanese → meaning, meaning → Japanese, listening, kanji readings, particles and conjugation. Change the question type and source at the top left.',
+'日→中、中→日、聽發音、漢字讀音、助詞填空、詞性變化，右上角的按鈕可以換題型和範圍。': 'Japanese → meaning, meaning → Japanese, listening, kanji readings, particles and conjugation. Use the button at the top right to change type and range.',
 '填空・聽寫': 'Fill-in & dictation', '看例句打出空格裡的字，答對才算「已學會」，之後照時間排到期複習。切到「聽寫」可以練聽力。': 'Type the missing word in a sentence. Getting it right marks the word as learned, and it comes back for review on a schedule. Switch to “Dictation” to train your ear.',
 '每個文法點都有說明和例句，也有動詞、形容詞的變化規則。': 'Every grammar point has an explanation and examples, plus conjugation rules for verbs and adjectives.',
 '單字庫・設定': 'Words & settings', '看進度、搜尋單字、進入錯題和到期複習。下面的「設定」可以調音效、用 Google 登入同步進度、換介面語言。': 'See your progress, search words, and jump into mistakes and due reviews. “Settings” below has sounds, Google sign-in for syncing, and the language switch.',

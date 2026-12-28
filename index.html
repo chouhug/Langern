@@ -787,6 +787,47 @@ main{padding-bottom:calc(var(--tabh)*var(--dz) + env(safe-area-inset-bottom,0px)
 .sy-r{border-top-right-radius:0;border-bottom-right-radius:0}
 rt .sy.on{box-shadow:0 2px 0 var(--pri)}
 @media (prefers-reduced-motion:reduce){.sy{transition:none}}
+
+/* ===== 練習頁控制列（ui.js 的 QBar）：常用來源攤開，其他的放在右邊按鈕的面板裡 ===== */
+.ctl-qs{display:block;position:relative}
+.ctl-qs>.pw,.sr-sel{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;overflow:hidden;pointer-events:none}
+.qs{display:flex;align-items:center;gap:8px}
+.qs-main{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none}
+.qs-main::-webkit-scrollbar{display:none}
+.qs-main button{flex:none;min-height:44px;display:inline-flex;align-items:center;gap:4px;padding:0 9px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font-size:15px;font-weight:600;white-space:nowrap}
+.qs-main button b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.8}
+.qs-main button[aria-pressed="true"]{color:var(--fg);border-bottom-color:var(--pri)}
+.qs-main button:focus-visible{outline:2px solid var(--pri);outline-offset:-2px;border-radius:8px}
+.qs-more{flex:none;max-width:42%;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 11px;border-radius:12px;border:2px solid var(--frame);background:var(--btn);color:var(--btn-ink);font-size:14px;font-weight:600}
+.qs-more svg{width:20px;height:20px;flex:none}
+.qs-more span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qs-more.on{border-color:var(--pri);color:var(--pri)}
+.qs.solo .qs-more{flex:1;max-width:none}
+.ctl-qs .case-note{margin:8px 2px 0}
+.qs-list{gap:18px;padding-bottom:12px}
+.qs-g h4{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:600}
+.qs-opts{display:flex;flex-wrap:wrap;gap:8px}
+.qs-opts .chip{min-height:44px}
+.qs-opts .chip.zero:not([aria-pressed="true"]){color:var(--muted)}
+.qs-done{flex:none;width:100%}
+/* 設定：每一區可以收合 */
+.setgrp{gap:0}
+.setgrp section + section{border-top:1px solid var(--line);padding-top:0}
+.setgrp section{gap:8px}
+.setgrp h4.set-h{display:flex;align-items:center;min-height:52px;font-size:15px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.setgrp h4.set-h::after{content:"";margin-left:auto;margin-right:6px;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.setgrp section.open h4.set-h::after{transform:translateY(2px) rotate(225deg)}
+.setgrp section:not(.open)>:not(h4){display:none!important}
+.setgrp section.open{padding-bottom:18px}
+.setgrp h4.set-h:focus-visible{outline:2px solid var(--pri);border-radius:8px}
+.set-seg{align-self:stretch}
+.set-more>summary{min-height:44px;display:flex;align-items:center;color:var(--pri);font-size:14px;font-weight:600;cursor:pointer}
+/* 點到的字：外框，黃色螢光的字也看得出來 */
+.tk.on{box-shadow:0 0 0 2px var(--pri);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.stats{grid-template-columns:repeat(3,1fr)}
+.set-seg button{padding:0 4px}
+details.lst .set-more:not([open])>summary::after{transform:rotate(45deg)}
+details.lst .set-more>summary{padding:0}
 </style>
 </head><body>
 <header class="top"><div class="wrap">
@@ -2432,12 +2473,89 @@ function tokenizeSegs(segs, from, to, D) {
   }
   return toks;
 }
+// 閱讀故事：原文切得很碎（[寫法, 讀音, 原形]，原形 0＝語尾或助詞），把同一個詞的幾塊合起來。
+// 忙し＋そう、寝＋て＋いる、行き＋まし＋た、お＋婆＋さん → 各是一個詞。回傳 [{ i0, i1, l: 原形 }]
+const AUX = new Set('た て で まし ます ませ ましょう ない なかっ なく なけれ ば たい たく たかっ たり だり たら だ ながら れ れる られ られる せ せる させ させる ず てる ちゃっ ちゃ なきゃ てろ'.split(' '));
+// 只寫假名、同音字容易弄錯的（かみ＝髮／紙，つく＝點著／到達）：不猜是單字庫的哪個字，直接查字典
+const KANA_SKIP = new Set(['かみ', 'つく', 'うち', 'いや', 'よる', 'すむ']);
+function groupStory(ms) {
+  const out = [], uRow = /[うくぐすつぬぶむる]$/;
+  for (let i = 0; i < ms.length; i++) {
+    const [s, , l] = ms[i]; let j = i + 1, lem = l || 0;
+    const at = k => ms[k] || ['', 0, 0];
+    if (/^[お御ご]$/.test(s) && !l && at(j)[2] && !/^(し|する|いる|ある)$/.test(at(j)[0])) {
+      // お＋母＋さん、お＋皿
+      j++; if (/^(さん|ちゃん|さま|様)$/.test(at(j)[0])) j++;
+      lem = ms.slice(i, j).map(x => x[0]).join('');
+    } else if (l && /^(おば|おじ|おばあ|おじい)$/.test(s) && /^(さん|ちゃん)$/.test(at(j)[0])) { j++; lem = s + ms[j - 1][0]; }
+    else if (l && s !== l && (uRow.test(l) || /い$/.test(l))) {
+      const adj = /い$/.test(l);
+      if (at(j)[0] === 'そう' && !/[ばうえけげせてねべめれっ]$/.test(s) || at(j)[0] === 'そう' && !adj && /[えけげせてねべめれ]$/.test(s)) j++;
+      else if (adj && at(j)[0] === 'さ') j++;
+      else {
+        const eat = () => {
+          let ok = false;
+          for (;;) {
+            const [t, , tl] = at(j), prev = at(j - 1)[0]; if (tl || !t) break;
+            // で、だ、だり：只有接在「読ん、泳い」後面才是語尾；ん、でし只接在ません後面
+            if (/^(で|だ|だり)$/.test(t) ? /[んい]$/.test(prev) && !adj && j === i + 1 : t === 'ん' ? prev === 'ませ' : t === 'でし' ? prev === 'ん' && at(j - 2)[0] === 'ませ' : AUX.has(t)) { j++; ok = true; } else break;
+          }
+          return ok;
+        };
+        eat();
+        // 寝て＋いる、歩いて＋い＋ます
+        if (/^[てで]$/.test(at(j - 1)[0]) && j - 1 > i && at(j)[2] === 'いる') { j++; eat2(); }
+        function eat2() { while (AUX.has(at(j)[0]) && !at(j)[2] && !/^(で|だ|だり)$/.test(at(j)[0]) || at(j)[0] === 'ん' && at(j - 1)[0] === 'ませ' || at(j)[0] === 'でし' && at(j - 1)[0] === 'ん') j++; }
+      }
+    }
+    // 子ども＋たち
+    if (l && j === i + 1 && /^(たち|達|ら|がた)$/.test(at(j)[0]) && !at(j)[2]) j++;
+    out.push({ i0: i, i1: j, l: lem }); i = j - 1;
+  }
+  return out;
+}
+// 故事的詞 → 點了要查什麼：單字庫有就用單字庫（先看整塊的寫法，再看原形、讀音），沒有就用原形查字典（d:）
+function storyToks(ms, segAt, D, words) {
+  const G = groupStory(ms), toks = [], byRead = new Map();
+  words.forEach(w => { if (w.pg === '文法') return; const k = w.reading; byRead.set(k, byRead.has(k) && byRead.get(k) !== w.id ? 0 : w.id); });
+  const text = (a, b) => ms.slice(a, b).map(x => x[0]).join(''), read = (a, b) => ms.slice(a, b).map(x => x[1] || x[0]).join('');
+  const isPart = e => /^[fx]:/.test(e);
+  for (let g = 0; g < G.length; g++) {
+    const { i0, i1 } = G[g], one = text(i0, i1);
+    const l = G[g].l === '降る' && /^お/.test(ms[i0][1] || '') ? '降りる' : G[g].l;   // 原始資料把「木から降りる」標成 降る
+    if (isPunct(one)) continue;
+    // 好幾塊合起來是單字庫的一個詞（女＋の＋人、じゃ＋あり＋ませ＋ん）：取最長的
+    let best = null, end = g;
+    for (let k = g + 1; k < G.length && k < g + 6; k++) { const s = text(i0, G[k].i1), hit = D.get(s); if (hit && !START_ONLY.has(s)) { best = hit; end = k; } }
+    let hit = best;
+    if (!hit) {
+      hit = D.get(one);
+      // 原形對得上別的字：以原形為準（かけて 是 かける，不是同音的別的字）
+      const lh = l && (D.get(l) || (/^[ぁ-んー]+$/.test(l) && !KANA_SKIP.has(l) && byRead.get(l) ? { e: byRead.get(l) } : null));
+      if (l && lh && !isPart(lh.e) && (!hit || hit.e !== lh.e)) hit = { e: lh.e, f: one === l ? '' : /(たち|達|ら|がた)$/.test(one) && one.startsWith(l) ? '…們' : '這句裡的變化形' };
+      else if (l && hit && !lh && one !== l && !isPart(hit.e)) hit = null;
+      if (!hit && /^[お御]/.test(one) && byRead.get(read(i0, i1)) && i1 - i0 > 1) hit = { e: byRead.get(read(i0, i1)), f: '' };
+      // ある日、ある朝：「某一天」，不是「有」
+      if (one === 'ある' && /^(日|朝|夜|晩|男|女|村|時|とき)/.test((ms[i1] || [''])[0]) && !/^[がはもに]$/.test((ms[i0 - 1] || [''])[0])) hit = { e: 'd:或る', f: '' };
+    }
+    if (hit) toks.push({ s0: segAt[i0], s1: segAt[G[end].i1], e: hit.e, f: hit.f || '' });
+    else if (l) toks.push({ s0: segAt[i0], s1: segAt[i1], e: 'd:' + l, f: '' });
+    g = end;
+  }
+  return toks;
+}
 function tokenizeWord(w, D) {
   const n = w.segs.length;
   if (w.a0 < 0) return tokenizeSegs(w.segs, 0, n, D);
+  // 這題的字後面接的語尾也算在一起（住んで＋います、大切＋な）：不然點「います」會查成「有；在」
+  let end = w.a1, f = w.ans !== w.word && w.pg !== '文法' ? '這句裡的變化形' : '', str = w.ans;
+  for (let j = w.a1; j < n && j < w.a1 + 8; j++) {
+    str += w.segs[j].t; const hit = D.get(str);
+    if (hit && hit.e === w.id) { end = j + 1; f = hit.f || f; }
+  }
   return tokenizeSegs(w.segs, 0, w.a0, D)
-    .concat([{ s0: w.a0, s1: w.a1, e: w.id, f: w.ans !== w.word && w.pg !== '文法' ? '這句裡的變化形' : '', self: true }])
-    .concat(tokenizeSegs(w.segs, w.a1, n, D));
+    .concat([{ s0: w.a0, s1: end, e: w.id, f, self: true }])
+    .concat(tokenizeSegs(w.segs, end, n, D));
 }
 
 // ===== 語法補充：每個文法點標上等級，之後可依等級隱藏已經會的 =====
@@ -3843,22 +3961,14 @@ function renderReadQuiz() {
   }, () => { R.idx++; renderReadQuiz(); });
 }
 // @end shared/read-tab.js
-// 閱讀：原文是斷好詞的 [寫法, 讀音, 原形]。先用單字庫的查詢表對（頭尾要剛好在詞的邊界，免得把別的字切開），
+// 閱讀：原文是斷好詞的 [寫法, 讀音, 原形]，切得比較碎。engine.js 的 storyToks 把語尾合起來，先對單字庫，
 // 對不到的詞點了用原形查線上字典
 const readCache = new Map();
 function readToks(ms) {
   if (readCache.has(ms)) return readCache.get(ms);
-  const segs = [], cuts = new Set([0]), at = {};
-  for (const [s, r, l] of ms) {
-    at[segs.length] = { s, r, l };
-    const al = align(s, r || s) || [{ t: s, r: r || null }];
-    segs.push(...al); cuts.add(segs.length);
-  }
-  const toks = tokenizeSegs(segs, 0, segs.length, GLOSS).filter(t => t.e && cuts.has(t.s0) && cuts.has(t.s1));
-  const used = new Set(); toks.forEach(t => { for (let i = t.s0; i < t.s1; i++) used.add(i); });
-  const starts = [...cuts].sort((a, b) => a - b);
-  starts.forEach((i, k) => { const m = at[i]; if (m && m.l && !used.has(i)) toks.push({ s0: i, s1: starts[k + 1], e: 'd:' + m.l, f: '' }); });
-  toks.sort((a, b) => a.s0 - b.s0);
+  const segs = [], segAt = [0];
+  for (const [t, r] of ms) { segs.push(...(align(t, r || t) || [{ t, r: r || null }])); segAt.push(segs.length); }
+  const toks = storyToks(ms, segAt, GLOSS, WORDS);
   const out = { segs, toks }; readCache.set(ms, out); return out;
 }
 // 單字庫沒有的詞：小面板裡直接查字典
@@ -5227,6 +5337,7 @@ const PAGE = {
 //   resetRounds() 換每輪題數時要清掉的其他回合、onEntryMc() 從入口進單選前要做的事、
 // 頁面有 PAGE.mine 才顯示「新增自己的單字」和「我的單字」清單（表單 editMine 在 shared/mine.js）
 let libList = 'queued';
+const setOpen = new Set();
 const entryBtn = (tab, src, title, n) => `<button data-go="${tab}:${src}"${n ? '' : ' class="zero"'}><span>${title}</span><b>${n}</b></button>`;
 function libCounts() {
   const t = today(), rset = recentIds();
@@ -5253,20 +5364,18 @@ function renderLib() {
   const host = $('#tab-lib');
   const c = libCounts();
   const pct = Math.round(c.learned / Math.max(1, c.total - c.excluded) * 100);
-  const ents = [['fill', 'due', '到期複習', c.due], ['mc', 'mcWrong', '單選錯題', c.mcW], ['fill', 'fillWrong', '填空錯題', c.fillW], ['fill', 'formWrong', '變化錯題', PAGE.fill.formSrc ? c.form : 0], ['mc', 'mcReview', '單選錯題複習', c.mcR], ['fill', 'fillReview', '填空錯題複習', c.fillR], ['mc', 'recent', '單選最近學過', c.recent], ['fill', 'recent', '填空最近學過', c.recent], ['card', 'recent', '字卡最近學過', c.recent], ['mc', 'learned', '複習單選', c.learned], ['card', 'learned', '複習字卡', c.learned]].filter(x => x[3] > 0);
+  const ents = [['fill', 'due', '到期複習', c.due], ['mc', 'mcWrong', '單選錯題', c.mcW], ['fill', 'fillWrong', '填空錯題', c.fillW], ['fill', 'formWrong', '變化錯題', PAGE.fill.formSrc ? c.form : 0], ['mc', 'mcReview', '單選錯題複習', c.mcR], ['fill', 'fillReview', '填空錯題複習', c.fillR]].filter(x => x[3] > 0);
   host.innerHTML = `<div id="authTop"></div>
     <div class="stats">
       <div class="stat"><b>${pct}%</b><span>已學會</span></div>
       <div class="stat"><b>${c.due}</b><span>今天到期</span></div>
       <div class="stat"><b>${c.queued}</b><span>待考</span></div>
-      <div class="stat"><b>${c.mcW}</b><span>單選錯題</span></div>
-      <div class="stat"><b>${c.fillW}</b><span>填空錯題</span></div>
     </div>
     <div class="search"><input id="q" type="search" placeholder="${esc(P.searchPh)}" aria-label="搜尋單字" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(UI.libQ || '')}"></div>
     <div class="results" id="results"></div>
     ${PAGE.mine ? '<button class="btn quiet block" id="addMine">＋ 新增自己的單字</button>' : ''}
     ${ents.length ? `<div class="entry">${ents.map(x => entryBtn(...x)).join('')}</div>` : '<p class="meta" style="margin:0">目前沒有要複習的題目。練習時答錯的字、到期的字會出現在這裡。</p>'}
-    <details class="lst" id="listBox"><summary>清單（待考、已學會、錯題${PAGE.mine ? '、我的單字' : ''}）</summary>
+    <details class="lst" id="listBox"><summary>單字清單</summary>
       <div class="chips lst-chips">${[['queued', '待考', c.queued], ['learned', '已學會', c.learned], ['wrong', '錯題', c.wrong], ['wrongReview', '錯題複習', c.wrongR], ['excluded', '已排除', c.excluded]].concat(PAGE.fill.formSrc ? [['formWrong', '變化錯題', c.form]] : []).concat(PAGE.mine ? [['mine', '我的單字', c.mine]] : []).map(([k, l, n]) => `<button class="chip" data-list="${k}" aria-pressed="${libList === k}">${l}<span class="n">${n}</span></button>`).join('')}</div>
       <div class="chips lst-sub" hidden></div>
       <div class="lrows"></div>
@@ -5282,8 +5391,8 @@ function renderLib() {
           <select id="vibSel"${canVibrate ? '' : ' disabled'}>${[['on', '開'], ['off', '關']].map(([k, l]) => `<option value="${k}"${SET.vib === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
           <div class="meta">${canVibrate ? '答對短震一下，答錯震兩下。' : '這個瀏覽器不支援震動（iPhone 的網頁 App 目前都不支援）。'}${inFrame ? '<br>現在是在別的頁面裡預覽，手機通常不會震；用 Chrome 或主畫面上的 App 開才會震。' : ''}</div>
           <button class="btn quiet" id="vibTest" style="min-height:40px;margin-top:6px">測試震動</button>
-          <div class="label" style="margin-top:6px">試聽（同一類按鈕用同一個聲音）</div>
-          <div class="sfx-try">${[['blue', '青軸：列入考題、下一題'], ['soft', '輕聲嘎：次要按鈕'], ['wood', '木魚：底部分頁'], ['toggle', '開關：上方按鈕'], ['slide', '滑動開關'], ['tick', '滴：篩選標籤'], ['mallet', '木琴：' + P.mallet], ['flip', '翻頁：文法、清單'], ['peek', '啾：點單字'], ['pop', '啵：打開選單'], ['unpop', '收起'], ['ok', '答對'], ['ng', '答錯'], ['done', '一輪完成']].map(([k, l]) => `<button class="chip" data-sfx="${k}">${l}</button>`).join('')}</div>
+          <details class="set-more"><summary>試聽（同一類按鈕用同一個聲音）</summary>
+          <div class="sfx-try">${[['blue', '青軸：列入考題、下一題'], ['soft', '輕聲嘎：次要按鈕'], ['wood', '木魚：底部分頁'], ['toggle', '開關：上方按鈕'], ['slide', '滑動開關'], ['tick', '滴：篩選標籤'], ['mallet', '木琴：' + P.mallet], ['flip', '翻頁：文法、清單'], ['peek', '啾：點單字'], ['pop', '啵：打開選單'], ['unpop', '收起'], ['ok', '答對'], ['ng', '答錯'], ['done', '一輪完成']].map(([k, l]) => `<button class="chip" data-sfx="${k}">${l}</button>`).join('')}</div></details>
         </section>
         <section><h4>練習</h4>
           <label class="label" for="roundSel">每輪題數</label>
@@ -5294,7 +5403,7 @@ function renderLib() {
           <select id="hintSel"><option value="tap"${SET.fillHint !== 'show' ? ' selected' : ''}>按「提示」才顯示</option><option value="show"${SET.fillHint === 'show' ? ' selected' : ''}>一開始就顯示</option></select>
           <div class="meta">每輪題數會套用到${P.roundTabs}。「最近學過」一輪會出完範圍內的全部字；錯題複習每輪 10 題，從以前錯過的字輪流抽，抽過的要等其他字都出過才會再出現。</div>
           <label class="label" for="flipSel">字卡的意思</label>
-          <select id="flipSel"><option value="on"${SET.flip !== 'off' ? ' selected' : ''}>先遮住，按了才顯示</option><option value="off"${SET.flip === 'off' ? ' selected' : ''}>直接顯示</option></select>
+          <select id="flipSel"><option value="on"${SET.flip !== 'off' ? ' selected' : ''}>先遮住</option><option value="off"${SET.flip === 'off' ? ' selected' : ''}>直接顯示</option></select>
           <div class="meta">先念一次、想想意思再看答案，會比直接看記得牢。</div>
           <label class="label" for="flipSaySel">翻開字卡時播放發音</label>
           <select id="flipSaySel"><option value="on"${SET.flipSay !== 'off' ? ' selected' : ''}>開</option><option value="off"${SET.flipSay === 'off' ? ' selected' : ''}>關</option></select>
@@ -5306,10 +5415,10 @@ function renderLib() {
           <select id="goalSel">${GOAL_OPTS.map(n => `<option value="${n}"${goalN() === n ? ' selected' : ''}>${n} 題</option>`).join('')}</select>
           <div class="meta">上方「今日」的目標題數（單選不算）。連勝只要一天做 ${STREAK_MIN} 題就算，跟目標無關。</div>
           <label class="label" for="vtipSel">題目下面的動詞變化</label>
-          <select id="vtipSel"><option value="on"${VerbTip.on() ? ' selected' : ''}>顯示</option><option value="off"${VerbTip.on() ? '' : ' selected'}>不顯示（題目偏上）</option></select>
+          <select id="vtipSel"><option value="on"${VerbTip.on() ? ' selected' : ''}>顯示</option><option value="off"${VerbTip.on() ? '' : ' selected'}>不顯示</option></select>
           <div class="meta">字卡、單選、填空的題目下面有空位時，放一個你學過的動詞的變化。</div>
           <label class="label" for="popSel">突擊測驗</label>
-          <select id="popSel"><option value="on"${Pop.on() ? ' selected' : ''}>開（每做 ${POP_MIN}～${POP_MAX} 題，單選不算）</option><option value="off"${Pop.on() ? '' : ' selected'}>關閉</option></select>
+          <select id="popSel"><option value="on"${Pop.on() ? ' selected' : ''}>開</option><option value="off"${Pop.on() ? '' : ' selected'}>關</option></select>
           <div class="meta">每做 ${POP_MIN}～${POP_MAX} 題（每次不一定；單選不算，填空、聽寫等才算），或隔了 ${POP_AWAY_DAYS} 天以上沒打開，會跳出一組三題考你學過的字：兩題選擇（日文有漢字的字會考讀音）、一題填空。</div>
         </section>
         ${P.langHTML()}
@@ -5339,6 +5448,14 @@ function renderLib() {
     if (tab === 'fill') { UI.fillSrc = src; if (UI.fillMode === 'case') UI.fillMode = 'word'; fillRound = null; }
     if (tab === 'card') { UI.cardSrc = src; deck = null; }
     saveUI(); showTab(tab);
+  });
+  // 設定：每一區點標題展開，記住哪幾區是開著的（這次打開 App 期間）
+  $$('.setgrp>section', host).forEach((s, i) => {
+    const h = $('h4', s); h.classList.add('set-h'); h.tabIndex = 0; h.setAttribute('role', 'button');
+    const show = on => { s.classList.toggle('open', on); h.setAttribute('aria-expanded', String(on)); };
+    show(setOpen.has(i));
+    h.onclick = () => { const on = !s.classList.contains('open'); on ? setOpen.add(i) : setOpen.delete(i); show(on); Sfx.tick(); };
+    h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.onclick(); } };
   });
   const lb = $('#listBox');
   lb.addEventListener('toggle', () => { if (lb.open) fillList(lb); });
@@ -6743,7 +6860,7 @@ PAGE.tour = {
   { el: '.brand', t: '切換語言', d: '點左上角的語言名稱可以換到別的語言；也可以鎖定只學其中幾個語言，避免一次學太多。' },
   { el: '[data-tab="kana"]', tab: 'kana', t: '五十音', d: '平假名、片假名的表，點一個字可以聽發音、看例字；切到「練習」做認字測驗。' },
   { el: '[data-tab="card"]', tab: 'card', t: '字卡：挑要學的字', d: '新字一張一張看：先念一次、想想意思再按「看意思」。已經會的按「已經會了」，想練的按「列入考題」，之後單選和填空就會出這些字。' },
-  { el: '[data-tab="mc"]', tab: 'mc', t: '單選', d: '日→中、中→日、聽發音、漢字讀音、助詞填空、詞性變化，左上角可以換題型和題目來源。' },
+  { el: '[data-tab="mc"]', tab: 'mc', t: '單選', d: '日→中、中→日、聽發音、漢字讀音、助詞填空、詞性變化，右上角的按鈕可以換題型和範圍。' },
   { el: '[data-tab="fill"]', tab: 'fill', t: '填空・聽寫', d: '看例句打出空格裡的字，答對才算「已學會」，之後照時間排到期複習。切到「聽寫」可以練聽力。' },
   { el: '[data-tab="gram"]', tab: 'gram', t: '文法', d: '每個文法點都有說明和例句，也有動詞、形容詞的變化規則。' },
   { el: '[data-tab="lib"]', tab: 'lib', t: '單字庫・設定', d: '看進度、搜尋單字、進入錯題和到期複習。下面的「設定」可以調音效、用 Google 登入同步進度、換介面語言。' },
