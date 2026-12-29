@@ -4645,7 +4645,7 @@ function openWord(id) {
     if (a === 'edit') return editMine(id);
     if (a === 'queue') { touch(id, { s: 'queued' }); Batch.added(); }
     if (a === 'known') { const gap = SRS[1] + Math.floor(Math.random() * 8); touch(id, { s: 'learned', lv: 1, due: addDays(today(), gap) }); toast(`已標記為學會，${gap} 天後會再考一次`); }
-    if (a === 'reset') { touch(id, { s: 'new', lv: 0, due: '', w: {} }); toast('已移回未學'); }
+    if (a === 'reset') { touch(id, { s: 'new', lv: 0, due: '', w: {}, sb: 0, hd: 0 }); toast('已移回未學'); }
     Sheet.close(); deck = null; refreshPassive(true);
   });
 }
@@ -5412,7 +5412,7 @@ function formsLine(w) {
 //   afterMean(w) 意思下面（語言頁：變化形）、bind(host) 綁定上面這些的按鈕
 // 左上角也會顯示這個字幾天前開始學的（learnedAgo，shared/recent.js；新字不顯示）
 // 錯題：單選和填空的錯題合在「錯題」「錯題複習」兩個來源，選了之後「詞性」那格換成「全部／單選／填空」（UI.wrongKind，單字庫的清單也共用）
-// 先遮住意思（SET.flip，預設開）：只看到單字和喇叭，先念一次、想想意思，按「看意思」（或點卡片）才出現意思、變化和例句。
+// 先遮住意思（SET.flip，預設開）：只看到單字和喇叭，按鈕上寫：新字「先念一次」、學過的字「先想一下意思」，按「看意思」（或點卡片）才出現意思、變化和例句。
 // 翻開時自動播單字、標出唸到的音節（SET.flipSay，預設開；shared/syll.js），讓使用者跟自己剛剛念的比。
 // 先回想再看答案，比直接看記得牢。設定在「單字庫 → 設定 → 練習」
 let deck = null;
@@ -5489,7 +5489,7 @@ function showFlash() {
     ${P.afterHead(w)}
     ${isWrong && tags.length ? `<div class="row">${tags.map(t => `<span class="tag">${ICON.ng.replace('<svg', '<svg width="14" height="14"')}${t}</span>`).join('')}</div>` : ''}
     ${P.word(w)}
-    ${flip ? `<button class="fc-flip" id="fcFlip"><b>看意思</b><span>先念一次</span></button>` : ''}
+    ${flip ? `<button class="fc-flip" id="fcFlip"><b>看意思</b><span>${r.s === 'new' ? '先念一次' : '先想一下意思'}</span></button>` : ''}
     <div class="fc-back" id="fcBack"${flip ? ' hidden' : ''}>
     <div class="zh">${meanW(w)}</div>
     ${P.afterMean(w)}
@@ -6440,6 +6440,7 @@ function renderLib() {
           <div class="meta">播放時會標出大約唸到哪個音節。</div>
           <label class="label" for="dueCapSel">每天到期複習最多幾個字</label>
           <select id="dueCapSel">${DUE_CAPS.map(n => `<option value="${n}"${String(SET.dueCap || DUE_DEF) === String(n) ? ' selected' : ''}>${n === 'all' ? '不限' : n + ' 個'}</option>`).join('')}</select>
+          <div class="meta">每個字照遺忘曲線排：常錯的隔得短，一直答對的越隔越久，快忘記的先考。</div>
           <div class="meta">到期的字很多時，先出最容易忘的（剛學的、晚很多天的）；今天沒做到的明天接著做。每天學 10 個新字，大約要選 50 個才不會一直積。答錯一次只降兩級，不會整個重來；想超過 10 秒才答對，下次間隔不會拉長。</div>
           <label class="label" for="goalSel">每日目標</label>
           <select id="goalSel">${GOAL_OPTS.map(n => `<option value="${n}"${goalN() === n ? ' selected' : ''}>${n} 題</option>`).join('')}</select>
