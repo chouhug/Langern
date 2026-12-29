@@ -80,6 +80,8 @@ ruby{ruby-position:over;ruby-align:center}
 rt{font-size:.5em;color:var(--muted);font-family:var(--font-ja);letter-spacing:-.02em;line-height:1.1;ruby-align:center;position:relative;z-index:1}
 mark{background:var(--mark);color:var(--mark-ink);border-radius:0;padding:0;display:inline-block;line-height:1.12;vertical-align:baseline}
 mark.ms{border-top-left-radius:4px;border-bottom-left-radius:4px;padding-left:.08em}
+/* 假名比漢字寬（じゅう、しょう）時漢字之間會被撐開：每一段黃底往右多塗一點，蓋住空隙；下一段會疊在上面 */
+mark[class]:not(.me){box-shadow:.55em 0 0 var(--mark)}
 mark.me{border-top-right-radius:4px;border-bottom-right-radius:4px;padding-right:.08em}
 .wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
@@ -519,6 +521,7 @@ body.hide-furi #gloss rt,body.hide-furi .furibtn rt{visibility:visible}
 .gr-back{align-self:flex-start;min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--btn-edge);background:var(--btn);color:var(--pri);font-weight:600;box-shadow:0 2px 0 var(--btn-edge)}
 /* 文法白話課（gram-tab.js 的 ezHTML） */
 .gp-lv{margin:26px 2px 0;font-size:18px;font-weight:800;color:var(--pri)}
+.bt-n{font-size:20px;color:var(--muted)}.bt-n b{font-size:40px;color:var(--fg)}.bt-bar{width:100%;max-width:240px}.bt-set{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--muted)}.bt-set .seg{width:210px}
 .ez{display:flex;flex-direction:column;gap:18px;margin-top:14px}.ez p{margin:0}
 .ez-sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
 .ez-k{background:var(--pri-soft);border-radius:12px;padding:12px 14px}.ez-k>b,.ez-m>b{display:block;font-size:13px;color:var(--pri);margin-bottom:4px}.ez-k p{font-size:18px;font-weight:600;line-height:1.65}
@@ -838,7 +841,8 @@ rt .sy.on{box-shadow:0 2px 0 var(--pri)}
 .set-seg{align-self:stretch}
 .set-more>summary{min-height:44px;display:flex;align-items:center;color:var(--pri);font-size:14px;font-weight:600;cursor:pointer}
 /* 點到的字：外框，黃色螢光的字也看得出來 */
-.tk.on{box-shadow:0 0 0 2px var(--pri);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* 點到的字：底色從假名下面開始、下面一條粗線。不畫整圈的框，不然會壓到上面的假名 */
+.tk.on{border-radius:0;background-color:transparent;background-image:linear-gradient(var(--pri),var(--pri)),linear-gradient(var(--pri-soft),var(--pri-soft));background-size:100% 3px,100% calc(100% - .32em);background-position:0 100%,0 100%;background-repeat:no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .stats{grid-template-columns:repeat(3,1fr)}
 .set-seg button{padding:0 4px}
 details.lst .set-more:not([open])>summary::after{transform:rotate(45deg)}
@@ -4823,7 +4827,7 @@ function openWord(id) {
   $$('[data-wa]', el).forEach(b => b.onclick = () => {
     const a = b.dataset.wa;
     if (a === 'edit') return editMine(id);
-    if (a === 'queue') { touch(id, { s: 'queued' }); toast('已列入考題'); }
+    if (a === 'queue') { touch(id, { s: 'queued' }); Batch.added(); }
     if (a === 'known') { const gap = SRS[1] + Math.floor(Math.random() * 8); touch(id, { s: 'learned', lv: 1, due: addDays(today(), gap) }); toast(`已標記為學會，${gap} 天後會再考一次`); }
     if (a === 'reset') { touch(id, { s: 'new', lv: 0, due: '', w: {} }); toast('已移回未學'); }
     Sheet.close(); deck = null; refreshPassive(true);
@@ -4863,7 +4867,7 @@ function wordPool(src) {
   const t = today();
   const f = {
     new: w => getRec(w.id).s === 'new' && (w.lvn !== 2 || Level.open()),
-    learn: w => getRec(w.id).s === 'queued',
+    learn: (() => { let set; return w => (set || (set = Batch.ids())).has(w.id); })(),   // 湊滿幾個字才開（shared/batch.js）
     queued: w => getRec(w.id).s === 'queued',
     learned: w => getRec(w.id).s === 'learned',
     recent: (() => { let set; return w => (set || (set = recentIds())).has(w.id); })(),
@@ -4962,6 +4966,47 @@ function recentChange(sel, after) {
   setTimeout(() => recentAsk(v[1], after), 200);   // 等選單面板收起來
 }
 function recentCtl(onChange) { return { html: pillSelect('recentSel', '最近學過的範圍', recentOpts(), recentVal().join('')), bind: host => { const rs = $('#recentSel', host); if (rs) rs.onchange = () => recentChange(rs, onChange); } }; }
+// ================= 待考：湊滿幾個字才考（日文頁和語言頁共用：n5src/shared/batch.js） =================
+// build.js 會把這個檔複製進兩邊的頁面（見 lib-tab.js 開頭的說明）。2026-12-29 使用者要求：
+// 看一個字就馬上考一題，靠的是剛看過的印象，不是真的記得。所以「待考」（單選、填空、聽寫）先鎖住，湊滿 SET.batch 個字才開。
+// UI.batch＝已經開考的字：開了之後就能一路考完，不會因為考到剩幾個又鎖起來；後來才加的字等下一批湊滿。
+// 只影響「待考」；錯題、到期複習、最近學過照舊。沒有新字可以湊的時候（全部看完了）不鎖。
+const BATCHES = [5, 10, 20];   // 最少 5 個，不能更少
+const Batch = {
+  n() { const v = Number(SET.batch); return BATCHES.includes(v) ? v : BATCHES[0]; },
+  queued() { return WORDS.filter(w => getRec(w.id).s === 'queued').map(w => w.id); },
+  // 這個功能上線前就在待考的字：直接算已經開考
+  init() { if (!Array.isArray(UI.batch)) { UI.batch = this.queued(); saveUI(); } },
+  // 現在可以考的字
+  ids() {
+    this.init();
+    const q = this.queued(), on = new Set(UI.batch);
+    if (q.length >= this.n() || q.length + wordPool('new').length < this.n()) {
+      if (q.some(id => !on.has(id))) { UI.batch = q; saveUI(); }
+      return new Set(q);
+    }
+    return new Set(q.filter(id => on.has(id)));
+  },
+  locked() { return !this.ids().size; },
+  // 按了「列入考題」
+  added() {
+    const q = this.queued().length, n = this.n();
+    toast(this.locked() ? LVT(`已列入考題（${q}/${n}）`, `Added to quiz (${q}/${n})`) : q === n ? LVT(`湊滿 ${n} 個字，可以考了`, `${n} words ready. Time to test yourself`) : '已列入考題');
+  },
+  set(v) { SET.batch = BATCHES.includes(Number(v)) ? Number(v) : BATCHES[0]; saveSet(); mcRound = null; fillRound = null; if (PAGE.lib.resetRounds) PAGE.lib.resetRounds(); },
+  opts() { return BATCHES.map(n => `<option value="${n}"${this.n() === n ? ' selected' : ''}>${LVT(n + ' 個字', n + ' words')}</option>`).join(''); },
+  // 還鎖著的時候，題目的位置顯示這張卡
+  card(host, goCard, redraw) {
+    const q = this.queued().length, n = this.n();
+    host.innerHTML = `<div class="card empty bt"><div class="bt-n"><b>${q}</b> / ${n}</div>
+      <div class="gp-bar bt-bar" role="img" aria-label="${q} / ${n}"><i style="width:${q / n * 100}%"></i></div>
+      <p>${LVT(`再挑 ${n - q} 個字就開考。湊多一點再考，要自己想，才是真的記住。`, `Pick ${n - q} more to start the test. Testing several at once makes you recall them, and that is what sticks.`)}</p>
+      <button class="btn solid" id="emptyGo">${LVT('去字卡挑字', 'Pick words in Cards')}</button>
+      <div class="bt-set"><span>${LVT('湊滿幾個字考一次', 'Words per test')}</span><div class="seg" role="group">${BATCHES.map(k => `<button type="button" data-bt="${k}" aria-pressed="${k === n}">${k}</button>`).join('')}</div></div></div>`;
+    $('#emptyGo', host).onclick = goCard;
+    $$('[data-bt]', host).forEach(b => b.onclick = () => { this.set(b.dataset.bt); redraw(); });
+  }
+};
 // 題目上方的進度：答完一題（還沒按下一題）就先算這題做完了
 const progText = (n, d, total) => ({ left: Math.max(0, n - d), pct: n ? Math.min(100, d / n * 100) : 0 });
 function progressLine(round, total) {
@@ -5384,6 +5429,7 @@ function emptyWords(host, src) {
     due: ['今天沒有到期要複習的字。', '練習待考的字', () => { UI.fillSrc = 'learn'; saveUI(); renderFill(); }],
     dictWrong: ['目前沒有聽寫錯題。', '練習待考的字', () => { UI.dictSrc = 'learn'; saveUI(); renderFill(); }]
   }[src] || ['這個分類沒有題目。', '去字卡挑字', goCard];
+  if (src === 'learn' && Batch.locked()) return Batch.card(host, goCard, () => showTab(UI.tab));
   // 「最近學過」不看詞性，就不提詞性
   const posNote = UI.pos !== 'all' && src !== 'recent' && !isWrongSrc(src) ? `<p>目前只顯示「${POS_FILTERS.find(x => x[0] === UI.pos)[1]}」，可以改選「全部」。</p>` : '';
   host.innerHTML = `<div class="card empty"><p>${m[0]}</p>${posNote}<button class="btn solid" id="emptyGo">${m[1]}</button></div>`;
@@ -5635,7 +5681,7 @@ function showFlash() {
   $$('[data-a]', host).forEach(b => b.onclick = () => {
     const a = b.dataset.a;
     deck.cards.shift();
-    if (a === 'queue') { touch(w.id, { s: 'queued' }); toast('已列入考題'); }
+    if (a === 'queue') { touch(w.id, { s: 'queued' }); Batch.added(); }
     // 已經會了：直接算學會，3 天後出現在「到期複習」確認一次
     if (a === 'known') { const gap = SRS[1] + Math.floor(Math.random() * 8); touch(w.id, { s: 'learned', lv: 1, due: addDays(today(), gap) }); toast(`已標記為學會，${gap} 天後會再考一次`); }
     showFlash();
@@ -6554,6 +6600,9 @@ function renderLib() {
           <div class="sfx-try">${[['blue', '青軸：列入考題、下一題'], ['soft', '輕聲嘎：次要按鈕'], ['wood', '木魚：底部分頁'], ['toggle', '開關：上方按鈕'], ['slide', '滑動開關'], ['tick', '滴：篩選標籤'], ['mallet', '木琴：' + P.mallet], ['flip', '翻頁：文法、清單'], ['peek', '啾：點單字'], ['pop', '啵：打開選單'], ['unpop', '收起'], ['ok', '答對'], ['ng', '答錯'], ['done', '一輪完成']].map(([k, l]) => `<button class="chip" data-sfx="${k}">${l}</button>`).join('')}</div></details>
         </section>
         <section><h4>練習</h4>
+          <label class="label" for="batchSel">待考湊滿幾個字才考</label>
+          <select id="batchSel">${Batch.opts()}</select>
+          <div class="meta">一次多考幾個字，要自己想才答得出來，比看一個考一個記得牢。開考後可以一路考完，後來加的字算下一批。</div>
           <label class="label" for="roundSel">每輪題數</label>
           <select id="roundSel">${[10, 15, 20, 30, 50, 'all'].map(n => `<option value="${n}"${String(SET.round) === String(n) || (n === 20 && !SET.round) ? ' selected' : ''}>${n === 'all' ? '全部' : n + ' 題'}</option>`).join('')}</select>
           <label class="label" for="recentSet">「最近學過」的範圍</label>
@@ -6625,6 +6674,7 @@ function renderLib() {
   q.addEventListener('input', () => { UI.libQ = q.value; doSearch(q.value); });
   if (q.value) doSearch(q.value);
   renderVoiceBox(); renderAuthBox();
+  $('#batchSel').onchange = e => { Batch.set(e.target.value); toast(LVT(`湊滿 ${Batch.n()} 個字才考`, `Test every ${Batch.n()} words`)); };
   $('#roundSel').onchange = e => { SET.round = e.target.value === 'all' ? 'all' : Number(e.target.value); saveSet(); mcRound = null; fillRound = null; deck = null; if (P.resetRounds) P.resetRounds(); toast(SET.round === 'all' ? '每輪：全部' : `每輪 ${SET.round} 題`); };
   $('#dueCapSel').onchange = e => { SET.dueCap = e.target.value === 'all' ? 'all' : Number(e.target.value); saveSet(); fillRound = null; toast(SET.dueCap === 'all' ? '到期複習：不限' : `到期複習：每天最多 ${SET.dueCap} 個`); };
   $('#flipSaySel').onchange = e => { SET.flipSay = e.target.value; saveSet(); };
@@ -7140,7 +7190,7 @@ function doSearch(qs) {
       <div class="row">${playBtn(w.title, '單字')}${playBtn(w.sent, '例句')}${canQ ? `<button class="btn" data-q="${esc(w.id)}" style="min-height:44px">列入考題</button>` : ''}</div>
     </div>`;
   }).join('');
-  $$('[data-q]', box).forEach(b => b.onclick = () => { touch(b.dataset.q, { s: 'queued' }); toast('已列入考題'); doSearch($('#q').value); });
+  $$('[data-q]', box).forEach(b => b.onclick = () => { touch(b.dataset.q, { s: 'queued' }); Batch.added(); doSearch($('#q').value); });
 }
 
 // ================= 帳號同步（和日文頁同一份資料） =================
@@ -7436,6 +7486,7 @@ syncMine();
 applyTheme();
 renderGoal();
 Voice.init();
+Batch.init();
 Level.paint();
 showTab(UI.tab);
 Cloud.init();
