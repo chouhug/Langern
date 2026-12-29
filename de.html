@@ -518,6 +518,7 @@ body.hide-furi #gloss rt,body.hide-furi .furibtn rt{visibility:visible}
 .gr-row .gn span{background:var(--surface);border-radius:999px;padding:1px 9px;font-variant-numeric:tabular-nums;color:var(--pri);font-weight:600}
 .gr-back{align-self:flex-start;min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--btn-edge);background:var(--btn);color:var(--pri);font-weight:600;box-shadow:0 2px 0 var(--btn-edge)}
 /* 文法白話課（gram-tab.js 的 ezHTML） */
+.gp-lv{margin:26px 2px 0;font-size:18px;font-weight:800;color:var(--pri)}
 .ez{display:flex;flex-direction:column;gap:18px;margin-top:14px}.ez p{margin:0}
 .ez-sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
 .ez-k{background:var(--pri-soft);border-radius:12px;padding:12px 14px}.ez-k>b,.ez-m>b{display:block;font-size:13px;color:var(--pri);margin-bottom:4px}.ez-k p{font-size:18px;font-weight:600;line-height:1.65}
@@ -4055,8 +4056,50 @@ DE.GX_PATH = [
   "refl": {"h":["Ich freue **mich**、du freust **dich**、er freut **sich**。"],"s":[["Ich *freue mich*!","我好高興！"],["*Setzen* Sie *sich*, bitte.","請坐。"]],"x":[["Ich freue sich.","Ich freue mich.","「我」配 mich。"]],"t":"要加「自己」的動詞：sich freuen","k":"有些動詞一定要帶一個「自己」：我 mich、你 dich、他 sich。","o":1},
   "adj-end": {"h":["想法：每組只要有一個字說出男女就好。der 已經說了，形容詞就輕鬆。"],"s":[["Das ist ein *neues* Auto.","這是一輛新車。"],["Der *neue* Tisch ist schön.","那張新桌子很漂亮。"]],"x":[["ein neu Auto","ein neues Auto","Auto 是 das，所以要露出 s。"]],"t":"形容詞放名詞前面：要加尾巴","k":"前面有 der、die、das 就加 e；前面是 ein，就要自己露出男女：neu**er**、neu**e**、neu**es**。","o":1},
   "compar": {"h":["短的字常多兩點：alt → **ä**lt**er**，groß → gr**ö**ß**er**。","要背：gut → besser、viel → mehr、gern → lieber。「一樣」so … wie。"],"s":[["Berlin ist *größer als* München.","柏林比慕尼黑大。"],["Der Zug ist *schneller*.","火車比較快。"]],"x":[["größer wie","größer als","有「更」就用 als，wie 是「一樣」。"]],"t":"比較：-er als","k":"形容詞加 -er 就是「更」，「比」是 als：größer als＝比…大。","o":1},
-  "subord": {"h":["前面一定有逗號。用 denn 也是「因為」，但動詞不搬。"],"s":[["Ich bleibe zu Hause, *weil* ich krank *bin*.","我待在家，因為我生病了。"],["*Wenn* es *regnet*, bleibe ich zu Hause.","如果下雨，我就待在家。"]],"x":[["weil ich bin krank","weil ich krank bin","weil 後面，動詞放最後。"]],"t":"因為、如果、說…：動詞跑到最後","k":"weil 因為、wenn 如果、dass（說的內容）後面那一句，動詞要搬到最後。"}
+  "subord": {"h":["前面一定有逗號。用 denn 也是「因為」，但動詞不搬。"],"s":[["Ich bleibe zu Hause, *weil* ich krank *bin*.","我待在家，因為我生病了。"],["*Wenn* es *regnet*, bleibe ich zu Hause.","如果下雨，我就待在家。"]],"x":[["weil ich bin krank","weil ich krank bin","weil 後面，動詞放最後。"]],"t":"因為、如果、說…：動詞跑到最後","k":"weil 因為、wenn 如果、dass（說的內容）後面那一句，動詞要搬到最後。"},
+  "a2-zu": {"h":["能、想、必須（kann、will、muss）後面不加 zu。會拆的動詞把 zu 夾中間：auf**zu**stehen。"],"s":[["Ich versuche, Deutsch *zu lernen*.","我試著學德文。"],["Hast du Lust, ins Kino *zu gehen*?","你想去看電影嗎？"]],"x":[["Ich muss zu arbeiten.","Ich muss arbeiten.","muss 後面不加 zu。"]],"t":"去做某事：zu ＋ 動詞","k":"前面說「我想試、很重要、我有興趣」，後面用 zu ＋ 原形放句尾。"},
+  "a2-umzu": {"h":["前後兩件事要是同一個人做的。不同人就用 damit：…, **damit** du es verstehst."],"s":[["Ich lerne Deutsch, *um* in Berlin *zu arbeiten*.","我學德文是為了在柏林工作。"],["Er spart, *um* ein Auto *zu kaufen*.","他存錢是為了買車。"]],"x":[["Ich lerne Deutsch, für in Berlin zu arbeiten.","Ich lerne Deutsch, um in Berlin zu arbeiten.","für 只能接名詞。"]],"t":"為了：um … zu","k":"說目的：um 放前面，zu ＋ 原形放最後，中間夾其他東西。"},
+  "a2-obwohl": {"h":["trotzdem、deshalb 自己佔第一個位置，所以動詞馬上接在後面。"],"s":[["*Obwohl* es *regnet*, gehe ich raus.","雖然下雨，我還是出門。"],["Es regnet. *Trotzdem gehe* ich raus.","在下雨，我還是要出門。"],["Ich bin müde, *deshalb gehe* ich ins Bett.","我累了，所以要去睡。"]],"x":[["Deshalb ich gehe ins Bett.","Deshalb gehe ich ins Bett.","動詞還是要站第二個。"]],"t":"雖然、還是、所以","k":"obwohl（雖然）後面動詞放最後；trotzdem（還是）、deshalb（所以）後面緊接動詞。"},
+  "a2-ob": {"h":["Wo ist der Bahnhof? → Wissen Sie, wo der Bahnhof **ist**?"],"s":[["Ich weiß nicht, *ob* er *kommt*.","我不知道他會不會來。"],["Können Sie mir sagen, *wo* der Bahnhof *ist*?","您可以告訴我車站在哪嗎？"]],"x":[["Ich weiß nicht, wenn er kommt.（是不是）","Ich weiß nicht, ob er kommt.","「是不是」用 ob，wenn 是「如果、當」。"]],"t":"我不知道「是不是…」：ob","k":"把問題放進句子裡，動詞跑到最後。沒有問題字的（是不是）用 ob。"},
+  "a2-relativ": {"h":["男女看前面的名詞；它在後半句是被動到的，男的就變 den：der Film, **den** ich sehe。"],"s":[["Das ist die Frau, *die* hier *wohnt*.","這是住在這裡的女士。"],["Der Film, *den* ich gesehen *habe*, war gut.","我看的那部電影很好看。"]],"x":[["Der Film ich gesehen habe war gut.","Der Film, den ich gesehen habe, war gut.","德文不能省，還要加逗號。"]],"t":"「…的那個」：der Mann, der…","k":"說明放名詞後面，用 der、die、das 接起來，動詞放最後。"},
+  "a2-alswenn": {"h":[],"s":[["*Als* ich Kind *war*, wohnte ich in Taichung.","我小時候住在台中。"],["*Wenn* ich müde *bin*, trinke ich Kaffee.","我累的時候就喝咖啡。"]],"x":[["Wenn ich Kind war…","Als ich Kind war…","童年只有一次，用 als。"]],"t":"「當…時」：過去一次 als，每次 wenn","k":"過去只有一次（或一段時期）用 als，每次都這樣或以後的事用 wenn。動詞都放最後。"},
+  "a2-konj2": {"h":["大部分動詞用 würde ＋ 原形（放最後）就好。"],"s":[["*Könnten* Sie mir helfen?","可以請您幫我嗎？"],["Wenn ich Zeit *hätte*, *würde* ich mehr lesen.","要是我有時間，會多看書。"]],"x":[["Wenn ich Zeit habe, würde ich mehr lesen.","Wenn ich Zeit hätte, würde ich mehr lesen.","不是真的，兩邊都要用這種樣子。"]],"t":"可以請您…、要是…就好：könnte、würde","k":"不是真的、或想客氣一點：könnte 可以…嗎、würde 會、hätte 要是有、wäre 要是是。"},
+  "a2-futur": {"h":["一般的計畫用現在式 ＋ 時間就好：Morgen fahre ich nach Berlin."],"s":[["Morgen *wird* es *regnen*.","明天會下雨。"],["Ich *werde* dich nie *vergessen*.","我永遠不會忘記你。"]],"x":[["Er wirdet kommen.","Er wird kommen.","er 是 wird，沒有 -t。"]],"t":"將會：werde ＋ 原形","k":"ich werde、du wirst、er wird，動詞原形放最後。用來說預測和承諾。"},
+  "a2-passiv": {"h":["和將來式比：wird ＋ 原形＝將會，wird ＋ ge…t＝被。"],"s":[["Hier *wird* Deutsch *gesprochen*.","這裡說德文。"],["Das Haus *wurde* 1990 *gebaut*.","這棟房子是 1990 年蓋的。"]],"x":[["Das Haus wurde 1990 bauen.","Das Haus wurde 1990 gebaut.","被動要用過去分詞。"]],"t":"東西被怎樣：wird gemacht","k":"不說誰做的，只說東西怎樣了：wird ＋ 過去分詞（放最後）。過去用 wurde。"},
+  "a2-genitiv": {"h":["名字直接加 s，不用撇號：Anna**s** Auto。口語常說 von：das Auto von Anna。"],"s":[["Das ist das Auto *des Lehrers*.","這是老師的車。"],["Die Farbe *der Tasche* ist schön.","包包的顏色很好看。"]],"x":[["das Auto des Lehrer","das Auto des Lehrers","男的和中性名詞要加 -s。"]],"t":"誰的：des Mannes、der Frau","k":"「老師的車」：後面那個換冠詞，男和中性 des ＋ 名詞加 -s，女和很多個 der。"},
+  "a2-adjakk": {"h":["女的和中性的受格跟原樣一樣：eine neu**e** Tasche、ein neu**es** Auto。"],"s":[["Ich habe einen *neuen* Computer.","我有一台新電腦。"],["Sie kommt mit ihrem *alten* Auto.","她開她的舊車來。"]],"x":[["Ich habe einen neuer Computer.","Ich habe einen neuen Computer.","einen 後面一律 -en。"]],"t":"新的、紅的：受格和 mit 後面","k":"看到冠詞變成 den、dem、einem、einer，形容詞就全部加 -en，不用想。"},
+  "a2-verbprep": {"h":["問東西：wo(r) ＋ 小字：**Worauf** wartest du? 問人：Auf wen?"],"s":[["Ich warte *auf den Bus*.","我在等公車。"],["*Wofür* interessierst du dich?","你對什麼有興趣？"]],"x":[["Ich warte für den Bus.","Ich warte auf den Bus.","等是 auf，跟英文的 for 不一樣。"]],"t":"等、想、感興趣：固定配一個小字","k":"有些動詞一定配某個小字，整組背：warten **auf** 等、denken **an** 想到。"}
   };
+})(typeof window !== 'undefined' ? window : globalThis);
+// 第二級文法（gram2.txt）
+(function (G) {
+  const L = G.DE;
+  L.GRAMMAR.push({ id: "a2-zu", lv: 2, tag: 'A2 文法', title: "zu ＋ 原形", body: '', m: { re: /(?!)/g } },
+    { id: "a2-umzu", lv: 2, tag: 'A2 文法', title: "um … zu 為了", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:um [^.?!]+ zu [A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ]+en)(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "a2-obwohl", lv: 2, tag: 'A2 文法', title: "obwohl、trotzdem、deshalb", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:(?:[Oo]bwohl|[Tt]rotzdem|[Dd]eshalb))(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "a2-ob", lv: 2, tag: 'A2 文法', title: "間接問句：ob、wo、wann", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:ob)(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "a2-relativ", lv: 2, tag: 'A2 文法', title: "關係子句：der、die、das", body: '', m: { re: /(?!)/g } },
+    { id: "a2-alswenn", lv: 2, tag: 'A2 文法', title: "als 和 wenn（當…的時候）", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:(?:[Aa]ls|[Ww]enn) (?:ich|du|er|sie|es|wir|ihr))(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "a2-konj2", lv: 2, tag: 'A2 文法', title: "虛擬式：würde、könnte、hätte、wäre", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:(?:würde|würdest|würden|könnte|könntest|könnten|hätte|hättest|hätten|wäre|wären))(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "a2-futur", lv: 2, tag: 'A2 文法', title: "未來式 werden ＋ 原形", body: '', m: { re: /(?!)/g } },
+    { id: "a2-passiv", lv: 2, tag: 'A2 文法', title: "被動 werden ＋ 過去分詞", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:wurden?)(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "a2-genitiv", lv: 2, tag: 'A2 文法', title: "屬格：des、der", body: '', m: { re: /(?!)/g } },
+    { id: "a2-adjakk", lv: 2, tag: 'A2 文法', title: "形容詞詞尾：受格和與格", body: '', m: { re: /(?!)/g } },
+    { id: "a2-verbprep", lv: 2, tag: 'A2 文法', title: "動詞＋固定介係詞：warten auf", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:warte[nt]? [^.?!]*auf|denke?n? [^.?!]*an|interessier[A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ]+ [^.?!]*für|freu[A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ]+ [^.?!]*auf)(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } });
+  Object.assign(L.GX, {
+"a2-zu":{"ex":[],"q":[["Es ist wichtig, viel Wasser ___ .","zu trinken",["trinken","trinken zu"],"喝很多水很重要。","zu ＋ 原形放最後。"],["Ich kann heute nicht ___ .","kommen",["zu kommen","komme"],"我今天不能來。","kann 後面不加 zu。"],["Ich habe keine Zeit, Sport ___ machen.","zu",["um","für"],"我沒時間運動。","keine Zeit haben ＋ zu。"],["Er hat vergessen, mich ___ . (anrufen)","anzurufen",["zu anrufen","anrufen zu"],"他忘了打給我。","zu 夾在中間：anzurufen。"],["Sie hat Lust, Tennis zu ___ . (spielen)","spielen",["spielt","gespielt"],"她想打網球。","zu 後面用原形。"]]},
+"a2-umzu":{"ex":[],"q":[["Ich gehe in den Supermarkt, ___ Brot zu kaufen.","um",["für","damit"],"我去超市買麵包。","目的：um … zu。"],["Sie fährt nach Wien, um ihre Oma ___ .","zu besuchen",["besuchen","besucht"],"她去維也納看奶奶。","zu ＋ 原形放最後。"],["Ich spreche langsam, ___ du mich verstehst.","damit",["um","zu"],"我說慢一點，讓你聽得懂。","兩個不同的人：damit。"],["Wir stehen früh auf, um den Zug ___ . (nehmen)","zu nehmen",["nehmen zu","nehmen"],"我們早起去搭火車。","um … zu nehmen。"],["Er arbeitet viel, um Geld zu ___ .","verdienen",["verdient","verdienst"],"他為了賺錢努力工作。","zu 後面用原形。"]]},
+"a2-obwohl":{"ex":[],"q":[["___ er krank ist, arbeitet er.","Obwohl",["Trotzdem","Deshalb"],"雖然他生病了，他還在工作。","動詞在最後：obwohl。"],["Ich habe Hunger, ___ koche ich.","deshalb",["obwohl","weil"],"我餓了，所以要煮飯。","所以：deshalb。"],["Das Auto ist teuer. ___ kauft er es.","Trotzdem",["Obwohl","Weil"],"那輛車很貴，他還是買了。","還是：trotzdem。"],["Obwohl ich müde ___ , sehe ich fern.","bin",["ist","sein"],"雖然我累了，還是在看電視。","obwohl 句的動詞放最後。"],["Es ist kalt, deshalb ___ einen Mantel.","trage ich",["ich trage","ich tragen"],"天氣冷，所以我穿大衣。","deshalb 後面先放動詞。"]]},
+"a2-ob":{"ex":[],"q":[["Weißt du, ___ der Laden offen ist?","ob",["dass","wenn"],"你知道店有沒有開嗎？","是不是：ob。"],["Können Sie mir sagen, wie spät es ___ ?","ist",["sein","bist"],"可以告訴我現在幾點嗎？","動詞放最後。"],["Ich weiß nicht, ___ .","wo sie wohnt",["wo wohnt sie","sie wo wohnt"],"我不知道她住哪裡。","wo ＋ 人 ＋ 動詞。"],["Er fragt, ___ wir kommen.","wann",["dass","weil"],"他問我們什麼時候來。","問時間：wann。"],["Ich glaube, ___ er recht hat.","dass",["ob","wann"],"我相信他是對的。","說想法不是問題：dass。"]]},
+"a2-relativ":{"ex":[],"q":[["Das ist der Mann, ___ Deutsch spricht.","der",["den","die"],"這是會說德文的男人。","男的、當主角：der。"],["Die Tasche, ___ ich gekauft habe, ist rot.","die",["der","den"],"我買的包包是紅色的。","女的不變：die。"],["Der Pullover, ___ du trägst, ist schön.","den",["der","das"],"你穿的毛衣很好看。","男的、被穿：den。"],["Das Buch, ___ auf dem Tisch liegt, ist neu.","das",["die","den"],"桌上那本書是新的。","中性：das。"],["Das sind die Leute, ___ hier arbeiten.","die",["der","das"],"這些是在這裡工作的人。","很多人：die。"]]},
+"a2-alswenn":{"ex":[],"q":[["___ ich zehn war, hatte ich einen Hund.","Als",["Wenn","Wann"],"我十歲的時候有一隻狗。","過去的一段時期：als。"],["___ es regnet, nehme ich den Bus.","Wenn",["Als","Wann"],"下雨的時候我搭公車。","每次都這樣：wenn。"],["___ kommst du nach Hause?","Wann",["Wenn","Als"],"你什麼時候回家？","問問題用 wann。"],["Als ich ankam, ___ .","schlief er schon",["er schlief schon","schon er schlief"],"我到的時候他已經在睡了。","als 句佔第一個位置，動詞接著來。"],["Immer ___ ich sie sehe, lacht sie.","wenn",["als","wann"],"每次我看到她，她都在笑。","每次：immer wenn。"]]},
+"a2-konj2":{"ex":[],"q":[["___ Sie das bitte wiederholen? (können)","Könnten",["Konnten","Kannst"],"可以請您再說一次嗎？","客氣：könnten（有兩點）。"],["Wenn ich reich ___ , würde ich reisen. (sein)","wäre",["war","bin"],"要是我有錢，我會去旅行。","不是真的：wäre。"],["An deiner Stelle ___ ich zum Arzt gehen.","würde",["werde","wurde"],"我是你的話會去看醫生。","給建議：würde ＋ 原形。"],["Ich ___ gern einen Kaffee. (haben)","hätte",["hatte","habt"],"我想要一杯咖啡。","點餐：Ich hätte gern。"],["Wenn ich ein Auto hätte, ___ .","würde ich fahren",["ich würde fahren","fahre ich würde"],"要是我有車，我就開車去。","前半句佔第一個位置，動詞先來。"]]},
+"a2-futur":{"ex":[],"q":[["Ich ___ dir helfen.","werde",["wird","bin"],"我會幫你。","ich werde。"],["Was ___ du nach dem Studium machen?","wirst",["werdest","wird"],"畢業後你要做什麼？","du wirst。"],["Es wird morgen ___ . (schneien)","schneien",["schneit","geschneit"],"明天會下雪。","原形放最後。"],["Wir ___ ein Haus kaufen.","werden",["werdet","wurden"],"我們會買一棟房子。","wir werden。"],["Sie ___ bestimmt gewinnen. (她)","wird",["wirst","werde"],"她一定會贏。","她：wird。"]]},
+"a2-passiv":{"ex":[],"q":[["Das Auto wird heute ___ . (reparieren)","repariert",["reparieren","gerepariert"],"車今天會送修。","-ieren 動詞沒有 ge-。"],["Die Pizza ___ mit Käse gemacht.","wird",["werden","hat"],"披薩是用起司做的。","被動：wird。"],["Das Buch ___ 1950 geschrieben.","wurde",["wird","würde"],"這本書是 1950 年寫的。","過去：wurde。"],["Hier wird viel ___ . (tanzen)","getanzt",["tanzen","tanzt"],"這裡很多人跳舞。","過去分詞：getanzt。"],["Die Fenster ___ jede Woche geputzt.","werden",["wird","haben"],"窗戶每星期都擦。","很多個：werden。"]]},
+"a2-genitiv":{"ex":[],"q":[["Das Ende ___ Films war traurig.","des",["der","dem"],"電影的結局很悲傷。","der Film → des Films。"],["Die Mutter ___ Frau heißt Eva.","der",["des","die"],"那位女士的媽媽叫 Eva。","女的：der。"],["Der Name des ___ ist Tom. (Kind)","Kindes",["Kind","Kinder"],"那個小孩的名字是 Tom。","短的字加 -es。"],["___ Bruder ist nett. (Anna)","Annas",["Anna’s","Annaes"],"安娜的哥哥很親切。","名字直接加 s。"],["Wegen ___ Wetters bleiben wir hier.","des",["dem","der"],"因為天氣，我們留在這裡。","das Wetter → des Wetters。"]]},
+"a2-adjakk":{"ex":[],"q":[["Ich suche einen ___ Tisch. (klein)","kleinen",["kleiner","kleine"],"我在找一張小桌子。","einen ＋ -en。"],["Er wohnt in einer ___ Wohnung. (groß)","großen",["große","großer"],"他住在大公寓裡。","einer（在哪裡）＋ -en。"],["Sie kauft eine ___ Jacke. (rot)","rote",["roten","roter"],"她買一件紅外套。","女的受格不變：-e。"],["Ich fahre mit dem ___ Zug. (nächst-)","nächsten",["nächste","nächster"],"我搭下一班火車。","dem ＋ -en。"],["Wir haben ein ___ Haus. (schön)","schönes",["schönen","schöne"],"我們有一棟漂亮的房子。","ein ＋ 中性：-es。"]]},
+"a2-verbprep":{"ex":[],"q":[["Ich denke oft ___ dich.","an",["auf","für"],"我常常想到你。","denken an。"],["Wir freuen uns ___ die Ferien.","auf",["an","für"],"我們期待假期。","期待：sich freuen auf。"],["___ wartest du? — Auf den Zug.","Worauf",["Wofür","Woran"],"你在等什麼？等火車。","warten auf → worauf。"],["Sie interessiert sich ___ Musik.","für",["auf","an"],"她對音樂有興趣。","sich interessieren für。"],["Er spricht ___ seine Arbeit.","über",["auf","an"],"他在談他的工作。","sprechen über。"]]}});
+  L.GX_PATH.push(...[["把句子接起來","為了、雖然、是不是、那個…的，動詞都跑到最後",["a2-zu","a2-umzu","a2-obwohl","a2-ob","a2-relativ","a2-alswenn"],2],["客氣、假設和將來","可以請您…、要是我有…、將會",["a2-konj2","a2-futur","a2-passiv"],2],["名詞旁邊的細節","誰的、形容詞的尾巴、固定配的小字",["a2-genitiv","a2-adjakk","a2-verbprep"],2]]);
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
@@ -5885,7 +5928,8 @@ let gxHintOpen = false;
 function gxHintHTML(id) {
   const g = id && IT.GRAMMAR.find(x => x.id === id);
   const t = g ? (g.body.match(/<table[\s\S]*?<\/table>/g) || []).join('') : '';
-  return t ? `<details class="gx-hint"${gxHintOpen ? ' open' : ''}><summary>不知道要用哪個？看變化表</summary><div class="gbody scroll-x">${t}</div></details>` : '';
+  const e = id && IT.EASY && IT.EASY[id], b = t || (e && e.b ? tE(e.b) : '');
+  return b ? `<details class="gx-hint"${gxHintOpen ? ' open' : ''}><summary>不知道要用哪個？看變化表</summary><div class="gbody scroll-x">${b}</div></details>` : '';
 }
 function renderGram() {
   const host = $('#tab-gram');
@@ -5971,11 +6015,11 @@ const gxTotal = id => (PAGE.gram.gx(id) || { q: [] }).q.length;
 const gxPassed = id => !!(S.items[gxKey(id)] || {}).p;
 function gxStages() {
   let prevDone = true;
-  return (PAGE.gram.path || []).map(([title, desc, ids], i) => {
+  return (PAGE.gram.path || []).map(([title, desc, ids, lv], i) => {
     const done = ids.filter(gxPassed).length;
     const st = done === ids.length ? 'done' : prevDone ? 'open' : 'locked';
     prevDone = prevDone && done === ids.length;
-    return { i, title, desc, ids, done, st };
+    return { i, title, desc, ids, done, st, lv };
   });
 }
 const gxStageOf = id => gxStages().find(x => x.ids.includes(id));
@@ -5997,9 +6041,9 @@ function gxPathHTML() {
   const total = sts.reduce((a, x) => a + x.ids.length, 0), passed = sts.reduce((a, x) => a + x.done, 0);
   const nx = gxNext(null), nt = nx && T(nx);
   return `<div class="card gp-top"><div class="gp-tt"><b>文法關卡</b><span>已過關 ${passed} / ${total}</span></div><div class="gp-bar"><i style="width:${(passed / total * 100).toFixed(1)}%"></i></div>
-      <p class="meta">照順序學，後面的文法會用到前面的。每個文法點看完說明和範例，練習題答對八成就過關（6 題要對 5 題）；一關全部過關，下一關就會打開。</p>
+      <p class="meta">照順序學，後面的文法會用到前面的。每個文法點看完說明和範例，練習題答對八成就過關；一關全部過關，下一關就會打開。</p>
       ${nt ? `<button class="btn solid block" data-gram="${nx}">繼續學：${esc(nt)}</button>` : '<p class="gp-all">全部過關了！</p>'}</div>` +
-    sts.map(x => `<section class="gp-stage ${x.st}">
+    sts.map(x => `${x.lv === 2 && sts[x.i - 1].lv !== 2 ? `<h3 class="gp-lv">${PAGE.level.names[1]} 文法</h3>` : ''}<section class="gp-stage ${x.st}">
       <div class="gp-sh"><span class="gp-no">${x.st === 'done' ? ICON.ok : x.st === 'locked' ? ICON_LOCK : x.i + 1}</span><div class="gp-st"><b>第 ${x.i + 1} 關・${esc(x.title)}</b><span>${esc(x.desc)}</span></div><span class="gp-cnt">${x.done}/${x.ids.length}</span></div>
       ${x.st === 'locked' ? `<details class="gp-peek"><summary>完成上一關就會打開・先偷看這關的 ${x.ids.length} 個文法</summary>` : ''}
       ${x.ids.map(id => `<button class="gr-row gp-row${gxPassed(id) ? ' ok' : ''}${id === nx ? ' now' : ''}" data-gram="${id}"><b>${gxPassed(id) ? `<span class="gp-ck">${ICON.ok}</span>` : ''}${esc(T(id))}</b><span class="gn">${id === nx ? '<span class="gp-nowt">下一個</span>' : ''}›</span></button>`).join('')}${x.st === 'locked' ? '</details>' : ''}
@@ -6027,8 +6071,8 @@ function startGxQuiz(box, gx, id) {
         if (before && after && before.st !== 'done' && after.st === 'done') toast(`第 ${after.i + 1} 關完成！${P.path[after.i + 1] ? `第 ${after.i + 2} 關打開了` : '全部關卡都過了'}`, true);
         nx = gxNext(id); nt = nx ? gramTitle(nx, P.title(nx)) : '';
       }
-      const msg = all ? (perfect ? '全對，' : '') + (P.path ? '過關！' : '這個文法你會了。') : (P.path ? `答對 ${gxNeed(qs.length)} 題才算過關。` : '') + (right ? '差一點，看一下範例再練一次。' : '先看範例拆解，再回來試試。');
-      box.innerHTML = `<div class="gx-done"><div class="gx-score">${right} / ${qs.length}</div><p>${msg}</p><div class="btnrow">${all && nx ? `<button class="btn solid" data-gram="${nx}">下一個：${esc(nt)}</button><button class="btn quiet" id="gxAgain">再練一次</button>` : `<button class="btn solid" id="gxAgain">再練一次</button><button class="btn quiet" data-gpane="ex">看範例</button>`}</div></div>`;
+      const msg = all ? (perfect ? '全對，' : '') + (P.path ? '過關！' : '這個文法你會了。') : (P.path ? `答對 ${gxNeed(qs.length)} 題才算過關。` : '') + (right ? (gx.ex.length ? '差一點，看一下範例再練一次。' : '差一點，看一下說明再練一次。') : gx.ex.length ? '先看範例拆解，再回來試試。' : '先看說明，再回來試試。');
+      box.innerHTML = `<div class="gx-done"><div class="gx-score">${right} / ${qs.length}</div><p>${msg}</p><div class="btnrow">${all && nx ? `<button class="btn solid" data-gram="${nx}">下一個：${esc(nt)}</button><button class="btn quiet" id="gxAgain">再練一次</button>` : `<button class="btn solid" id="gxAgain">再練一次</button>${gx.ex.length ? '<button class="btn quiet" data-gpane="ex">看範例</button>' : '<button class="btn quiet" data-gpane="body">看說明</button>'}`}</div></div>`;
       $('#gxAgain', box).onclick = () => startGxQuiz(box, gx, id);
       $$('[data-gpane]', box).forEach(b => b.onclick = () => { gramPane = b.dataset.gpane; renderGram(); });
       const wh = $('.gp-where', box.closest('.card')); if (wh) wh.outerHTML = gxWhere(id);
@@ -6052,16 +6096,16 @@ function renderGramPoint(host, p, exs) {
   const P = PAGE.gram;
   const gx = P.gx(p.id), ez = ezOf(p.id);
   if (gramPaneId !== p.id) { gramPane = 'body'; gramPaneId = p.id; }
-  if (!gx) gramPane = 'body';
-  const seg = gx ? `<div class="seg gx-seg" role="group" aria-label="文法分頁">${[['body', '說明'], ['ex', '看範例'], ['q', '練習題']].map(([k, l]) => `<button data-gpane="${k}" aria-pressed="${gramPane === k}">${l}</button>`).join('')}</div>` : '';
-  const pane = gramPane === 'ex' ? gxExamplesHTML(gx) : gramPane === 'q' ? '<div id="gxQuiz" class="gx-quiz"></div>' : `${ez ? ezHTML(p, gx) : P.body(p)}${gx ? `<div class="btnrow gx-cta"><button class="btn quiet" data-gpane="ex">看範例拆解</button><button class="btn solid" data-gpane="q">練習題（${gx.q.length} 題）</button></div>` : ''}`;
+  if (!gx || (gramPane === 'ex' && !gx.ex.length)) gramPane = 'body';
+  const seg = gx ? `<div class="seg gx-seg" role="group" aria-label="文法分頁">${[['body', '說明'], ['ex', '看範例'], ['q', '練習題']].filter(([k]) => k !== 'ex' || gx.ex.length).map(([k, l]) => `<button data-gpane="${k}" aria-pressed="${gramPane === k}">${l}</button>`).join('')}</div>` : '';
+  const pane = gramPane === 'ex' ? gxExamplesHTML(gx) : gramPane === 'q' ? '<div id="gxQuiz" class="gx-quiz"></div>' : `${ez ? ezHTML(p, gx) : P.body(p)}${gx ? `<div class="btnrow gx-cta">${gx.ex.length ? '<button class="btn quiet" data-gpane="ex">看範例拆解</button>' : ''}<button class="btn solid" data-gpane="q">練習題（${gx.q.length} 題）</button></div>` : ''}`;
   const [title, lv] = P.head(p);
   host.innerHTML = `<button class="gr-back" id="grBack">‹ 文法列表</button>
     <div class="card">
       <div class="gr-head"><h2>${esc(gramTitle(p.id, title))}</h2><span class="lv">${lv}</span></div>${ez ? `<p class="ez-sub">${esc(title)}</p>` : ''}
       ${gxWhere(p.id)}${seg}${pane}
     </div>
-    ${gramPane !== 'body' ? '' : P.exCard(p, exs)}`;
+    ${gramPane !== 'body' || (gx && !gx.ex.length && !exs.length) ? '' : P.exCard(p, exs)}`;
   $('#grBack', host).onclick = () => { UI.gramSel = ''; saveUI(); renderGram(); window.scrollTo(0, 0); };
   const m = $('#grMore', host); if (m) m.onclick = () => { gramShow += 8; renderGram(); };
   $$('[data-gpane]', host).forEach(b => b.onclick = () => { gramPane = b.dataset.gpane; renderGram(); const c = $('.gr-head', host); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); });
