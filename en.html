@@ -518,6 +518,7 @@ body.hide-furi #gloss rt,body.hide-furi .furibtn rt{visibility:visible}
 .gr-row .gn span{background:var(--surface);border-radius:999px;padding:1px 9px;font-variant-numeric:tabular-nums;color:var(--pri);font-weight:600}
 .gr-back{align-self:flex-start;min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--btn-edge);background:var(--btn);color:var(--pri);font-weight:600;box-shadow:0 2px 0 var(--btn-edge)}
 /* 文法白話課（gram-tab.js 的 ezHTML） */
+.gp-lv{margin:26px 2px 0;font-size:18px;font-weight:800;color:var(--pri)}
 .ez{display:flex;flex-direction:column;gap:18px;margin-top:14px}.ez p{margin:0}
 .ez-sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
 .ez-k{background:var(--pri-soft);border-radius:12px;padding:12px 14px}.ez-k>b,.ez-m>b{display:block;font-size:13px;color:var(--pri);margin-bottom:4px}.ez-k p{font-size:18px;font-weight:600;line-height:1.65}
@@ -4261,8 +4262,44 @@ EN.GX_PATH = [
   "contrast": {"h":[],"s":[["*Although* it rained, we went out.","雖然下雨，我們還是出門了。"],["*Despite* the rain, we went out.","儘管下雨，我們還是出門了。"]],"x":[["Although it rained, but we went out.","Although it rained, we went out.","中文「雖然…但是」要兩個，英文只能用一個。"]],"t":"雖然、但是：後面接什麼？","k":"although 後面接句子，despite 後面接名詞或 -ing，however 自己開一個新句子。","o":1},
   "purpose": {"h":["正式一點用 in order to。so that 後面常有 can、could、wouldn’t。"],"s":[["I went to the bank *to get* some money.","我去銀行領錢。"],["I left early *so that* I wouldn’t be late.","我提早出門，才不會遲到。"]],"x":[["I went to the bank for get money.","I went to the bank to get money.","動詞前面用 to，不用 for。"]],"t":"為了：to、so that","k":"為了做什麼：直接 to ＋ 原形。為了「讓某人怎樣」：so that ＋ 句子。","o":1},
   "cause": {"h":["結果用 therefore、as a result，開一個新句子。"],"s":[["We stayed in *because* it was raining.","因為在下雨，我們待在家。"],["We stayed in *because of* the rain.","因為雨，我們待在家。"]],"x":[["because of it was raining","because it was raining","後面是句子就不加 of。"]],"t":"因為、所以：後面接什麼？","k":"because 後面接句子，because of 和 due to 後面接名詞。","o":1},
-  "markers": {"h":["寫文章時換成正式的：而且 moreover、例如 for instance。"],"s":[["*To be honest*, I didn’t like it.","老實說，我不喜歡。"],["*By the way*, have you seen my keys?","對了，你有看到我的鑰匙嗎？"]],"x":[["Actually, I’m working at a bank now.（想說「目前」）","Currently, I’m working at a bank.","actually 是「其實」，不是「目前」。"]],"t":"讓說話更自然的小字","k":"說真的 to be honest、其實 actually、總之 anyway、對了 by the way：放句子開頭，加逗號。","o":1}
+  "markers": {"h":["寫文章時換成正式的：而且 moreover、例如 for instance。"],"s":[["*To be honest*, I didn’t like it.","老實說，我不喜歡。"],["*By the way*, have you seen my keys?","對了，你有看到我的鑰匙嗎？"]],"x":[["Actually, I’m working at a bank now.（想說「目前」）","Currently, I’m working at a bank.","actually 是「其實」，不是「目前」。"]],"t":"讓說話更自然的小字","k":"說真的 to be honest、其實 actually、總之 anyway、對了 by the way：放句子開頭，加逗號。","o":1},
+  "c1-inversion": {"h":["I have never seen → **Never have I** seen。沒有助動詞就借 did：**Not only did** he lie…"],"s":[["*Never have I* seen such a mess.","我從沒看過這麼亂的。"],["*Not only did* he forget, he also lied.","他不只忘了，還說謊。"]],"x":[["Never I have seen such a mess.","Never have I seen such a mess.","否定在句首，have 要搬到 I 前面。"]],"t":"從來沒有這麼…：否定放句首就倒過來","k":"never、rarely、not only 這種否定的字搬到句首，後面就用問句的語序。","m":"這是書面、演講的說法，平常聊天用原本的順序。"},
+  "c1-cleft": {"h":[],"s":[["*It was* Anna *who* called, not Tom.","打來的是 Anna，不是 Tom。"],["*What I need is* a holiday.","我需要的是放個假。"]],"x":[["Is Anna who called.","It was Anna who called.","開頭一定要有 It。"]],"t":"重點就是這個：It was… that、What…","k":"把要強調的東西放在 It was 後面，或用 What…is 先吊胃口再說出來。"},
+  "c1-do": {"h":["常用來反駁或安撫：I **did** lock the door!（我真的有鎖！）"],"s":[["I *do* like your idea.","我真的喜歡你的點子。"],["She *did* call you.","她真的有打給你。"]],"x":[["She did called you.","She did call you.","did 已經是過去，後面用原形。"]],"t":"我「真的」有：I do like it","k":"肯定句的動詞前加 do、does、did，等於加重語氣說「真的」。"},
+  "c1-participle": {"h":["被動用過去分詞開頭：**Built** in 1900, the house is still strong."],"s":[["*Walking* home, I met an old friend.","走路回家時，我遇到老朋友。"],["*Having finished* her work, she went out.","做完工作後，她出門了。"]],"x":[["Walking home, the rain started.","Walking home, I got caught in the rain.","走路的是人，不是雨，主角要一致。"]],"t":"省掉主詞：Walking home, I…","k":"兩件事是同一個人做的，前半句可以只留 -ing；更早做完的用 Having done。"},
+  "c1-ellipsis": {"h":["「希望是」I hope so，「希望不是」I hope not。"],"s":[["“I love tea.” “*So do I*.”","「我愛喝茶。」「我也是。」"],["“I can’t swim.” “*Neither can I*.”","「我不會游泳。」「我也不會。」"]],"x":[["“I’m tired.” “So do I.”","“I’m tired.” “So am I.”","前一句是 am，回答也用 am。"]],"t":"我也是、希望如此：不用重講一遍","k":"「我也是」So do I，「我也不」Neither do I。助動詞跟前一句一樣。"},
+  "c1-ever": {"h":["however ＋ 形容詞＝不管多…：**However hard** I try…"],"s":[["*Whatever* you decide, I’ll support you.","不管你怎麼決定，我都支持你。"],["*However hard* I try, I can’t remember.","不管我多努力，就是想不起來。"]],"x":[["However I try hard, I fail.","However hard I try, I fail.","hard 要緊跟著 however。"]],"t":"不管什麼、不管多：-ever","k":"疑問字加 -ever 就是「不管…」：whatever 不管什麼、wherever 不管哪裡。"},
+  "c1-said": {"h":["說的是過去的事：to **have** done：He is said to **have left**."],"s":[["She *is said to be* very rich.","據說她非常有錢。"],["Prices *are expected to* rise.","預計物價會上漲。"]],"x":[["It is said to she is rich.","She is said to be rich.","用 It 開頭要接 that：It is said that she is rich。"]],"t":"據說他…：He is said to be…","k":"新聞、報告不說是誰說的：主詞 ＋ is said to、is believed to、is expected to。"},
+  "c1-subj": {"h":["否定直接放 not：I suggest that he **not go**. 平常說話也可以用 should go。"],"s":[["I suggest that he *see* a doctor.","我建議他去看醫生。"],["It is essential that everyone *be* on time.","大家都必須準時。"]],"x":[["I suggest him to see a doctor.","I suggest that he see a doctor.","suggest 後面不能接「人 ＋ to」。"]],"t":"建議他去：後面用原形","k":"suggest、recommend、insist、it is essential 後面 that 句的動詞用原形，he 也不加 s。"},
+  "c1-mixed": {"h":["反過來，一直都是的原因、過去的結果：If I **were** taller, I **would have** played basketball."],"s":[["If I *had slept*, I *wouldn’t be* tired now.","我當時有睡的話，現在就不會累。"],["If she *weren’t* so shy, she *would have* spoken.","她要不是這麼害羞，當時就會開口了。"]],"x":[["If I had slept, I wouldn’t have been tired now.","If I had slept, I wouldn’t be tired now.","結果是「現在」，用 would be。"]],"t":"當時…現在就…：混合的如果","k":"過去的原因、現在的結果：If ＋ had done, would ＋ 原形（now）。"},
+  "c1-futpast": {"h":["was supposed to 是「本來應該（說好的）」。"],"s":[["I *was going to* call you, but I forgot.","我本來要打給你，但忘了。"],["I *was about to* leave when it started to rain.","我正要走就下雨了。"]],"x":[["I would call you yesterday, but I forgot.","I was going to call you yesterday, but I forgot.","「本來要」用 was going to。"]],"t":"本來要、正要：was going to","k":"站在過去看將來：本來要（但沒做）was going to，正要（那一秒）was about to。"}
   };
+})(typeof window !== 'undefined' ? window : globalThis);
+// 第二級文法（gram2.txt）
+(function (G) {
+  const L = G.EN;
+  L.GRAMMAR.push({ id: "c1-inversion", lv: 2, tag: 'C1 文法', title: "倒裝：Never have I…", body: '', m: { re: /(?!)/g } },
+    { id: "c1-cleft", lv: 2, tag: 'C1 文法', title: "強調句：It was … that、What I need is…", body: '', m: { re: /(?!)/g } },
+    { id: "c1-do", lv: 2, tag: 'C1 文法', title: "強調的 do", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:(?:do|does|did) (?:like|love|want|know|think|believe|understand|care|have|need|hope|agree|remember|feel))(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "c1-participle", lv: 2, tag: 'C1 文法', title: "分詞子句：Walking home, I…", body: '', m: { re: /(?!)/g } },
+    { id: "c1-ellipsis", lv: 2, tag: 'C1 文法', title: "省略：So do I、I hope so", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:(?:[Ss]o (?:do|does|did|am|is|are|have|has|can|will|would)|[Nn]either (?:do|does|did|am|is|are|have|has|can|will|would)|(?:hope|think|suppose|guess) (?:so|not)))(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "c1-ever", lv: 2, tag: 'C1 文法', title: "whatever、however、whoever", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:(?:[Ww]hatever|[Hh]owever (?:hard|much|long|difficult|many)|[Ww]hoever|[Ww]herever|[Ww]henever|[Nn]o matter))(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "c1-said", lv: 2, tag: 'C1 文法', title: "據說：He is said to…", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:(?:is|are|was|were) (?:said|thought|believed|expected|known|reported|considered) to)(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "c1-subj", lv: 2, tag: 'C1 文法', title: "建議、要求：suggest that he go", body: '', m: { re: /(?!)/g } },
+    { id: "c1-mixed", lv: 2, tag: 'C1 文法', title: "混合條件句", body: '', m: { re: /(?!)/g } },
+    { id: "c1-futpast", lv: 2, tag: 'C1 文法', title: "當時正要：was going to、was about to", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:(?:was|were) (?:going to|about to|to have|supposed to))(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } });
+  Object.assign(L.GX, {
+"c1-inversion":{"ex":[],"q":[["Rarely ___ such talent.","do we see",["we see","we do see"],"我們很少看到這樣的才華。","rarely 在句首，用問句語序。"],["Not only ___ late, but he also forgot the tickets.","was he",["he was","he did"],"他不只遲到，還忘了帶票。","be 動詞搬到前面。"],["No sooner ___ than the phone rang.","had I sat down",["I had sat down","did I sat down"],"我才剛坐下，電話就響了。","no sooner had … than。"],["Only then ___ the truth.","did I realise",["I realised","I did realise"],"到那時我才明白真相。","only then 在句首，借 did。"],["Under no circumstances ___ this door.","should you open",["you should open","you open"],"無論如何都不可以打開這扇門。","否定的詞組在句首也要倒裝。"]]},
+"c1-cleft":{"ex":[],"q":[["___ was the noise that woke me up.","It",["What","That it"],"吵醒我的是那個聲音。","It was … that。"],["___ I like about her is her honesty.","What",["That","Which"],"我喜歡她的地方是她很誠實。","What … is。"],["It was in Paris ___ they met.","that",["which","what"],"他們就是在巴黎認識的。","It was … that。"],["What he did ___ call the police.","was",["did","were"],"他做的是打電話報警。","What he did was ＋ 原形。"],["It was my brother ___ broke the window.","who",["which","what"],"打破窗戶的是我弟弟。","強調人用 who 或 that。"]]},
+"c1-do":{"ex":[],"q":[["I ___ understand your point, but I disagree.","do",["am","have"],"我真的懂你的意思，但我不同意。","加強語氣：do ＋ 原形。"],["He ___ care about you, you know.","does",["do","is"],"他其實真的在乎你。","he 用 does。"],["We did ___ to warn them.","try",["tried","trying"],"我們真的有試著警告他們。","did 後面用原形。"],["Do ___ down, please.","sit",["sitting","to sit"],"請坐請坐。","Do ＋ 原形：熱情地請人。"],["“You didn’t lock it.” “I ___ lock it!”","did",["do","have"],"「你沒鎖。」「我有鎖！」","反駁過去的事：did。"]]},
+"c1-participle":{"ex":[],"q":[["___ the news, she burst into tears.","Hearing",["Heard","Hear"],"聽到消息，她哭了出來。","同一個人做：-ing。"],["Having ___ the book, I returned it.","read",["reading","to read"],"看完書後我就還了。","Having ＋ 過去分詞。"],["___ what to say, he stayed silent.","Not knowing",["Knowing not","Didn’t know"],"不知道該說什麼，他保持沉默。","否定：Not ＋ -ing。"],["___ in simple English, the book is easy to follow.","Written",["Writing","Having written"],"這本書用簡單英文寫成，很好懂。","書是「被寫」：Written。"],["Feeling tired, ___ .","I went to bed early",["my bed was nice","the day was long"],"覺得累，我早早就睡了。","兩半的主角要一樣。"]]},
+"c1-ellipsis":{"ex":[],"q":[["“I’ve seen it.” “So ___ I.”","have",["do","am"],"「我看過了。」「我也是。」","前一句用 have。"],["“She doesn’t eat meat.” “___ do I.”","Neither",["So","Either"],"「她不吃肉。」「我也不吃。」","否定的「也」：neither。"],["“Is it going to rain?” “I hope ___ .”","not",["no","don’t"],"「會下雨嗎？」「希望不會。」","I hope not。"],["“Will he come?” “I think ___ .”","so",["it","yes"],"「他會來嗎？」「我想會吧。」","I think so。"],["“I went to Rome.” “So ___ I.”","did",["do","was"],"「我去了羅馬。」「我也是。」","過去式用 did。"]]},
+"c1-ever":{"ex":[],"q":[["___ happens, stay calm.","Whatever",["However","Wherever"],"不管發生什麼，保持冷靜。","不管什麼：whatever。"],["___ you go, take your phone.","Wherever",["Whatever","Whoever"],"不管去哪都帶著手機。","不管哪裡：wherever。"],["However ___ it is, I want to buy it.","expensive",["expense","expensively"],"不管多貴我都想買。","however ＋ 形容詞。"],["___ told you that was wrong.","Whoever",["Whatever","Whenever"],"不管是誰跟你說的，都錯了。","不管誰：whoever。"],["No matter ___ late it is, call me.","how",["what","very"],"不管多晚都打給我。","no matter how ＋ 形容詞。"]]},
+"c1-said":{"ex":[],"q":[["The painting is believed ___ a fake.","to be",["that is","being"],"一般認為這幅畫是假的。","is believed to ＋ 原形。"],["___ is said that the castle is haunted.","It",["He","There"],"據說這座城堡鬧鬼。","It is said that ＋ 句子。"],["He is thought to ___ the country last week.","have left",["left","leave"],"一般認為他上週已離開該國。","過去的事：to have done。"],["The train ___ to arrive at noon.","is expected",["expects","is expecting"],"火車預計中午到。","被預計：is expected。"],["They are ___ to be living abroad.","reported",["reporting","report"],"據報導他們住在國外。","are reported to。"]]},
+"c1-subj":{"ex":[],"q":[["The doctor recommended that she ___ more.","rest",["to rest","resting"],"醫生建議她多休息。","用原形，不加 s。"],["It is vital that he ___ told the truth.","be",["to be","being"],"一定要告訴他實話。","be 用原形。"],["They insisted that we ___ for dinner.","stay",["to stay","staying"],"他們堅持要我們留下來吃晚餐。","insist that ＋ 原形。"],["I suggest that he ___ alone.","not go",["to not go","not goes"],"我建議他不要自己去。","否定：not ＋ 原形。"],["She suggested ___ a break.","taking",["to take","us to take"],"她建議休息一下。","沒有 that 就用 -ing。"]]},
+"c1-mixed":{"ex":[],"q":[["If you had saved money, you ___ rich now.","would be",["would have been","will be"],"你當時有存錢的話，現在就有錢了。","現在的結果：would be。"],["If I ___ French, I would have understood him.","spoke",["speak","would speak"],"我要是會法文，當時就聽得懂他了。","一直都不會：過去式。"],["If we ___ the map, we wouldn’t be lost now.","had brought",["brought to","would bring"],"當時有帶地圖，現在就不會迷路。","過去的原因：had done。"],["If he weren’t so lazy, he ___ the exam last year.","would have passed",["would pass","had passed"],"他要不是這麼懶，去年就考過了。","過去的結果：would have done。"],["I’d still have a job if I ___ on time that day.","had arrived",["arrive","would arrive"],"那天要是準時到，我現在還有工作。","過去的原因：had arrived。"]]},
+"c1-futpast":{"ex":[],"q":[["We ___ to go out, but we were too tired.","were going",["would","are going"],"我們本來要出門，但太累了。","本來要：were going to。"],["She was ___ to speak when the lights went out.","about",["going","just"],"她正要開口，燈就熄了。","那一秒正要：about to。"],["The parcel was ___ to arrive yesterday.","supposed",["suppose","supposing"],"包裹本來昨天該到的。","was supposed to。"],["He said he ___ help us.","would",["will","was"],"他說他會幫我們。","轉述將來：would。"],["I was just ___ to call you!","about",["almost","near"],"我才正要打給你！","just about to。"]]}});
+  L.GX_PATH.push(...[["強調","把重點搬到前面，語氣更強",["c1-inversion","c1-cleft","c1-do"],2],["寫得更精簡","少用幾個字，讀起來更俐落",["c1-participle","c1-ellipsis","c1-ever"],2],["客觀、正式、更細的假設","據說、建議他去、當時就要",["c1-said","c1-subj","c1-mixed","c1-futpast"],2]]);
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
@@ -6091,7 +6128,8 @@ let gxHintOpen = false;
 function gxHintHTML(id) {
   const g = id && IT.GRAMMAR.find(x => x.id === id);
   const t = g ? (g.body.match(/<table[\s\S]*?<\/table>/g) || []).join('') : '';
-  return t ? `<details class="gx-hint"${gxHintOpen ? ' open' : ''}><summary>不知道要用哪個？看變化表</summary><div class="gbody scroll-x">${t}</div></details>` : '';
+  const e = id && IT.EASY && IT.EASY[id], b = t || (e && e.b ? tE(e.b) : '');
+  return b ? `<details class="gx-hint"${gxHintOpen ? ' open' : ''}><summary>不知道要用哪個？看變化表</summary><div class="gbody scroll-x">${b}</div></details>` : '';
 }
 function renderGram() {
   const host = $('#tab-gram');
@@ -6177,11 +6215,11 @@ const gxTotal = id => (PAGE.gram.gx(id) || { q: [] }).q.length;
 const gxPassed = id => !!(S.items[gxKey(id)] || {}).p;
 function gxStages() {
   let prevDone = true;
-  return (PAGE.gram.path || []).map(([title, desc, ids], i) => {
+  return (PAGE.gram.path || []).map(([title, desc, ids, lv], i) => {
     const done = ids.filter(gxPassed).length;
     const st = done === ids.length ? 'done' : prevDone ? 'open' : 'locked';
     prevDone = prevDone && done === ids.length;
-    return { i, title, desc, ids, done, st };
+    return { i, title, desc, ids, done, st, lv };
   });
 }
 const gxStageOf = id => gxStages().find(x => x.ids.includes(id));
@@ -6203,9 +6241,9 @@ function gxPathHTML() {
   const total = sts.reduce((a, x) => a + x.ids.length, 0), passed = sts.reduce((a, x) => a + x.done, 0);
   const nx = gxNext(null), nt = nx && T(nx);
   return `<div class="card gp-top"><div class="gp-tt"><b>文法關卡</b><span>已過關 ${passed} / ${total}</span></div><div class="gp-bar"><i style="width:${(passed / total * 100).toFixed(1)}%"></i></div>
-      <p class="meta">照順序學，後面的文法會用到前面的。每個文法點看完說明和範例，練習題答對八成就過關（6 題要對 5 題）；一關全部過關，下一關就會打開。</p>
+      <p class="meta">照順序學，後面的文法會用到前面的。每個文法點看完說明和範例，練習題答對八成就過關；一關全部過關，下一關就會打開。</p>
       ${nt ? `<button class="btn solid block" data-gram="${nx}">繼續學：${esc(nt)}</button>` : '<p class="gp-all">全部過關了！</p>'}</div>` +
-    sts.map(x => `<section class="gp-stage ${x.st}">
+    sts.map(x => `${x.lv === 2 && sts[x.i - 1].lv !== 2 ? `<h3 class="gp-lv">${PAGE.level.names[1]} 文法</h3>` : ''}<section class="gp-stage ${x.st}">
       <div class="gp-sh"><span class="gp-no">${x.st === 'done' ? ICON.ok : x.st === 'locked' ? ICON_LOCK : x.i + 1}</span><div class="gp-st"><b>第 ${x.i + 1} 關・${esc(x.title)}</b><span>${esc(x.desc)}</span></div><span class="gp-cnt">${x.done}/${x.ids.length}</span></div>
       ${x.st === 'locked' ? `<details class="gp-peek"><summary>完成上一關就會打開・先偷看這關的 ${x.ids.length} 個文法</summary>` : ''}
       ${x.ids.map(id => `<button class="gr-row gp-row${gxPassed(id) ? ' ok' : ''}${id === nx ? ' now' : ''}" data-gram="${id}"><b>${gxPassed(id) ? `<span class="gp-ck">${ICON.ok}</span>` : ''}${esc(T(id))}</b><span class="gn">${id === nx ? '<span class="gp-nowt">下一個</span>' : ''}›</span></button>`).join('')}${x.st === 'locked' ? '</details>' : ''}
@@ -6233,8 +6271,8 @@ function startGxQuiz(box, gx, id) {
         if (before && after && before.st !== 'done' && after.st === 'done') toast(`第 ${after.i + 1} 關完成！${P.path[after.i + 1] ? `第 ${after.i + 2} 關打開了` : '全部關卡都過了'}`, true);
         nx = gxNext(id); nt = nx ? gramTitle(nx, P.title(nx)) : '';
       }
-      const msg = all ? (perfect ? '全對，' : '') + (P.path ? '過關！' : '這個文法你會了。') : (P.path ? `答對 ${gxNeed(qs.length)} 題才算過關。` : '') + (right ? '差一點，看一下範例再練一次。' : '先看範例拆解，再回來試試。');
-      box.innerHTML = `<div class="gx-done"><div class="gx-score">${right} / ${qs.length}</div><p>${msg}</p><div class="btnrow">${all && nx ? `<button class="btn solid" data-gram="${nx}">下一個：${esc(nt)}</button><button class="btn quiet" id="gxAgain">再練一次</button>` : `<button class="btn solid" id="gxAgain">再練一次</button><button class="btn quiet" data-gpane="ex">看範例</button>`}</div></div>`;
+      const msg = all ? (perfect ? '全對，' : '') + (P.path ? '過關！' : '這個文法你會了。') : (P.path ? `答對 ${gxNeed(qs.length)} 題才算過關。` : '') + (right ? (gx.ex.length ? '差一點，看一下範例再練一次。' : '差一點，看一下說明再練一次。') : gx.ex.length ? '先看範例拆解，再回來試試。' : '先看說明，再回來試試。');
+      box.innerHTML = `<div class="gx-done"><div class="gx-score">${right} / ${qs.length}</div><p>${msg}</p><div class="btnrow">${all && nx ? `<button class="btn solid" data-gram="${nx}">下一個：${esc(nt)}</button><button class="btn quiet" id="gxAgain">再練一次</button>` : `<button class="btn solid" id="gxAgain">再練一次</button>${gx.ex.length ? '<button class="btn quiet" data-gpane="ex">看範例</button>' : '<button class="btn quiet" data-gpane="body">看說明</button>'}`}</div></div>`;
       $('#gxAgain', box).onclick = () => startGxQuiz(box, gx, id);
       $$('[data-gpane]', box).forEach(b => b.onclick = () => { gramPane = b.dataset.gpane; renderGram(); });
       const wh = $('.gp-where', box.closest('.card')); if (wh) wh.outerHTML = gxWhere(id);
@@ -6258,16 +6296,16 @@ function renderGramPoint(host, p, exs) {
   const P = PAGE.gram;
   const gx = P.gx(p.id), ez = ezOf(p.id);
   if (gramPaneId !== p.id) { gramPane = 'body'; gramPaneId = p.id; }
-  if (!gx) gramPane = 'body';
-  const seg = gx ? `<div class="seg gx-seg" role="group" aria-label="文法分頁">${[['body', '說明'], ['ex', '看範例'], ['q', '練習題']].map(([k, l]) => `<button data-gpane="${k}" aria-pressed="${gramPane === k}">${l}</button>`).join('')}</div>` : '';
-  const pane = gramPane === 'ex' ? gxExamplesHTML(gx) : gramPane === 'q' ? '<div id="gxQuiz" class="gx-quiz"></div>' : `${ez ? ezHTML(p, gx) : P.body(p)}${gx ? `<div class="btnrow gx-cta"><button class="btn quiet" data-gpane="ex">看範例拆解</button><button class="btn solid" data-gpane="q">練習題（${gx.q.length} 題）</button></div>` : ''}`;
+  if (!gx || (gramPane === 'ex' && !gx.ex.length)) gramPane = 'body';
+  const seg = gx ? `<div class="seg gx-seg" role="group" aria-label="文法分頁">${[['body', '說明'], ['ex', '看範例'], ['q', '練習題']].filter(([k]) => k !== 'ex' || gx.ex.length).map(([k, l]) => `<button data-gpane="${k}" aria-pressed="${gramPane === k}">${l}</button>`).join('')}</div>` : '';
+  const pane = gramPane === 'ex' ? gxExamplesHTML(gx) : gramPane === 'q' ? '<div id="gxQuiz" class="gx-quiz"></div>' : `${ez ? ezHTML(p, gx) : P.body(p)}${gx ? `<div class="btnrow gx-cta">${gx.ex.length ? '<button class="btn quiet" data-gpane="ex">看範例拆解</button>' : ''}<button class="btn solid" data-gpane="q">練習題（${gx.q.length} 題）</button></div>` : ''}`;
   const [title, lv] = P.head(p);
   host.innerHTML = `<button class="gr-back" id="grBack">‹ 文法列表</button>
     <div class="card">
       <div class="gr-head"><h2>${esc(gramTitle(p.id, title))}</h2><span class="lv">${lv}</span></div>${ez ? `<p class="ez-sub">${esc(title)}</p>` : ''}
       ${gxWhere(p.id)}${seg}${pane}
     </div>
-    ${gramPane !== 'body' ? '' : P.exCard(p, exs)}`;
+    ${gramPane !== 'body' || (gx && !gx.ex.length && !exs.length) ? '' : P.exCard(p, exs)}`;
   $('#grBack', host).onclick = () => { UI.gramSel = ''; saveUI(); renderGram(); window.scrollTo(0, 0); };
   const m = $('#grMore', host); if (m) m.onclick = () => { gramShow += 8; renderGram(); };
   $$('[data-gpane]', host).forEach(b => b.onclick = () => { gramPane = b.dataset.gpane; renderGram(); const c = $('.gr-head', host); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); });

@@ -518,6 +518,7 @@ body.hide-furi #gloss rt,body.hide-furi .furibtn rt{visibility:visible}
 .gr-row .gn span{background:var(--surface);border-radius:999px;padding:1px 9px;font-variant-numeric:tabular-nums;color:var(--pri);font-weight:600}
 .gr-back{align-self:flex-start;min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--btn-edge);background:var(--btn);color:var(--pri);font-weight:600;box-shadow:0 2px 0 var(--btn-edge)}
 /* 文法白話課（gram-tab.js 的 ezHTML） */
+.gp-lv{margin:26px 2px 0;font-size:18px;font-weight:800;color:var(--pri)}
 .ez{display:flex;flex-direction:column;gap:18px;margin-top:14px}.ez p{margin:0}
 .ez-sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
 .ez-k{background:var(--pri-soft);border-radius:12px;padding:12px 14px}.ez-k>b,.ez-m>b{display:block;font-size:13px;color:var(--pri);margin-bottom:4px}.ez-k p{font-size:18px;font-weight:600;line-height:1.65}
@@ -3868,8 +3869,53 @@ ES.GX_PATH = [
   "perfecto": {"h":["hablar → habl**ado**，comer → com**ido**。這個尾巴不分男女。","常用但不規則：hecho 做、visto 看、dicho 說、escrito 寫。"],"s":[["Hoy *he comido* paella.","今天我吃了海鮮飯。"],["¿*Has estado* en España?","你去過西班牙嗎？"]],"x":[["Tengo comido.","He comido.","這裡的「有」用 he，不用 tengo。"]],"t":"做過了：he ＋ -ado","k":"說今天或到目前為止做過的事：he、has、ha ＋ 動詞（-ar → -ado，其他 → -ido）。","o":1},
   "imper": {"h":["對您：把最後的母音對調，a 變 e、e 變 a：mir**e**、com**a**。","短的要背：ven 來、haz 做、di 說、pon 放。"],"s":[["¡*Mira* esto!","看這個！"],["*Siga* todo recto.","請一直往前走。（對您）"]],"x":[["¡Miras!","¡Mira!","不用 s。"]],"t":"叫別人做事","k":"對朋友：用「他」的現在式就好：Mira!（看！）、Come!（吃！）","o":1},
   "conj": {"h":["y 碰到 i 開頭的字變 e：español **e** inglés，比較好唸。"],"s":[["Estoy cansado, *pero* contento.","我很累，但很開心。"],["*Si* llueve, me quedo en casa.","如果下雨，我就待在家。"]],"x":[],"t":"和、但是、因為、如果","k":"y 和、pero 但是、o 或、porque 因為、cuando 當、si 如果。後面照常說，語序不變。","m":"si 沒帽子是「如果」，sí 有帽子是「是的」。"},
-  "compar": {"h":["「比較不」menos。「一樣」tan … como。"],"s":[["Madrid es *más grande que* Sevilla.","馬德里比塞維亞大。"],["Este es *mejor*.","這個比較好。"]],"x":[["más bueno（想說「更好」）","mejor","「更好」是 mejor，「更差」是 peor。"]],"t":"比較：más … que","k":"「更」más，「比」que：Él es más alto que yo＝他比我高。"}
+  "compar": {"h":["「比較不」menos。「一樣」tan … como。"],"s":[["Madrid es *más grande que* Sevilla.","馬德里比塞維亞大。"],["Este es *mejor*.","這個比較好。"]],"x":[["más bueno（想說「更好」）","mejor","「更好」是 mejor，「更差」是 peor。"]],"t":"比較：más … que","k":"「更」más，「比」que：Él es más alto que yo＝他比我高。"},
+  "a2-indef": {"h":["hablar → habl**é**，comer → com**í**。重音在最後，唸重一點。"],"s":[["Ayer *comí* paella.","昨天我吃了海鮮飯。"],["¿*Hablaste* con Ana?","你跟 Ana 說了嗎？"]],"x":[["Ayer hablo con Ana.","Ayer hablé con Ana.","有「昨天」就用過去式。"]],"t":"昨天做了：-é、-aste、-ó","k":"做完、時間過去了的事：-ar 用 -é、-aste、-ó；-er、-ir 用 -í、-iste、-ió。","m":"重音差很多：hablo 我說、habló 他說了。"},
+  "a2-indefirr": {"h":["「我」用 -e、「他」用 -o，而且沒有重音：tuv**e**、tuv**o**。ser 和 ir 長一樣：fui、fue。"],"s":[["Ayer *fui* al cine.","昨天我去看電影。"],["¿Qué *hiciste* el sábado?","星期六你做了什麼？"]],"x":[["Ayer yo hací la cena.","Ayer yo hice la cena.","hacer 的過去是 hice。"]],"t":"去了、做了、有了：要背的過去式","k":"最常用的都不規則：fui 去了、hice 做了、tuve 有了、estuve 在、dije 說了。"},
+  "a2-imperf": {"h":["只有三個不規則：era（ser）、iba（ir）、veía（ver）。"],"s":[["De niño *vivía* en Taichung.","小時候我住台中。"],["Antes *trabajaba* mucho.","我以前工作很多。"]],"x":[["De niño jugué siempre al fútbol.","De niño jugaba siempre al fútbol.","以前的習慣用 -aba、-ía。"]],"t":"以前常常、那時候：-aba、-ía","k":"說以前的習慣或當時的背景：-ar 換成 -aba，-er、-ir 換成 -ía。"},
+  "a2-impvsindef": {"h":[],"s":[["*Dormía* cuando *sonó* el teléfono.","電話響的時候我正在睡。"],["*Hacía* sol y *fuimos* al parque.","那天出太陽，我們去了公園。"]],"x":[["Cuando llegaba, ella dormía.（到了那一刻）","Cuando llegué, ella dormía.","「到了」是一瞬間的事件。"]],"t":"背景還是事件？","k":"想成拍電影：一直在的背景用 -aba、-ía，突然發生的動作用 -é、-ó。","m":"mientras（當…時）多配背景；de repente（突然）配事件。"},
+  "a2-futuro": {"h":["要背的：tendré 會有、haré 會做、podré 能、saldré 會出門、vendré 會來。"],"s":[["Mañana *lloverá*.","明天會下雨。"],["Te *llamaré* luego.","我等等會打給你。"]],"x":[["hablré","hablaré","原形要完整留著。"]],"t":"將來：原形直接加 -é、-ás、-á","k":"不用拿掉東西，原形後面直接加：hablar → hablar**é**。三組動詞都一樣。"},
+  "a2-condic": {"h":["我是你的話：Yo **que tú**, iría."],"s":[["*Me gustaría* visitar Granada.","我很想去格拉納達。"],["*Deberías* descansar.","你應該休息。"],["¿*Podrías* ayudarme?","可以請你幫我嗎？"]],"x":[["Me gusta visitar Granada.（想說「我很想去」）","Me gustaría visitar Granada.","me gusta 是「我平常就喜歡」。"]],"t":"我會想…、你應該…：-ría","k":"原形 ＋ -ía：說願望、給建議、客氣地請求：me gustaría、deberías、podrías。"},
+  "a2-le": {"h":["後面說出名字時，前面的 le 還是要留：**Le** doy el libro **a Ana**."],"s":[["*Le* escribo un correo.","我寫一封信給他。"],["*Le* doy el libro a Ana.","我把書給 Ana。"]],"x":[["Doy el libro a Ana.","Le doy el libro a Ana.","西班牙文習慣前面先放 le。"]],"t":"給他、給她：le","k":"「給誰、對誰說」用 le（一個人）、les（很多人）；「看到、買它」才用 lo、la。"},
+  "a2-selo": {"h":["le ＋ lo 不好唸，le 變成 se：**se lo** doy＝我把它給他。"],"s":[["¿El libro? *Te lo* doy mañana.","那本書？我明天給你。"],["¿Las llaves? *Se las* di a Ana.","鑰匙？我給 Ana 了。"]],"x":[["Le lo doy.","Se lo doy.","le 碰到 lo 要變 se。"]],"t":"把它給我：me lo、se lo","k":"兩個小字一起時，人在前、東西在後：¿**Me lo** das?＝你把它給我嗎？"},
+  "a2-porpara": {"h":["「你為什麼做」¿Por qué?（原因），「做這個要幹嘛」¿Para qué?（目的）。"],"s":[["Estudio español *para* viajar.","我為了旅行學西班牙文。"],["Gracias *por* tu ayuda.","謝謝你的幫忙。"],["Paseamos *por* el parque.","我們在公園裡散步。"]],"x":[["Gracias para todo.","Gracias por todo.","謝的是「原因」，用 por。"]],"t":"因為、為了：por、para","k":"para 往前看（目標、給誰、期限），por 往回看（原因、經過、交換）。"},
+  "a2-negimp": {"h":["從「我」的樣子開始變：hago → no hag**as**，salgo → no salg**as**。去：no vayas。"],"s":[["¡*No toques* eso!","不要碰那個！"],["*No te preocupes*.","別擔心。"]],"x":[["¡No habla!","¡No hables!","「不要」的母音要對調。"]],"t":"不要…！：No ＋ 母音對調","k":"叫朋友「不要做」：-ar 用 -es，-er、-ir 用 -as：¡No habl**es**! ¡No com**as**!"},
+  "a2-superl": {"h":["「在…裡最」用 de：el más alto **de** la clase。最好 el mejor。"],"s":[["Es *la más inteligente* de la clase.","她是班上最聰明的。"],["La paella está *buenísima*.","海鮮飯超級好吃。"]],"x":[["muy buenísimo","buenísimo","-ísimo 已經是「非常」了。"]],"t":"最…、超…：el más、-ísimo","k":"「最」是 el más（女 la más），「超級」把尾巴換成 -ísimo：bueno → buenísimo。"},
+  "a2-que": {"h":[],"s":[["El libro *que* leo es interesante.","我在看的書很有趣。"],["Es la ciudad *donde* nací.","這是我出生的城市。"]],"x":[["El libro leo es bueno.","El libro que leo es bueno.","英文可以省，西班牙文不行。"]],"t":"「…的那個」：que","k":"人和東西都用 que，放名詞後面：el chico **que** habla＝在說話的男生。地方用 donde。"},
+  "a2-llevar": {"h":["也可以用現在式 ＋ desde hace：Estudio español **desde hace** dos años."],"s":[["*Llevo* un año *viviendo* aquí.","我住在這裡一年了。"],["Trabajo aquí *desde hace* un mes.","我在這裡工作一個月了。"]],"x":[["He estudiado por dos años.（還在學）","Llevo dos años estudiando.","到現在還在做，用 llevo。"]],"t":"已經做了多久：llevo … -ando","k":"「我學兩年了」：Llevo dos años estudiando。llevo ＋ 時間 ＋ -ando／-iendo。"}
   };
+})(typeof window !== 'undefined' ? window : globalThis);
+// 第二級文法（gram2.txt）
+(function (G) {
+  const L = G.ES;
+  L.GRAMMAR.push({ id: "a2-indef", lv: 2, tag: 'A2 文法', title: "簡單過去式 indefinido（規則）", body: '', m: { re: /(?!)/g } },
+    { id: "a2-indefirr", lv: 2, tag: 'A2 文法', title: "簡單過去式（不規則）：fui、hice、tuve", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:(?:fui|fuiste|fue|fuimos|fueron|hice|hiciste|hizo|tuve|tuvo|estuve|estuvo|vine|vino|dije|dijo|pude|pudo|puse|puso|quise|quiso))(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "a2-imperf", lv: 2, tag: 'A2 文法', title: "未完成過去式 imperfecto", body: '', m: { re: /(?!)/g } },
+    { id: "a2-impvsindef", lv: 2, tag: 'A2 文法', title: "imperfecto 和 indefinido 怎麼選", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:mientras)(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "a2-futuro", lv: 2, tag: 'A2 文法', title: "簡單未來式", body: '', m: { re: /(?!)/g } },
+    { id: "a2-condic", lv: 2, tag: 'A2 文法', title: "條件式：-ía", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:podría|podrías|debería|deberías|gustaría|sería|tendría|quisiera)(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "a2-le", lv: 2, tag: 'A2 文法', title: "間接受詞 le、les", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:(?:le|les) (?:doy|digo|escribo|compro|regalo|gusta|di|dije|pregunto|he))(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "a2-selo", lv: 2, tag: 'A2 文法', title: "兩個代名詞：me lo、se lo", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:(?:me|te|se|nos) (?:lo|la|los|las))(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "a2-porpara", lv: 2, tag: 'A2 文法', title: "por 和 para", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:(?:por|para))(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "a2-negimp", lv: 2, tag: 'A2 文法', title: "否定命令：No hables", body: '', m: { re: /(?!)/g } },
+    { id: "a2-superl", lv: 2, tag: 'A2 文法', title: "最高級：el más alto、-ísimo", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:[A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ]+ísim[oa]s?)(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } },
+    { id: "a2-que", lv: 2, tag: 'A2 文法', title: "關係代名詞 que、donde", body: '', m: { re: /(?!)/g } },
+    { id: "a2-llevar", lv: 2, tag: 'A2 文法', title: "llevar ＋ 時間＋副動詞、desde hace", body: '', m: { re: /(?<![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])(?:desde hace)(?![A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ])/gi } });
+  Object.assign(L.GX, {
+"a2-indef":{"ex":[],"q":[["Ayer ___ un libro. (comprar, yo)","compré",["compro","compró"],"昨天我買了一本書。","「我」：-é。"],["El año pasado Juan ___ en Madrid. (vivir)","vivió",["vive","viví"],"去年 Juan 住在馬德里。","「他」：-ió。"],["¿A qué hora ___ ? (llegar, tú)","llegaste",["llegasteis","llegó"],"你幾點到的？","「你」：-aste。"],["Anoche ___ a las once. (cenar, nosotros)","cenamos",["cenan","cenasteis"],"昨晚我們十一點吃晚餐。","「我們」：-amos。"],["Ellos ___ la puerta. (abrir)","abrieron",["abrimos","abrió"],"他們開了門。","「他們」：-ieron。"]]},
+"a2-indefirr":{"ex":[],"q":[["Ayer ___ mucho trabajo. (tener, yo)","tuve",["tení","tuvo"],"昨天我有很多工作。","tener → tuve。"],["María ___ a la playa. (ir)","fue",["fui","fuiste"],"María 去了海邊。","「她」：fue。"],["¿Qué te ___ el médico? (decir)","dijo",["deció","dije"],"醫生跟你說了什麼？","decir → dijo。"],["Pablo ___ la cena anoche. (hacer)","hizo",["hició","hice"],"昨晚 Pablo 做了晚餐。","「他」：hizo，c 變 z。"],["Nosotros ___ en Sevilla. (estar)","estuvimos",["estuviste","estuvieron"],"我們去了塞維亞。","estar → estuvimos。"]]},
+"a2-imperf":{"ex":[],"q":[["De pequeña ___ al tenis. (jugar, yo)","jugaba",["jugabas","juego"],"小時候我常打網球。","以前的習慣：jugaba。"],["Mi abuelo ___ médico. (ser)","era",["eras","eran"],"我爺爺以前是醫生。","描述以前：era。"],["Todos los veranos ___ a la playa. (ir, nosotros)","íbamos",["iba","iban"],"以前每年夏天我們都去海邊。","每年都：íbamos。"],["___ mucho frío aquel día. (hacer)","Hacía",["Hace","Haría"],"那天很冷。","當時的背景：hacía。"],["Antes yo ___ mucho café. (beber)","bebía",["bebaba","bebías"],"我以前喝很多咖啡。","-er → -ía。"]]},
+"a2-impvsindef":{"ex":[],"q":[["Mientras yo ___ , llegó Pablo. (cocinar)","cocinaba",["cociné","cocino"],"我在煮飯時 Pablo 來了。","背景：cocinaba。"],["Ayer ___ un accidente. (ver, yo)","vi",["vio","veo"],"昨天我看到一場車禍。","一次的事件：vi。"],["Cuando salí de casa, ___ . (llover)","llovía",["lloverá","llueve"],"我出門時正在下雨。","正在進行的背景：llovía。"],["Eran las diez cuando Ana ___ . (llegar)","llegó",["llegaba","llega"],"Ana 到的時候是十點。","到了：llegó。"],["Tenía hambre y ___ un bocadillo. (comer, yo)","comí",["comió","como"],"我餓了，就吃了一個三明治。","接著發生的動作：comí。"]]},
+"a2-futuro":{"ex":[],"q":[["El año que viene ___ a España. (ir, yo)","iré",["irá","fui"],"明年我會去西班牙。","ir ＋ é。"],["Mañana ___ sol. (hacer)","hará",["hacerá","hizo"],"明天會出太陽。","hacer → hará。"],["¿___ tiempo mañana? (tener, tú)","Tendrás",["Tenerás","Tuviste"],"你明天會有空嗎？","tener → tendrás。"],["Ellos ___ en tren. (viajar)","viajarán",["viajarás","viajará"],"他們會搭火車旅行。","「他們」：-án。"],["Ana ___ pronto. (llegar)","llegará",["llegaré","llegra"],"Ana 很快就會到。","「她」：-á。"]]},
+"a2-condic":{"ex":[],"q":[["¿___ abrir la ventana? (poder, tú)","Podrías",["Poderías","Puedas"],"你可以開窗嗎？","poder → podrías。"],["___ estudiar más. (deber, tú)","Deberías",["Debería","Deberían"],"你應該多念書。","給「你」的建議：-ías。"],["Me ___ vivir en la playa. (gustar)","gustaría",["gustarías","gustarían"],"我很想住在海邊。","me gustaría。"],["Yo que tú, no lo ___ . (comprar)","compraría",["compraré","comprarías"],"我是你的話不會買。","假設：-ía。"],["¿Qué ___ tú en mi lugar? (hacer)","harías",["hacerías","haría"],"你是我的話會怎麼做？","hacer → harías。"]]},
+"a2-le":{"ex":[],"q":[["___ digo la verdad a mi madre.","Le",["La","Lo"],"我跟媽媽說實話。","對她說：le。"],["A mis padres ___ gusta el té.","les",["los","le"],"我爸媽喜歡茶。","兩個人：les。"],["¿El coche? ___ compré ayer.","Lo",["Le","La"],"車？我昨天買的。","買的東西：lo。"],["¿Qué ___ regalaste a Pablo?","le",["lo","les"],"你送了 Pablo 什麼？","送「給」他：le。"],["___ escribí una carta a mis abuelos.","Les",["Los","Le"],"我寫了一封信給爺爺奶奶。","給他們：les。"]]},
+"a2-selo":{"ex":[],"q":[["¿Me dejas el coche? — Sí, te ___ dejo.","lo",["le","la"],"車可以借我嗎？好，借你。","el coche → lo。"],["¿Le diste la carta? — Sí, ___ la di.","se",["le","lo"],"你把信給他了嗎？給了。","le ＋ la → se la。"],["¿Las fotos? ___ mando ahora. (a ti)","Te las",["Las te","Te los"],"照片？我現在傳給你。","人在前，東西在後。"],["¿El secreto? No ___ digas a nadie.","se lo",["le lo","lo se"],"秘密？不要告訴任何人。","le ＋ lo → se lo。"],["¿Los zapatos? Me ___ compré ayer.","los",["les","las"],"鞋子？我昨天買的。","los zapatos → los。"]]},
+"a2-porpara":{"ex":[],"q":[["Este regalo es ___ ti.","para",["por","de"],"這禮物是給你的。","給誰：para。"],["No salimos ___ la lluvia.","por",["para","a"],"因為下雨我們沒出門。","原因：por。"],["Trabajo mucho ___ ganar dinero.","para",["por","de"],"我為了賺錢努力工作。","目的 ＋ 原形：para。"],["Pagué diez euros ___ el libro.","por",["para","en"],"這本書我付了十歐元。","交換：por。"],["Los deberes son ___ el lunes.","para",["por","a"],"作業是星期一要交的。","期限：para。"]]},
+"a2-negimp":{"ex":[],"q":[["¡No ___ tan rápido! (correr)","corras",["corre","corres"],"不要跑那麼快！","-er → -as。"],["No ___ el móvil en clase. (usar)","uses",["usas","usa"],"上課不要用手機。","-ar → -es。"],["No ___ eso, por favor. (hacer)","hagas",["haces","haz"],"請不要那樣做。","hago → hagas。"],["¡No ___ sin mí! (irse, te)","te vayas",["te vas","vete"],"不要丟下我走掉！","ir → vayas。"],["No ___ la ventana, hace frío. (abrir)","abras",["abres","abre"],"別開窗，很冷。","-ir → -as。"]]},
+"a2-superl":{"ex":[],"q":[["El Teide es la montaña ___ alta de España.","más",["muy","tan"],"泰德峰是西班牙最高的山。","la … más ＝最。"],["Juan es el más alto ___ la clase.","de",["en","que"],"Juan 是班上最高的。","「在…裡最」用 de。"],["Este examen es ___ . (difícil, 超級)","dificilísimo",["muy dificilísimo","dificilísima"],"這考試超難。","examen 是男的。"],["Es ___ restaurante de la ciudad. (最好的)","el mejor",["el más mejor","la mejor"],"這是城裡最好的餐廳。","最好：el mejor，不加 más。"],["Estas casas son ___ . (caro, 超級)","carísimas",["carísimos","carísima"],"這些房子超貴。","很多個、女的：-as。"]]},
+"a2-que":{"ex":[],"q":[["La película ___ vi ayer era buena.","que",["quien","donde"],"我昨天看的電影很好看。","東西：que。"],["El bar ___ trabajo está cerca.","donde",["que","quien"],"我上班的酒吧就在附近。","在那裡工作：donde。"],["La chica ___ vive aquí es médica.","que",["quien","donde"],"住這裡的女孩是醫生。","人也用 que。"],["Los zapatos ___ compraste son bonitos.","que",["los","quienes"],"你買的鞋子很好看。","東西：que。"],["Este es el parque ___ juegan los niños.","donde",["que","cual"],"這是孩子們玩耍的公園。","在那裡玩：donde。"]]},
+"a2-llevar":{"ex":[],"q":[["___ tres años estudiando chino. (llevar, yo)","Llevo",["Llevé","Tengo"],"我學中文三年了。","還在做：llevo。"],["Ana lleva una hora ___ . (esperar)","esperando",["esperado","esperar"],"Ana 已經等了一小時。","llevar ＋ 時間 ＋ -ando。"],["Vivo aquí ___ hace cinco años.","desde",["para","por"],"我住這裡五年了。","desde hace ＋ 一段時間。"],["¿Cuánto tiempo ___ aquí? (llevar, tú)","llevas",["llevaste","eres"],"你來這裡多久了？","問多久：llevas。"],["Llevamos dos horas ___ . (comer)","comiendo",["comido","comando"],"我們已經吃了兩小時。","-er → -iendo。"]]}});
+  L.GX_PATH.push(...[["說過去的事","昨天做了、以前常常，兩種過去式",["a2-indef","a2-indefirr","a2-imperf","a2-impvsindef"],2],["將來和「會…的話」","明天會、我會想、你應該",["a2-futuro","a2-condic"],2],["小字代替東西","給他、把它給他、por 和 para",["a2-le","a2-selo","a2-porpara"],2],["說得更完整","不要做、最…、那個…的、做了多久",["a2-negimp","a2-superl","a2-que","a2-llevar"],2]]);
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
@@ -5698,7 +5744,8 @@ let gxHintOpen = false;
 function gxHintHTML(id) {
   const g = id && IT.GRAMMAR.find(x => x.id === id);
   const t = g ? (g.body.match(/<table[\s\S]*?<\/table>/g) || []).join('') : '';
-  return t ? `<details class="gx-hint"${gxHintOpen ? ' open' : ''}><summary>不知道要用哪個？看變化表</summary><div class="gbody scroll-x">${t}</div></details>` : '';
+  const e = id && IT.EASY && IT.EASY[id], b = t || (e && e.b ? tE(e.b) : '');
+  return b ? `<details class="gx-hint"${gxHintOpen ? ' open' : ''}><summary>不知道要用哪個？看變化表</summary><div class="gbody scroll-x">${b}</div></details>` : '';
 }
 function renderGram() {
   const host = $('#tab-gram');
@@ -5784,11 +5831,11 @@ const gxTotal = id => (PAGE.gram.gx(id) || { q: [] }).q.length;
 const gxPassed = id => !!(S.items[gxKey(id)] || {}).p;
 function gxStages() {
   let prevDone = true;
-  return (PAGE.gram.path || []).map(([title, desc, ids], i) => {
+  return (PAGE.gram.path || []).map(([title, desc, ids, lv], i) => {
     const done = ids.filter(gxPassed).length;
     const st = done === ids.length ? 'done' : prevDone ? 'open' : 'locked';
     prevDone = prevDone && done === ids.length;
-    return { i, title, desc, ids, done, st };
+    return { i, title, desc, ids, done, st, lv };
   });
 }
 const gxStageOf = id => gxStages().find(x => x.ids.includes(id));
@@ -5810,9 +5857,9 @@ function gxPathHTML() {
   const total = sts.reduce((a, x) => a + x.ids.length, 0), passed = sts.reduce((a, x) => a + x.done, 0);
   const nx = gxNext(null), nt = nx && T(nx);
   return `<div class="card gp-top"><div class="gp-tt"><b>文法關卡</b><span>已過關 ${passed} / ${total}</span></div><div class="gp-bar"><i style="width:${(passed / total * 100).toFixed(1)}%"></i></div>
-      <p class="meta">照順序學，後面的文法會用到前面的。每個文法點看完說明和範例，練習題答對八成就過關（6 題要對 5 題）；一關全部過關，下一關就會打開。</p>
+      <p class="meta">照順序學，後面的文法會用到前面的。每個文法點看完說明和範例，練習題答對八成就過關；一關全部過關，下一關就會打開。</p>
       ${nt ? `<button class="btn solid block" data-gram="${nx}">繼續學：${esc(nt)}</button>` : '<p class="gp-all">全部過關了！</p>'}</div>` +
-    sts.map(x => `<section class="gp-stage ${x.st}">
+    sts.map(x => `${x.lv === 2 && sts[x.i - 1].lv !== 2 ? `<h3 class="gp-lv">${PAGE.level.names[1]} 文法</h3>` : ''}<section class="gp-stage ${x.st}">
       <div class="gp-sh"><span class="gp-no">${x.st === 'done' ? ICON.ok : x.st === 'locked' ? ICON_LOCK : x.i + 1}</span><div class="gp-st"><b>第 ${x.i + 1} 關・${esc(x.title)}</b><span>${esc(x.desc)}</span></div><span class="gp-cnt">${x.done}/${x.ids.length}</span></div>
       ${x.st === 'locked' ? `<details class="gp-peek"><summary>完成上一關就會打開・先偷看這關的 ${x.ids.length} 個文法</summary>` : ''}
       ${x.ids.map(id => `<button class="gr-row gp-row${gxPassed(id) ? ' ok' : ''}${id === nx ? ' now' : ''}" data-gram="${id}"><b>${gxPassed(id) ? `<span class="gp-ck">${ICON.ok}</span>` : ''}${esc(T(id))}</b><span class="gn">${id === nx ? '<span class="gp-nowt">下一個</span>' : ''}›</span></button>`).join('')}${x.st === 'locked' ? '</details>' : ''}
@@ -5840,8 +5887,8 @@ function startGxQuiz(box, gx, id) {
         if (before && after && before.st !== 'done' && after.st === 'done') toast(`第 ${after.i + 1} 關完成！${P.path[after.i + 1] ? `第 ${after.i + 2} 關打開了` : '全部關卡都過了'}`, true);
         nx = gxNext(id); nt = nx ? gramTitle(nx, P.title(nx)) : '';
       }
-      const msg = all ? (perfect ? '全對，' : '') + (P.path ? '過關！' : '這個文法你會了。') : (P.path ? `答對 ${gxNeed(qs.length)} 題才算過關。` : '') + (right ? '差一點，看一下範例再練一次。' : '先看範例拆解，再回來試試。');
-      box.innerHTML = `<div class="gx-done"><div class="gx-score">${right} / ${qs.length}</div><p>${msg}</p><div class="btnrow">${all && nx ? `<button class="btn solid" data-gram="${nx}">下一個：${esc(nt)}</button><button class="btn quiet" id="gxAgain">再練一次</button>` : `<button class="btn solid" id="gxAgain">再練一次</button><button class="btn quiet" data-gpane="ex">看範例</button>`}</div></div>`;
+      const msg = all ? (perfect ? '全對，' : '') + (P.path ? '過關！' : '這個文法你會了。') : (P.path ? `答對 ${gxNeed(qs.length)} 題才算過關。` : '') + (right ? (gx.ex.length ? '差一點，看一下範例再練一次。' : '差一點，看一下說明再練一次。') : gx.ex.length ? '先看範例拆解，再回來試試。' : '先看說明，再回來試試。');
+      box.innerHTML = `<div class="gx-done"><div class="gx-score">${right} / ${qs.length}</div><p>${msg}</p><div class="btnrow">${all && nx ? `<button class="btn solid" data-gram="${nx}">下一個：${esc(nt)}</button><button class="btn quiet" id="gxAgain">再練一次</button>` : `<button class="btn solid" id="gxAgain">再練一次</button>${gx.ex.length ? '<button class="btn quiet" data-gpane="ex">看範例</button>' : '<button class="btn quiet" data-gpane="body">看說明</button>'}`}</div></div>`;
       $('#gxAgain', box).onclick = () => startGxQuiz(box, gx, id);
       $$('[data-gpane]', box).forEach(b => b.onclick = () => { gramPane = b.dataset.gpane; renderGram(); });
       const wh = $('.gp-where', box.closest('.card')); if (wh) wh.outerHTML = gxWhere(id);
@@ -5865,16 +5912,16 @@ function renderGramPoint(host, p, exs) {
   const P = PAGE.gram;
   const gx = P.gx(p.id), ez = ezOf(p.id);
   if (gramPaneId !== p.id) { gramPane = 'body'; gramPaneId = p.id; }
-  if (!gx) gramPane = 'body';
-  const seg = gx ? `<div class="seg gx-seg" role="group" aria-label="文法分頁">${[['body', '說明'], ['ex', '看範例'], ['q', '練習題']].map(([k, l]) => `<button data-gpane="${k}" aria-pressed="${gramPane === k}">${l}</button>`).join('')}</div>` : '';
-  const pane = gramPane === 'ex' ? gxExamplesHTML(gx) : gramPane === 'q' ? '<div id="gxQuiz" class="gx-quiz"></div>' : `${ez ? ezHTML(p, gx) : P.body(p)}${gx ? `<div class="btnrow gx-cta"><button class="btn quiet" data-gpane="ex">看範例拆解</button><button class="btn solid" data-gpane="q">練習題（${gx.q.length} 題）</button></div>` : ''}`;
+  if (!gx || (gramPane === 'ex' && !gx.ex.length)) gramPane = 'body';
+  const seg = gx ? `<div class="seg gx-seg" role="group" aria-label="文法分頁">${[['body', '說明'], ['ex', '看範例'], ['q', '練習題']].filter(([k]) => k !== 'ex' || gx.ex.length).map(([k, l]) => `<button data-gpane="${k}" aria-pressed="${gramPane === k}">${l}</button>`).join('')}</div>` : '';
+  const pane = gramPane === 'ex' ? gxExamplesHTML(gx) : gramPane === 'q' ? '<div id="gxQuiz" class="gx-quiz"></div>' : `${ez ? ezHTML(p, gx) : P.body(p)}${gx ? `<div class="btnrow gx-cta">${gx.ex.length ? '<button class="btn quiet" data-gpane="ex">看範例拆解</button>' : ''}<button class="btn solid" data-gpane="q">練習題（${gx.q.length} 題）</button></div>` : ''}`;
   const [title, lv] = P.head(p);
   host.innerHTML = `<button class="gr-back" id="grBack">‹ 文法列表</button>
     <div class="card">
       <div class="gr-head"><h2>${esc(gramTitle(p.id, title))}</h2><span class="lv">${lv}</span></div>${ez ? `<p class="ez-sub">${esc(title)}</p>` : ''}
       ${gxWhere(p.id)}${seg}${pane}
     </div>
-    ${gramPane !== 'body' ? '' : P.exCard(p, exs)}`;
+    ${gramPane !== 'body' || (gx && !gx.ex.length && !exs.length) ? '' : P.exCard(p, exs)}`;
   $('#grBack', host).onclick = () => { UI.gramSel = ''; saveUI(); renderGram(); window.scrollTo(0, 0); };
   const m = $('#grMore', host); if (m) m.onclick = () => { gramShow += 8; renderGram(); };
   $$('[data-gpane]', host).forEach(b => b.onclick = () => { gramPane = b.dataset.gpane; renderGram(); const c = $('.gr-head', host); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); });

@@ -190,4 +190,5 @@ n5work/               目前網站上的所有檔案（build.js 的輸出）
 - 內容寫在 `n5src/<語言>/easy.txt`（格式寫在 `n5src/easy.js` 開頭），改完跑 `node n5src/easy.js`，會產生 `easy-data.js`（中文）和 `i18n-easy.js`（英文，英文介面才下載）；這兩個檔不要直接改。
 - 畫面在 `shared/gram-tab.js` 的 `ezHTML`。沒有 easy.txt 的語言自動顯示原本的說明；新語言寫好 easy.txt 後，把 `easy-data.js` 加進 `build.js` 那個語言的檔案清單。
 - 寫法：先講白話，正式名稱放括號；一句話重點不超過 75 個字；例句用學過的簡單字。
+- 第二級文法（N4／A2／C1）寫在 `<語言>/gram2.txt`，同一支 `easy.js` 轉換，資料接在 `easy-data.js` 後面；沒有「看範例」拆解，例句直接寫在說明裡。資料檢查是 `gram2-test.js`（加語言代碼會列出每個文法點對到幾句 App 例句）。
 - 測試：`easy-test.js`（在 test-all.js 裡）、`easy-e2e.js`（瀏覽器）。
