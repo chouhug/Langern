@@ -3814,6 +3814,7 @@ function bumpDay() {
   dayToast(d);   // 達到連勝門檻或每日目標時提示（shared/streak.js）
 }
 function record(item, mode, correct, source, opt) {
+  Batch.start(item.id);
   const old = getRec(item.id), now = Date.now();
   const rec = applyAnswer(old, mode, correct, source, today(), now, opt);
   // 舊紀錄沒有 q：用作答前的時間補上，之後作答不再讓它變成「最近學過」
@@ -4719,7 +4720,8 @@ function recentCtl(onChange) { return { html: pillSelect('recentSel', '最近學
 // ================= 待考：湊滿幾個字才考（日文頁和語言頁共用：n5src/shared/batch.js） =================
 // build.js 會把這個檔複製進兩邊的頁面（見 lib-tab.js 開頭的說明）。2026-12-29 使用者要求：
 // 看一個字就馬上考一題，靠的是剛看過的印象，不是真的記得。所以「待考」（單選、填空、聽寫）先鎖住，湊滿 SET.batch 個字才開。
-// UI.batch＝已經開考的字：開了之後就能一路考完，不會因為考到剩幾個又鎖起來；後來才加的字等下一批湊滿。
+// UI.batch＝已經開考的字：開了之後就能一路考完，不會因為考到剩幾個又鎖起來；
+// 答了第一題就定案：之後加的字算下一批。這一批全部考完（填空答對、學會）之後，下一批湊滿了才開。
 // 只影響「待考」；錯題、到期複習、最近學過照舊。沒有新字可以湊的時候（全部看完了）不鎖。
 const BATCHES = [5, 10, 20];   // 最少 5 個，不能更少
 const Batch = {
@@ -4730,18 +4732,23 @@ const Batch = {
   // 現在可以考的字
   ids() {
     this.init();
-    const q = this.queued(), on = new Set(UI.batch);
-    if (q.length >= this.n() || q.length + wordPool('new').length < this.n()) {
-      if (q.some(id => !on.has(id))) { UI.batch = q; saveUI(); }
+    const q = this.queued(), was = new Set(UI.batch), on = q.filter(id => was.has(id));
+    if (on.length && UI.batchOn !== false) return new Set(on);   // 開始考了、還沒考完：後來加的字不加進來，不然可以考一個、補一個
+    if (q.length && (q.length >= this.n() || q.length + wordPool('new').length < this.n())) {
+      if (on.length !== q.length || UI.batchOn !== false) { UI.batch = q; UI.batchOn = false; saveUI(); }
       return new Set(q);
     }
-    return new Set(q.filter(id => on.has(id)));
+    return new Set(on);
   },
+  // record() 每記一題呼叫：答了這一批的第一題，這一批就定案（UI.batchOn）。還沒開始考之前挑的字都算同一批
+  start(id) { if (UI.batchOn === false && UI.batch.includes(id)) { UI.batchOn = true; saveUI(); } },
   locked() { return !this.ids().size; },
   // 按了「列入考題」
   added() {
-    const q = this.queued().length, n = this.n();
-    toast(this.locked() ? LVT(`已列入考題（${q}/${n}）`, `Added to quiz (${q}/${n})`) : q === n ? LVT(`湊滿 ${n} 個字，可以考了`, `${n} words ready. Time to test yourself`) : '已列入考題');
+    const q = this.queued().length, n = this.n(), on = this.ids().size;
+    toast(!on ? LVT(`已列入考題（${q}/${n}）`, `Added to quiz (${q}/${n})`)
+      : on < q ? LVT(`已列入下一批，這批還有 ${on} 個字要考`, `Added to the next batch. ${on} left in this one`)
+      : q === n ? LVT(`湊滿 ${n} 個字，可以考了`, `${n} words ready. Time to test yourself`) : '已列入考題');
   },
   set(v) { SET.batch = BATCHES.includes(Number(v)) ? Number(v) : BATCHES[0]; saveSet(); mcRound = null; fillRound = null; if (PAGE.lib.resetRounds) PAGE.lib.resetRounds(); },
   opts() { return BATCHES.map(n => `<option value="${n}"${this.n() === n ? ' selected' : ''}>${LVT(n + ' 個字', n + ' words')}</option>`).join(''); },
@@ -6035,7 +6042,7 @@ function renderLib() {
         <section><h4>練習</h4>
           <label class="label" for="batchSel">待考湊滿幾個字才考</label>
           <select id="batchSel">${Batch.opts()}</select>
-          <div class="meta">一次多考幾個字，要自己想才答得出來，比看一個考一個記得牢。開考後可以一路考完，後來加的字算下一批。</div>
+          <div class="meta">一次多考幾個字，要自己想才答得出來，比看一個考一個記得牢。這一批在填空全部答對後，後來加的字才會開考。</div>
           <label class="label" for="roundSel">每輪題數</label>
           <select id="roundSel">${[10, 15, 20, 30, 50, 'all'].map(n => `<option value="${n}"${String(SET.round) === String(n) || (n === 20 && !SET.round) ? ' selected' : ''}>${n === 'all' ? '全部' : n + ' 題'}</option>`).join('')}</select>
           <label class="label" for="recentSet">「最近學過」的範圍</label>
