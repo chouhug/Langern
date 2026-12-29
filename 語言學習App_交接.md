@@ -186,6 +186,10 @@ n5work/               目前網站上的所有檔案（build.js 的輸出）
 - 讀完的紀錄存在 localStorage 的 `langs:read`，不同步。小測驗算進每日題數。
 - 測試：`read-test.js`（在 test-all.js 裡）、`node n5src/read-e2e.js n5work`。
 
+## 待考要湊滿才開（shared/batch.js）
+- `srcPool("learn")` 只回傳已經開考的字；字卡的「待考」（`queued`）是全部。寫測試時要先列入至少 5 個字，或把 `UI.batch` 設成要考的字。
+- `UI.batch`（已開考的字）只存在這台裝置，不同步。
+
 ## 文法白話課（easy.txt）
 - 內容寫在 `n5src/<語言>/easy.txt`（格式寫在 `n5src/easy.js` 開頭），改完跑 `node n5src/easy.js`，會產生 `easy-data.js`（中文）和 `i18n-easy.js`（英文，英文介面才下載）；這兩個檔不要直接改。
 - 畫面在 `shared/gram-tab.js` 的 `ezHTML`。沒有 easy.txt 的語言自動顯示原本的說明；新語言寫好 easy.txt 後，把 `easy-data.js` 加進 `build.js` 那個語言的檔案清單。
