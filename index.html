@@ -515,6 +515,18 @@ body.hide-furi #gloss rt,body.hide-furi .furibtn rt{visibility:visible}
 .gr-row .gn{grid-row:1/3;grid-column:2;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .gr-row .gn span{background:var(--surface);border-radius:999px;padding:1px 9px;font-variant-numeric:tabular-nums;color:var(--pri);font-weight:600}
 .gr-back{align-self:flex-start;min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--btn-edge);background:var(--btn);color:var(--pri);font-weight:600;box-shadow:0 2px 0 var(--btn-edge)}
+/* 文法白話課（gram-tab.js 的 ezHTML） */
+.ez{display:flex;flex-direction:column;gap:18px;margin-top:14px}.ez p{margin:0}
+.ez-sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.ez-k{background:var(--pri-soft);border-radius:12px;padding:12px 14px}.ez-k>b,.ez-m>b{display:block;font-size:13px;color:var(--pri);margin-bottom:4px}.ez-k p{font-size:18px;font-weight:600;line-height:1.65}
+.ez-s>h3{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--muted)}
+.ez-h{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px;font-size:16px;line-height:1.7}
+.ez-end{color:var(--pri);font-weight:800}
+.ez .gbody{font-size:16px;line-height:1.7}.ez .gbody table{width:100%;border-collapse:collapse;font-size:14px}.ez .gbody th,.ez .gbody td{border:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}.ez .gbody th{background:var(--surface2);font-weight:600}.ez-s .gbody table{margin:12px 0 0}.ez-s .gbody td b{color:var(--pri)}
+.ez-ex .ex-row>:first-child{flex:1;min-width:0}.ez-ex+.ez-ex{margin-top:14px}
+.ez-x{border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:17px;line-height:1.7}.ez-x+.ez-x{margin-top:8px}.ez-x>div{display:flex;gap:8px}.ez-x .ng{color:var(--muted)}.ez-x .ng>:first-child{color:var(--ng);font-weight:800}.ez-x .ok{font-weight:700}.ez-x .ok>:first-child{color:var(--ok);font-weight:800}.ez-x p{font-size:15px;margin-top:4px}
+.ez-m{background:var(--surface2);border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.7}
+.ez-more>summary::after{content:'▾';margin-left:6px}.ez-more[open]>summary::after{content:'▴'}.ez-more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--muted)}
 .gr-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .gr-head h2{margin:0;font-size:22px}
 .gr-head .lv{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--muted)}
@@ -3467,6 +3479,57 @@ const VOCAB_N4 = [
 })();
 </script>
 <script>
+/* 由 easy.js 從 easy.txt 產生，不要直接改 */
+const JA_EASY = {
+  "desu": {"h":["名詞後面直接加 です 就好，我、你、他都一樣，不用變。","以前是…：です 換成 でした。"],"s":[["{私|わたし}は{学生|がくせい}*です*。","我是學生。"],["{昨日|きのう}は{日曜日|にちようび}*でした*。","昨天是星期日。"]],"x":[["{私|わたし}です{学生|がくせい}。","{私|わたし}は{学生|がくせい}です。","です 不放中間，放最後。"]],"t":"是…：です","k":"「我是學生」日文排成「我 は 學生 です」，「是」放在最後面。"},
+  "janai": {"h":["寫文章或正式場合說 ではありません，意思一樣。"],"s":[["{私|わたし}は{先生|せんせい}*じゃありません*。","我不是老師。"]],"x":[["{先生|せんせい}ません。","{先生|せんせい}じゃありません。","ません 只接動詞；名詞要用 じゃありません。"]],"t":"不是…：じゃありません","k":"把句尾的 です 換成 じゃありません，就變成「不是」。"},
+  "ka": {"h":["就像中文加「嗎」。有「什麼、誰、哪裡」的問句也一樣加 か。"],"s":[["これは{本|ほん}です*か*。","這是書嗎？"],["トイレはどこです*か*。","廁所在哪裡？"]],"x":[],"t":"嗎？：か","k":"句子最後加 か 就是問句，其他地方都不用動。"},
+  "wa": {"h":["寫成 は，但唸 wa。","可以想成「說到 A 啊，…」：{今日|きょう}は（說到今天啊）{暑|あつ}いです（很熱）。"],"s":[["{私|わたし}*は*{台湾人|たいわんじん}です。","我是台灣人。"],["{今日|きょう}*は*{暑|あつ}いです。","今天很熱。"]],"x":[],"t":"說到…：は","k":"は 告訴對方「我現在要講的是這個」，後面再說它怎麼樣。"},
+  "no": {"h":["{私|わたし}の{傘|かさ}＝我的傘。{日本語|にほんご}の{本|ほん}＝日文書（中文不說「的」，日文還是要 の）。"],"s":[["これは{先生|せんせい}*の*{傘|かさ}です。","這是老師的傘。"]],"x":[["{赤|あか}いの{傘|かさ}","{赤|あか}い{傘|かさ}","い 結尾的形容詞直接接名詞，不加 の。"]],"t":"的：の","k":"名詞和名詞中間放 の，跟中文的「的」順序一樣。"},
+  "kono": {"h":["後面沒有名詞時，改用 これ、それ、あれ：これは{本|ほん}です。"],"s":[["*この*{本|ほん}は{面白|おもしろ}いです。","這本書很有趣。"],["*あの*{人|ひと}は{誰|だれ}ですか。","那個人是誰？"]],"x":[["これ{本|ほん}","この{本|ほん}","後面有名詞用 この。"]],"t":"這個、那個：この／その／あの","k":"この 離我近、その 離你近、あの 離兩個人都遠。後面一定要接名詞。","m":"開頭是「こ 我、そ 你、あ 遠、ど 哪」，ここ、そこ、あそこ、どこ 也一樣。"},
+  "o": {"h":["唸 o。中文是「吃 → 麵包」，日文倒過來「麵包 → 吃」。"],"s":[["パン*を*{食|た}べます。","吃麵包。"],["{毎日|まいにち}、{音楽|おんがく}*を*{聞|き}きます。","每天聽音樂。"]],"x":[["{食|た}べますパンを。","パンを{食|た}べます。","動詞永遠在最後。"]],"t":"吃麵包的「麵包」：を","k":"動作碰到的東西後面加 を，動詞放最後：「麵包 を 吃」。"},
+  "masu": {"h":["{食|た}べます 可以是「（平常）吃」，也可以是「（等一下）會吃」，看前後文。","日文動詞不管誰在做都一樣，比英文、俄文輕鬆。"],"s":[["{毎朝|まいあさ}、{新聞|しんぶん}を{読|よ}み*ます*。","每天早上看報紙。"],["{明日|あした}、{京都|きょうと}へ{行|い}き*ます*。","明天要去京都。"]],"x":[],"t":"做…：〜ます","k":"對不熟的人說話，動詞用 ます 結尾。習慣和以後要做的事都用它。"},
+  "masen": {"h":[],"s":[["お{酒|さけ}は{飲|の}み*ません*。","我不喝酒。"]],"x":[["{飲|の}みじゃありません。","{飲|の}みません。","動詞的「不」用 ません。"]],"t":"不做…：〜ません","k":"ます 換成 ません，就是「不…」。","b":"<table><tr><th></th><th>做</th><th>不做</th></tr><tr><td>現在、以後</td><td>{食|た}べ<b>ます</b></td><td>{食|た}べ<b>ません</b></td></tr><tr><td>以前</td><td>{食|た}べ<b>ました</b></td><td>{食|た}べ<b>ませんでした</b></td></tr></table>"},
+  "mashita": {"h":[],"s":[["{昨日|きのう}、テニスをし*ました*。","昨天打了網球。"]],"x":[["{昨日|きのう}、{行|い}きます。","{昨日|きのう}、{行|い}きました。","有「昨天」，動詞也一定要換成過去。"]],"t":"做了…：〜ました","k":"ます 換成 ました，就是「…了」。","b":"<table><tr><th></th><th>做</th><th>不做</th></tr><tr><td>現在、以後</td><td>{行|い}き<b>ます</b></td><td>{行|い}き<b>ません</b></td></tr><tr><td>以前</td><td>{行|い}き<b>ました</b></td><td>{行|い}き<b>ませんでした</b></td></tr></table>"},
+  "masendeshita": {"h":[],"s":[["{昨日|きのう}は{何|なに}も{食|た}べ*ませんでした*。","昨天什麼都沒吃。"],["{朝|あさ}ご{飯|はん}を{食|た}べ*ませんでした*。","沒吃早餐。"]],"x":[["{食|た}べましたじゃない。","{食|た}べませんでした。","先「不」再「以前」，黏在一起說。"]],"t":"沒做…：〜ませんでした","k":"「不」和「以前」疊在一起：ません ＋ でした。"},
+  "ga": {"h":["は 是先講好主題，重點在後面；が 的重點在前面：{私|わたし}**が**{行|い}きます＝是我要去（不是別人）。","問「誰、什麼」時用 が：{誰|だれ}**が**{来|き}ますか。"],"s":[["{猫|ねこ}*が*{好|す}きです。","我喜歡貓。"],["{庭|にわ}に{犬|いぬ}*が*います。","院子裡有狗。"]],"x":[["{猫|ねこ}を{好|す}きです。","{猫|ねこ}が{好|す}きです。","喜歡的東西用 が，不用 を。"]],"t":"就是它：が","k":"が 指出「是誰、是什麼」。說喜歡、會、有什麼東西時，那個東西也用 が。"},
+  "mo": {"h":[],"s":[["{私|わたし}*も*{学生|がくせい}です。","我也是學生。"],["コーヒー*も*{飲|の}みます。","咖啡也喝。"]],"x":[["{私|わたし}はも{学生|がくせい}です。","{私|わたし}も{学生|がくせい}です。","も 和 は 不能一起用。"]],"t":"也：も","k":"も 就是「也」，直接站到 は、が、を 的位置，把它們擠掉。"},
+  "to": {"h":["只能接名詞。句子和句子不能用 と 當「和」接。"],"s":[["パン*と*{牛乳|ぎゅうにゅう}を{買|か}いました。","買了麵包和牛奶。"],["{友|とも}だち*と*{映画|えいが}を{見|み}ました。","和朋友看了電影。"]],"x":[],"t":"和：と","k":"東西 と 東西＝「A 和 B」；人 と ＋ 動作＝「和某人一起」。"},
+  "aruiru": {"h":["說在哪裡有什麼：地方 **に** 東西 **が** あります。"],"s":[["{机|つくえ}の{上|うえ}に{本|ほん}が*あります*。","桌上有書。"],["{部屋|へや}に{猫|ねこ}が*います*。","房間裡有貓。"]],"x":[["{犬|いぬ}があります。","{犬|いぬ}がいます。","狗會動，用 います。"]],"t":"有：あります／います","k":"會自己動的（人、動物）用 います，不會動的（東西、植物）用 あります。"},
+  "ni": {"h":["時間：{七時|しちじ}に。在某處（有、在、住）：{部屋|へや}に。給誰：{母|はは}に。","今天、明天、每天 不加 に，因為它們不是一個「幾點」。"],"s":[["{七時|しちじ}*に*{起|お}きます。","七點起床。"],["{母|はは}*に*{電話|でんわ}をかけます。","打電話給媽媽。"]],"x":[["{明日|あした}に{行|い}きます。","{明日|あした}、{行|い}きます。","「明天」後面不加 に。"]],"t":"幾點、在哪、給誰：に","k":"に 像釘子，把動作釘在一個點：一個時間、一個位置、一個人。"},
+  "de": {"h":["に 和 で 都翻成「在」：只是「待著、有」用 に，有「動作」用 で。"],"s":[["{公園|こうえん}*で*テニスをします。","在公園打網球。"],["バス*で*{学校|がっこう}へ{行|い}きます。","搭公車去學校。"]],"x":[["{公園|こうえん}に{走|はし}ります。（想說「在公園跑步」）","{公園|こうえん}で{走|はし}ります。","跑步是動作，用 で。"]],"t":"在哪裡做、用什麼做：で","k":"在某個地方「做事」用 で；用工具、搭車也用 で。","b":"<table><tr><th>只是在、有 → に</th><th>做事 → で</th></tr><tr><td>{公園|こうえん}<b>に</b>います<br>人在公園</td><td>{公園|こうえん}<b>で</b>{走|はし}ります<br>在公園跑步</td></tr></table>"},
+  "e": {"h":["這時候用 に 也可以，意思差不多。"],"s":[["{来週|らいしゅう}、{京都|きょうと}*へ*{行|い}きます。","下週要去京都。"],["うち*へ*{帰|かえ}ります。","回家。"]],"x":[],"t":"往哪裡去：へ","k":"へ 像箭頭，後面接「去、來、回」。唸 e。"},
+  "kara": {"h":["原因放前面，から 黏在原因的尾巴：{雨|あめ}です**から**、…。"],"s":[["{授業|じゅぎょう}は{九時|くじ}*から*です。","課從九點開始。"],["{雨|あめ}です*から*、{出|で}かけません。","因為下雨，所以不出門。"]],"x":[["から{雨|あめ}です、{出|で}かけません。","{雨|あめ}ですから、{出|で}かけません。","中文「因為」在前面，日文 から 在後面。"]],"t":"從…／因為…：から","k":"名詞後面的 から 是「從」；句子後面的 から 是「因為」。"},
+  "made": {"h":["時間和地方都能用。"],"s":[["{駅|えき}から{家|いえ}*まで*{歩|ある}きます。","從車站走到家。"],["{九時|くじ}から{五時|ごじ}*まで*{働|はたら}きます。","從九點工作到五點。"]],"x":[],"t":"到…：まで","k":"まで 是終點。常跟 から 一起：A から B まで＝從 A 到 B。"},
+  "ya": {"h":[],"s":[["{机|つくえ}の{上|うえ}に{本|ほん}*や*ノートがあります。","桌上有書和筆記本等東西。"]],"x":[],"t":"A 和 B 之類的：や","k":"や 只舉幾個例子，暗示還有別的；と 是全部講完。","b":"<table><tr><th>と</th><th>や</th></tr><tr><td>{本|ほん}<b>と</b>ノート<br>就這兩樣</td><td>{本|ほん}<b>や</b>ノート<br>還有別的</td></tr></table>"},
+  "nado": {"h":[],"s":[["りんごやみかん*など*を{買|か}いました。","買了蘋果、橘子等等。"]],"x":[],"t":"等等：など","k":"舉完例子加 など，就是「…等等」，常跟 や 一起用。"},
+  "dake": {"h":["中文「只」在前面，日文 だけ 在後面。"],"s":[["{一|ひと}つ*だけ*ください。","請給我一個就好。"],["{水|みず}*だけ*{飲|の}みました。","只喝了水。"]],"x":[["だけ{一|ひと}つ","{一|ひと}つだけ","だけ 要放後面。"]],"t":"只有：だけ","k":"だけ 放在東西或數量的後面：一個 ＋ だけ＝只有一個。"},
+  "gurai": {"h":["くらい 也可以，意思一樣。"],"s":[["{十分|じゅっぷん}*ぐらい*{歩|ある}きます。","走大約十分鐘。"]],"x":[["ぐらい{十分|じゅっぷん}","{十分|じゅっぷん}ぐらい","跟 だけ 一樣，放後面。"]],"t":"大約：ぐらい","k":"ぐらい 放在數量後面：十分鐘 ＋ ぐらい＝大約十分鐘。"},
+  "zutsu": {"h":[],"s":[["{一人|ひとり}に{二|ふた}つ*ずつ*あげます。","每人各給兩個。"],["{少|すこ}し*ずつ*{食|た}べます。","一點一點地吃。"]],"x":[],"t":"每人幾個、一次幾個：ずつ","k":"ずつ 放在數量後面，表示「平均分」或「一次一點」。"},
+  "nana": {"h":["放句尾就不用 な，直接 です：{静|しず}かです。","い 結尾的（{大|おお}きい）不用 な，直接接名詞。"],"s":[["{静|しず}か*な*{所|ところ}です。","是安靜的地方。"],["{有名|ゆうめい}*な*{歌|うた}を{聞|き}きました。","聽了有名的歌。"]],"x":[["{静|しず}かの{所|ところ}","{静|しず}かな{所|ところ}","這裡的「的」是 な，不是 の。"]],"t":"安靜的、有名的：な形容詞","k":"這種形容詞後面接名詞時，中間要多一個 な。","m":"きれい（漂亮）看起來像 い 形容詞，其實是 な：きれい**な**{花|はな}。"},
+  "ikunai": {"h":["{寒|さむ}い → {寒|さむ}**くない**。客氣一點再加 です。","いい（好）特別：よくない。"],"s":[["{今日|きょう}は{寒|さむ}*くない*です。","今天不冷。"]],"x":[["{寒|さむ}いじゃありません。","{寒|さむ}くないです。","い 形容詞自己變，不用 じゃありません。"]],"t":"不冷、不貴：〜くない","k":"い 形容詞的「不」：把最後的 い 換成 くない。"},
+  "ikatta": {"h":["{暑|あつ}い → {暑|あつ}**かった**。「那時不熱」是 {暑|あつ}**くなかった**。"],"s":[["{昨日|きのう}は{暑|あつ}*かった*です。","昨天很熱。"]],"x":[["{暑|あつ}いでした。","{暑|あつ}かったです。","變的是形容詞，不是 です。"]],"t":"（那時）很熱：〜かった","k":"い 形容詞說以前的事：把最後的 い 換成 かった。"},
+  "iku": {"h":["接名詞用 い，接動作用 く。"],"s":[["{早|はや}*く*{起|お}きます。","早早起床。"],["{字|じ}を{大|おお}き*く*{書|か}いてください。","請把字寫大一點。"]],"x":[["{早|はや}い{起|お}きます。","{早|はや}く{起|お}きます。","後面是動作，要用 く。"]],"t":"早早地、大大地：〜く","k":"い 換成 く，就能修飾動作：{早|はや}い（早的）→ {早|はや}く（早早地）。"},
+  "naru": {"h":["な 形容詞和名詞用 に：{静|しず}か**に**なります、{先生|せんせい}**に**なります。"],"s":[["{寒|さむ}*くなりました*。","變冷了。"],["{日本語|にほんご}が{上手|じょうず}*になりました*。","日文變好了。"]],"x":[["{寒|さむ}いなりました。","{寒|さむ}くなりました。","い 要先換成 く。"]],"t":"變得…：〜くなる","k":"い 換成 く 再加 なります，就是「變…」。"},
+  "yori": {"h":["不用另外說「更」，形容詞也不用變。"],"s":[["バス*より*{電車|でんしゃ}が{速|はや}いです。","電車比公車快。"],["{犬|いぬ}*より*{猫|ねこ}が{好|す}きです。","比起狗，我更喜歡貓。"]],"x":[],"t":"比…更…：より","k":"輸的那個後面加 より：A より B が…＝比起 A，B 更…。","m":"不要跟中文「A 比 B」搞混：黏著 より 的是輸的那個。"},
+  "mashou": {"h":[],"s":[["{一緒|いっしょ}に{行|い}き*ましょう*。","一起去吧。"],["{少|すこ}し{休|やす}み*ましょう*。","休息一下吧。"]],"x":[],"t":"一起…吧：〜ましょう","k":"ます 換成 ましょう，就是「…吧」。覺得對方會答應時用。"},
+  "masenka": {"h":["常見對話：{行|い}き**ませんか** → いいですね。{行|い}き**ましょう**。"],"s":[["{一緒|いっしょ}に{昼|ひる}ご{飯|はん}を{食|た}べ*ませんか*。","要不要一起吃午餐？"]],"x":[],"t":"要不要…？：〜ませんか","k":"用「不…嗎？」來邀人，比 ましょう 客氣，讓對方好拒絕。"},
+  "tai": {"h":["{行|い}きます → {行|い}き**たいです**。「不想」是 {行|い}き**たくないです**。","たい 只說自己想做；想要「東西」用 ほしい：{車|くるま}がほしいです。"],"s":[["{日本|にほん}へ{行|い}き*たいです*。","我想去日本。"]],"x":[["{行|い}きますたいです。","{行|い}きたいです。","ます 要先拿掉。"]],"t":"想做…：〜たい","k":"去掉 ます，加 たいです，就是「想…」。"},
+  "nini": {"h":["{食|た}べます → {食|た}べ**に**{行|い}きます＝去吃。"],"s":[["{映画|えいが}を{見|み}*に{行|い}きます*。","去看電影。"],["{昼|ひる}ご{飯|はん}を{食|た}べ*に{行|い}きました*。","去吃了午餐。"]],"x":[["{食|た}べますに{行|い}きます。","{食|た}べに{行|い}きます。","ます 要先拿掉。"]],"t":"去吃、去買：〜に{行|い}く","k":"去掉 ます 加 に，再接「去、來」：去做某件事。"},
+  "te": {"h":["只有最後一個動詞說時間（過去還是現在），前面的都用 て。"],"s":[["{朝|あさ}{起|お}き*て*、{顔|かお}を{洗|あら}います。","早上起床，然後洗臉。"],["{薬|くすり}を{飲|の}*んで*、{寝|ね}ました。","吃了藥就睡了。"]],"x":[],"t":"做了 A 再做 B：て形","k":"て形 像膠水，把動詞黏到後面的東西。最基本的用法是「做 A，然後做 B」。","b":"<table><tr><th>原形結尾</th><th>て形</th><th>例子</th></tr><tr><td>う・つ・る</td><td>って</td><td>{買|か}う → {買|か}<b>って</b></td></tr><tr><td>む・ぶ・ぬ</td><td>んで</td><td>{飲|の}む → {飲|の}<b>んで</b></td></tr><tr><td>く</td><td>いて</td><td>{書|か}く → {書|か}<b>いて</b></td></tr><tr><td>ぐ</td><td>いで</td><td>{泳|およ}ぐ → {泳|およ}<b>いで</b></td></tr><tr><td>す</td><td>して</td><td>{話|はな}す → {話|はな}<b>して</b></td></tr><tr><td>{食|た}べる 這類</td><td>る 換 て</td><td>{食|た}べる → {食|た}べ<b>て</b></td></tr><tr><td>特別</td><td>直接背</td><td>する → <b>して</b>、{来|く}る → <b>{来|き}て</b>、{行|い}く → <b>{行|い}って</b></td></tr></table>","m":"順口溜：うつる って、むぶぬ んで、く いて、ぐ いで、す して。"},
+  "tekudasai": {"h":[],"s":[["もう{少|すこ}しゆっくり{話|はな}し*てください*。","請再說慢一點。"],["ここに{名前|なまえ}を{書|か}い*てください*。","請在這裡寫名字。"]],"x":[["{話|はな}すください。","{話|はな}してください。","動詞要先變成 て形。"]],"t":"請…：〜てください","k":"て形 後面加 ください，就是「請…」。","m":"對朋友省掉 ください 就好：ちょっと{待|ま}って！"},
+  "teimasu": {"h":["正在：{食|た}べています（正在吃）。狀態：{住|す}んでいます（住在）、{結婚|けっこん}しています（結婚了）。"],"s":[["{今|いま}、{雨|あめ}が{降|ふ}っ*ています*。","現在正在下雨。"],["{東京|とうきょう}に{住|す}ん*でいます*。","我住在東京。"]],"x":[["{東京|とうきょう}に{住|す}みます。（想說「住在東京」）","{東京|とうきょう}に{住|す}んでいます。","現在一直住著，是狀態，用 ています。"]],"t":"正在…：〜ています","k":"て形 加 います，就是「正在…」；也說一直維持的狀態。"},
+  "temoii": {"h":["回答可以：はい、どうぞ。不方便：すみません、ちょっと…。"],"s":[["ここに{座|すわ}っ*てもいいですか*。","可以坐這裡嗎？"],["{写真|しゃしん}を{撮|と}っ*てもいいですか*。","可以拍照嗎？"]],"x":[],"t":"可以…嗎？：〜てもいいですか","k":"て形 加 もいいですか，字面是「做了也好嗎？」。"},
+  "tekara": {"h":["只用 て 也有先後，加了 から 順序更清楚。"],"s":[["{手|て}を{洗|あら}っ*てから*、{食|た}べます。","洗完手再吃。"]],"x":[["{食|た}べたから、{寝|ね}ます。（想說「吃完再睡」）","{食|た}べてから、{寝|ね}ます。","たから 是「因為吃了」。"]],"t":"做完…之後：〜てから","k":"て形 加 から，強調「先做完 A，才做 B」。"},
+  "nagara": {"h":["要同一個人同時做兩件事才能用。"],"s":[["{音楽|おんがく}を{聞|き}き*ながら*{勉強|べんきょう}します。","一邊聽音樂一邊念書。"]],"x":[["{聞|き}きますながら","{聞|き}きながら","ます 要先拿掉。"]],"t":"一邊…一邊…：〜ながら","k":"去掉 ます 加 ながら。重點的那件事放後面。"},
+  "nai": {"h":[],"s":[["{今日|きょう}は{行|い}か*ない*。","今天不去。"]],"x":[["{買|か}あない","{買|か}わない","う 結尾的要換成 わ。"]],"t":"對朋友說「不…」：〜ない","k":"ない 是 ません 的朋友版，意思一樣。","b":"<table><tr><th>原形</th><th>怎麼變</th><th>ない形</th></tr><tr><td>{食|た}べる 這類</td><td>る 換 ない</td><td>{食|た}べ<b>ない</b></td></tr><tr><td>{書|か}く 這類</td><td>u 換 a，加 ない</td><td>{書|か}<b>かない</b></td></tr><tr><td>う 結尾</td><td>う 換 わ</td><td>{買|か}<b>わない</b></td></tr><tr><td>特別</td><td>直接背</td><td>する → <b>しない</b>、{来|く}る → <b>{来|こ}ない</b></td></tr></table>"},
+  "naidekudasai": {"h":[],"s":[["ここで{写真|しゃしん}を{撮|と}ら*ないでください*。","請不要在這裡拍照。"],["{心配|しんぱい}し*ないでください*。","請不要擔心。"]],"x":[["{撮|と}らなくてください。","{撮|と}らないでください。","是 ないで，不是 なくて。"]],"t":"請不要…：〜ないでください","k":"ない形 後面加 でください，就是「請不要…」。"},
+  "ta": {"h":["{食|た}べて → {食|た}べ**た**，{飲|の}んで → {飲|の}ん**だ**，{行|い}って → {行|い}っ**た**。"],"s":[["{昨日|きのう}、{映画|えいが}を{見|み}*た*。","昨天看了電影。"],["もう{飲|の}ん*だ*。","已經喝了。"]],"x":[],"t":"對朋友說「…了」：〜た","k":"た 是 ました 的朋友版。做法跟 て形 一樣，把 て 換成 た、で 換成 だ。","m":"會 て形 就會 た形，不用重新背。"},
+  "tari": {"h":["跟 や 一樣，暗示還有做別的；不管先後順序。"],"s":[["{本|ほん}を{読|よ}ん*だり*、{映画|えいが}を{見|み}*たり*します。","看看書、看看電影。"]],"x":[["{本|ほん}を{読|よ}んだり、{映画|えいが}を{見|み}ます。","{本|ほん}を{読|よ}んだり、{映画|えいが}を{見|み}たりします。","最後一個也要 たり，再加 します。"]],"t":"做做這個、做做那個：〜たり〜たり","k":"た形 加 り，舉幾件做過的事當例子，最後用 します 收尾。"},
+  "ne": {"h":[],"s":[["{今日|きょう}は{暑|あつ}いです*ね*。","今天很熱呢。"],["いいです*ね*。","真不錯呢。"]],"x":[],"t":"…對吧、…呢：ね","k":"ね 是找人點頭：你覺得對方也這樣想，就加 ね。"},
+  "yo": {"h":["兩個都知道的事用 ね，只有你知道的事用 よ。"],"s":[["この{店|みせ}のケーキはおいしいです*よ*。","這家店的蛋糕很好吃喔。"],["{電車|でんしゃ}が{来|き}ました*よ*。","電車來了喔。"]],"x":[],"t":"…喔（告訴你）：よ","k":"よ 是告訴對方他不知道的事。"},
+  "deshou": {"h":["語調往上揚就變成「對吧？」：{暑|あつ}いでしょう？"],"s":[["{明日|あした}は{雨|あめ}*でしょう*。","明天應該會下雨吧。"]],"x":[["{雨|あめ}ですでしょう。","{雨|あめ}でしょう。","でしょう 取代 です，不疊在一起。"]],"t":"應該是…吧：でしょう","k":"不太確定時，把句尾的 です 換成 でしょう。"}
+};
 (function () {
 'use strict';
 // ================= 基本工具 =================
@@ -5581,6 +5644,19 @@ const PAGE = {
     prefix: 'ja:gx:',
     get path() { return JA_GX_PATH; },
     gx: id => JA_GX[id],
+    easy: id => JA_EASY[id],
+    ezTxt: h => h.replace(/\{([^|}]+)\|([^}]+)\}|[ぁ-ゖァ-ヿ]+/g, (m, k, r) => k ? `<ruby lang="ja">${k}<rt>${r}</rt></ruby>` : `<span lang="ja">${m}</span>`),
+    ezSent(s) {
+      const t = [], r = [], hl = []; let pos = 0;
+      s.split('*').forEach((x, i) => {
+        const st = pos;
+        for (const m of x.matchAll(/\{([^|}]+)\|([^}]+)\}|[^{}]+/g)) { t.push(m[1] || m[0]); r.push(m[2] || m[0]); pos += (m[1] || m[0]).length; }
+        if (i % 2) hl.push([st, pos - st]);
+      });
+      const g = gxSegs(t.join('|'), r.join('|'));
+      return { text: t.join(''), html: `<div><div class="sent" lang="ja">${rubyHTML(g, { toks: tokenizeSegs(g, 0, g.length, GLOSS), hl: hl[0] && segRange(g, ...hl[0]) })}</div>${romajiLine(segsRomaji(g))}</div>` };
+    },
+    more: () => '',
     title: id => GP[id] ? GP[id].t : '',
     // 題目和讀音裡的 ___ 是空格，用 |___| 分段才對得起來
     quizQ([pr, prR, ans, wr, zh, why]) {
@@ -7152,7 +7228,7 @@ function renderGram() {
   const p = UI.gramSel && GP[UI.gramSel];
   if (!p) {
     const q = (UI.gramQ || '').trim();
-    const hit = x => !q || (x.t + x.d).includes(q);
+    const hit = x => !q || (gramTitle(x.id, '') + x.t + x.d).includes(q);
     const listed = new Set(GRAM_GROUPS.flatMap(g => g[1]));
     const groups = GRAM_GROUPS.map(([h, ids]) => [h, ids.map(id => GP[id]).filter(Boolean)])
       .concat([['其他', GRAMMAR_POINTS.filter(x => !listed.has(x.id))]]);
@@ -7161,7 +7237,7 @@ function renderGram() {
     const viewSeg = !q ? `<div class="seg gr-view" role="group" aria-label="文法排列">${[['path', '關卡（照順序學）'], ['cat', '分類']].map(([k, l]) => `<button data-gview="${k}" aria-pressed="${(UI.gramView || 'path') === k}">${l}</button>`).join('')}</div>` : '';
     host.innerHTML = `<input class="gr-search" id="grQ" type="search" placeholder="搜尋文法：は、て形、想要…" value="${esc(q)}" aria-label="搜尋文法">${viewSeg}
       ${usePath ? gxPathHTML() + (rhit.length ? `<div class="gr-group"><h3>詞性變化規則</h3><div class="rc-grid">${rhit.map(r => `<button class="gr-row rc-tile" data-gram="${r.id}"><b>${esc(r.name)}</b><span class="gd">${esc(r.sub || '變化規則')}</span></button>`).join('')}</div></div>` : '') : `${rhit.length ? `<div class="gr-group"><h3>詞性變化規則</h3><div class="rc-grid">${rhit.map(r => `<button class="gr-row rc-tile" data-gram="${r.id}"><b>${esc(r.name)}</b><span class="gd">${esc(r.sub || '變化規則')}</span></button>`).join('')}</div></div>` : ''}
-      ${groups.map(([h, ps]) => { ps = ps.filter(hit); return ps.length ? `<div class="gr-group"><h3>${esc(h)}</h3>${ps.map(x => `<button class="gr-row" data-gram="${x.id}"><b>${esc(x.t)}</b><span class="gn"><span>${(idx[x.id] || []).length}</span>›</span><span class="gd">${esc(x.d)}</span></button>`).join('')}</div>` : ''; }).join('') || (rhit.length ? '' : '<p class="meta">找不到符合的文法。</p>')}`}`;
+      ${groups.map(([h, ps]) => { ps = ps.filter(hit); return ps.length ? `<div class="gr-group"><h3>${esc(h)}</h3>${ps.map(x => `<button class="gr-row" data-gram="${x.id}"><b>${esc(gramTitle(x.id, x.t))}</b><span class="gn"><span>${(idx[x.id] || []).length}</span>›</span><span class="gd">${esc(ezOf(x.id) ? ezPlain(tE(ezOf(x.id).k)) : x.d)}</span></button>`).join('')}</div>` : ''; }).join('') || (rhit.length ? '' : '<p class="meta">找不到符合的文法。</p>')}`}`;
     $$('[data-gview]', host).forEach(b => b.onclick = () => { UI.gramView = b.dataset.gview; saveUI(); renderGram(); });
     const inp = $('#grQ', host);
     inp.oninput = () => { UI.gramQ = inp.value; renderGramKeepFocus(); };
@@ -7180,8 +7256,39 @@ function renderGramKeepFocus() {
 //   prefix 過關紀錄 id 的前綴（日文 'ja:gx:'、語言頁 'it:gx:'…）、path 關卡 [[名稱, 說明, [文法id…]]…]（沒有就不分關）、
 //   gx(id) 範例和練習題、title(id) 文法點名稱、
 //   quizQ(q, id) 一題練習題 → { head 題號下面的東西, prompt, options, ans, explain }、quizBound(box) 題目畫好之後、
+//   easy(id) 白話課（easy.txt，沒有就顯示原本的說明）、ezTxt(s) 白話課的一段文字 → HTML、ezSent(s) 例句 → { html, text }、more(p) 折起來的完整規則、
 //   head(p) → [標題, 右上角小字（HTML）]、body(p) 說明、exCard(p, exs) 「例句」那張卡片
 // 過關紀錄存在 items 的 prefix+id（跟著同步）：{ s:'gx', b:最佳分數, n:題數, p:1 }
+// 白話課（內容在 <語言>/easy.txt，由 easy.js 產生）：tE 換成英文介面的文字
+const tE = s => I18 && I18.easy ? I18.easy[s] ?? s : s;
+const ezOf = id => PAGE.gram.easy(id);
+const ezPlain = s => s.replace(/\{([^|}]+)\|[^}]+\}/g, '$1').replace(/\*\*/g, '');
+const gramTitle = (id, old) => { const e = ezOf(id); return e ? ezPlain(tE(e.t)) : old; };   // 列表和標題用白話名稱
+const ezBold = h => h.replace(/\*\*([\s\S]*?)\*\*/g, '<b class="ez-end">$1</b>');
+const ezRaw = s => ezBold(PAGE.gram.ezTxt(esc(s))).replace(/ class="ez-end"/g, '');   // 錯／對的句子不另外標色
+const ezT = s => ezBold(PAGE.gram.ezTxt(esc(tE(s))));
+function ezHTML(p, gx) {
+  const P = PAGE.gram, e = ezOf(p.id);
+  const sec = (t, h, c = '') => h ? `<section class="ez-s ${c}"><h3>${t}</h3>${h}</section>` : '';
+  const tbl = e.b ? P.ezTxt(tE(e.b)) : e.o ? (P.more(p).match(/<table[\s\S]*?<\/table>/g) || []).join('') : '';
+  const more = P.more(p);
+  return `<div class="ez"><div class="ez-k"><b>一句話</b><p>${ezT(e.k)}</p></div>
+    ${sec('怎麼用', (e.h.length ? `<ul class="ez-h">${e.h.map(x => `<li>${ezT(x)}</li>`).join('')}</ul>` : '') + (tbl ? `<div class="gbody scroll-x">${tbl}</div>` : ''))}
+    ${sec('例句', e.s.map(([s, zh]) => { const x = P.ezSent(s); return `<div class="ez-ex"><div class="ex-row">${x.html}${iconPlay(x.text, '播放例句')}</div><div class="zhline">${esc(tE(zh))}</div></div>`; }).join(''))}
+    ${sec('小心', e.x.map(([ng, ok, why]) => `<div class="ez-x"><div class="ng"><span aria-label="錯">✗</span><span>${ezRaw(I18 ? ng.replace(/（.*?）$/, '') : ng)}</span></div><div class="ok"><span aria-label="對">✓</span><span>${ezRaw(ok)}</span></div><p>${ezT(why)}</p></div>`).join(''))}
+    ${e.m ? `<div class="ez-m"><b>記法</b><p>${ezT(e.m)}</p></div>` : ''}
+    ${gx ? sec('試一題', '<div id="ezTry" class="gx-quiz"></div>') : ''}
+    ${more ? `<details class="ez-more"><summary>完整規則（想查細節再看）</summary><div class="gbody scroll-x">${more}</div></details>` : ''}</div>`;
+}
+// 說明最後的「試一題」：不算過關成績，答完就引導去做練習題
+function ezTry(box, gx, id) {
+  if (!box || !gx) return;
+  const P = PAGE.gram, q = P.quizQ(gx.q[ezOf(id) && ezOf(id).q || 0], id);
+  renderChoice(box, {
+    head: '', promptHTML: q.prompt, options: q.options, explain: q.explain, noAuto: true,
+    onAnswer: ok => { bumpDay(); Usage.hit(PAGE.mine.lang, 'gramA'); const b = $('#blank', box); if (b) { b.textContent = q.ans; b.classList.add(ok ? 'ok' : 'ng'); } }
+  }, () => { const b = $('.gx-cta [data-gpane="q"]'); if (b) b.click(); });
+}
 const ICON_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const gxKey = id => PAGE.gram.prefix + id;
 const gxNeed = n => n >= 5 ? Math.ceil(n * 0.8) : n;   // 6 題要對 5 題
@@ -7210,7 +7317,7 @@ function gxRecord(id, right, total) {
   putRec(gxKey(id), r);
 }
 function gxPathHTML() {
-  const T = PAGE.gram.title;
+  const T = id => gramTitle(id, PAGE.gram.title(id));
   const sts = gxStages();
   const total = sts.reduce((a, x) => a + x.ids.length, 0), passed = sts.reduce((a, x) => a + x.done, 0);
   const nx = gxNext(null), nt = nx && T(nx);
@@ -7243,7 +7350,7 @@ function startGxQuiz(box, gx, id) {
         gxRecord(id, right, qs.length);
         const after = gxStageOf(id);
         if (before && after && before.st !== 'done' && after.st === 'done') toast(`第 ${after.i + 1} 關完成！${P.path[after.i + 1] ? `第 ${after.i + 2} 關打開了` : '全部關卡都過了'}`, true);
-        nx = gxNext(id); nt = nx ? P.title(nx) : '';
+        nx = gxNext(id); nt = nx ? gramTitle(nx, P.title(nx)) : '';
       }
       const msg = all ? (perfect ? '全對，' : '') + (P.path ? '過關！' : '這個文法你會了。') : (P.path ? `答對 ${gxNeed(qs.length)} 題才算過關。` : '') + (right ? '差一點，看一下範例再練一次。' : '先看範例拆解，再回來試試。');
       box.innerHTML = `<div class="gx-done"><div class="gx-score">${right} / ${qs.length}</div><p>${msg}</p><div class="btnrow">${all && nx ? `<button class="btn solid" data-gram="${nx}">下一個：${esc(nt)}</button><button class="btn quiet" id="gxAgain">再練一次</button>` : `<button class="btn solid" id="gxAgain">再練一次</button><button class="btn quiet" data-gpane="ex">看範例</button>`}</div></div>`;
@@ -7268,21 +7375,22 @@ function startGxQuiz(box, gx, id) {
 // 文法點頁：說明／看範例／練習題三個分頁，說明下面是 App 裡用到這個文法的例句
 function renderGramPoint(host, p, exs) {
   const P = PAGE.gram;
-  const gx = P.gx(p.id);
+  const gx = P.gx(p.id), ez = ezOf(p.id);
   if (gramPaneId !== p.id) { gramPane = 'body'; gramPaneId = p.id; }
   if (!gx) gramPane = 'body';
   const seg = gx ? `<div class="seg gx-seg" role="group" aria-label="文法分頁">${[['body', '說明'], ['ex', '看範例'], ['q', '練習題']].map(([k, l]) => `<button data-gpane="${k}" aria-pressed="${gramPane === k}">${l}</button>`).join('')}</div>` : '';
-  const pane = gramPane === 'ex' ? gxExamplesHTML(gx) : gramPane === 'q' ? '<div id="gxQuiz" class="gx-quiz"></div>' : `${P.body(p)}${gx ? `<div class="btnrow gx-cta"><button class="btn quiet" data-gpane="ex">看範例拆解</button><button class="btn solid" data-gpane="q">練習題（${gx.q.length} 題）</button></div>` : ''}`;
+  const pane = gramPane === 'ex' ? gxExamplesHTML(gx) : gramPane === 'q' ? '<div id="gxQuiz" class="gx-quiz"></div>' : `${ez ? ezHTML(p, gx) : P.body(p)}${gx ? `<div class="btnrow gx-cta"><button class="btn quiet" data-gpane="ex">看範例拆解</button><button class="btn solid" data-gpane="q">練習題（${gx.q.length} 題）</button></div>` : ''}`;
   const [title, lv] = P.head(p);
   host.innerHTML = `<button class="gr-back" id="grBack">‹ 文法列表</button>
     <div class="card">
-      <div class="gr-head"><h2>${esc(title)}</h2><span class="lv">${lv}</span></div>
+      <div class="gr-head"><h2>${esc(gramTitle(p.id, title))}</h2><span class="lv">${lv}</span></div>${ez ? `<p class="ez-sub">${esc(title)}</p>` : ''}
       ${gxWhere(p.id)}${seg}${pane}
     </div>
     ${gramPane !== 'body' ? '' : P.exCard(p, exs)}`;
   $('#grBack', host).onclick = () => { UI.gramSel = ''; saveUI(); renderGram(); window.scrollTo(0, 0); };
   const m = $('#grMore', host); if (m) m.onclick = () => { gramShow += 8; renderGram(); };
   $$('[data-gpane]', host).forEach(b => b.onclick = () => { gramPane = b.dataset.gpane; renderGram(); const c = $('.gr-head', host); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); });
+  if (gramPane === 'body') ezTry($('#ezTry', host), gx, p.id);
   if (gramPane === 'q') startGxQuiz($('#gxQuiz', host), gx, p.id);
 }
 // 點任何 data-gram 的東西（文法列表、字卡的文法標籤、練習題的「下一個」）就打開那個文法點
