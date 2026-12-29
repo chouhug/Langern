@@ -303,7 +303,7 @@ const D = {
 // ---- 文法關卡、範例、練習題（shared/gram-tab.js；日文頁和語言頁共用）----
 '文法關卡': 'Grammar stages', '全部過關了！': 'All stages cleared!', '過關！': 'Passed!', '已過關': 'Passed', '全對，': 'Perfect! ',
 '這個文法你會了。': 'You’ve got this grammar point.', '差一點，看一下範例再練一次。': 'Almost — look at the examples and try again.',
-'先看範例拆解，再回來試試。': 'Look at the example breakdowns first, then try again.', '再練一次': 'Try again', '看範例': 'Examples', '看範例拆解': 'See example breakdowns',
+'先看範例拆解，再回來試試。': 'Look at the example breakdowns first, then try again.', '再練一次': 'Try again', '看範例': 'Examples', '一句話': 'In short', '怎麼用': 'How it works', '小心': 'Watch out', '記法': 'Memory tip', '試一題': 'Try one', '完整規則（想查細節再看）': 'Full rules (for the details)', '錯': 'Wrong', '對': 'Right', '看範例拆解': 'See example breakdowns',
 '文法練習': 'Grammar practice', '文法分頁': 'Grammar sections', '說明': 'Explanation', '練習題': 'Practice', '文法列表': 'Grammar list', '‹ 文法列表': '‹ Grammar list',
 '照順序學，後面的文法會用到前面的。每個文法點看完說明和範例，練習題答對八成就過關（6 題要對 5 題）；一關全部過關，下一關就會打開。': 'Learn in order — later points build on earlier ones. Read each point’s explanation and examples; get 80% of the practice right to pass (5 of 6). Clear a whole stage to unlock the next.',
 '全部關卡都過了': 'all stages cleared',
