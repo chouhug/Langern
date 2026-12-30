@@ -108,7 +108,7 @@ function sfxKind(el) {
   if (el.closest('.opt, [data-say], .iplay, .play, #fillGo, [data-sfx]')) return '';
   if (el.closest('.pk-opt')) return '';
   if (el.closest('.tk')) return 'peek';
-  if (el.closest('.tabbar')) return 'wood';
+  if (el.closest('.tabbar, .subnav')) return 'wood';
   if (el.closest('.seg')) return 'slide';
   if (el.classList.contains('pw')) return 'pop';
   if (el.closest('.gl-x, .pk-x')) return 'unpop';
