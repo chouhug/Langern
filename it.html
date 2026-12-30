@@ -969,14 +969,14 @@ details.lst .set-more>summary{padding:0}
 .streak{gap:3px;min-height:26px;padding:1px 8px 1px 5px;margin:-4px 0;border-radius:99px;background:var(--surface2);--flame-in:var(--surface2)}
 .streak svg{width:19px;height:19px}.goal .streak span{font-size:15px;font-weight:800}
 .streak.lit{background:var(--fire-soft);color:#e8590c}.goal .streak.lit span{color:var(--fire)}
-.me{display:flex;flex-direction:column;gap:14px;padding:14px}
+.mecard{display:flex;flex-direction:column;gap:14px;padding:14px}
 .me-hi{margin:0;font-size:15px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.me-hi b{color:var(--fg)}
 .me-sk{display:flex;align-items:center;gap:10px;width:100%;min-height:72px;padding:10px 12px;border:0;border-radius:12px;background:var(--surface2);color:var(--muted);text-align:left;--flame-in:var(--surface2)}
 .me-sk svg{flex:none;width:48px;height:48px}
 .me-sk .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.4}
 .me-sk b{font-size:18px;line-height:1.2;color:var(--fg)}.me-sk em{font-style:normal;font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
-.me.lit .me-sk{background:var(--fire-soft);color:#e8590c;--flame-in:#ffd36b}
-.me.lit .me-sk em{color:var(--fire)}.me.lit .me-sk .grow>span,.me.lit .me-sk .hm-ar{color:var(--fg)}
+.mecard.lit .me-sk{background:var(--fire-soft);color:#e8590c;--flame-in:#ffd36b}
+.mecard.lit .me-sk em{color:var(--fire)}.mecard.lit .me-sk .grow>span,.mecard.lit .me-sk .hm-ar{color:var(--fg)}
 .me-sk:active{filter:brightness(.96)}
 .me-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .me-d{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);white-space:nowrap}
@@ -5031,15 +5031,15 @@ function meCardHTML() {
   const learned = libCounts().learned, week = Array.from({ length: 7 }, (_, i) => addDays(t, i - 6)), sum = week.reduce((a, d) => a + (S.days[d] || 0), 0);
   const name = Cloud.user && Cloud.user.displayName ? String(Cloud.user.displayName).trim().slice(0, 24) : '';
   const pl = (x, one, many) => x === 1 ? one : many;
-  const say = st.today ? hit ? RT(`滿 ${st.cur} 天了！下一個目標 ${goal} 天`, `${st.cur} days! Next stop: ${goal}`) : RT(`今天練到了，再 ${goal - st.cur} 天就滿 ${goal} 天`, `Done today. ${goal - st.cur} more ${pl(goal - st.cur, 'day', 'days')} to reach ${goal}`)
-    : st.cur ? RT(`今天再做 ${left} 題就能保住`, `${left} more today to keep it`) : RT(`今天做 ${left} 題就開始連勝`, `Do ${left} today to start a streak`);
+  const say = st.today ? hit ? RT(`滿 ${st.cur} 天了！下一個目標 ${goal} 天`, `${st.cur} days! Next stop: ${goal}`) : RT(`今天已完成，再 ${goal - st.cur} 天達到 ${goal} 天`, `Done today. ${goal - st.cur} more ${pl(goal - st.cur, 'day', 'days')} to reach ${goal}`)
+    : st.cur ? RT(`今天再做 ${left} 題，連勝就不會斷`, `${left} more today to keep it`) : RT(`今天做 ${left} 題就開始連勝`, `Do ${left} today to start a streak`);
   const wd = RT('日一二三四五六', 'SMTWTFS');
   const dots = week.map(d => {
     const m = (S.days[d] || 0) >= STREAK_MIN ? 'done' : st.marks[d] === 'rest' ? 'rest' : '';
     return `<span class="me-d${d === t ? ' now' : ''}"><i class="sk-d ${m}">${m === 'done' ? ICON.ok : m === 'rest' ? RT('休', 'R') : ''}</i>${d === t ? RT('今天', 'Today') : wd[new Date(d + 'T12:00:00').getDay()]}</span>`;
   }).join('');
   const done7 = week.filter(d => (S.days[d] || 0) >= STREAK_MIN).length;
-  return `<section class="card me${st.today ? ' lit' : ''}" id="meCard">
+  return `<section class="card mecard${st.today ? ' lit' : ''}" id="meCard">
       ${name ? `<p class="me-hi">${RT('嗨，', 'Hi, ')}<b data-noi18n>${esc(name)}</b></p>` : ''}
       <button type="button" class="me-sk" id="meStreak">${FLAME}<span class="grow"><b>${st.cur ? RT(`連勝 <em>${st.cur}</em> 天`, `<em>${st.cur}</em>-day streak`) : RT('開始連勝', 'Start a streak')}</b><span>${say}</span></span><span class="hm-ar" aria-hidden="true">›</span></button>
       <div class="me-wk" role="img" aria-label="${RT(`最近七天有 ${done7} 天練到`, `Practised ${done7} of the last 7 days`)}">${dots}</div>
@@ -5053,6 +5053,10 @@ function paintMe() { const c = $('#meCard'); if (c) { c.outerHTML = meCardHTML()
 // 給使用者看的，每次更新有「使用者感覺得到的改變」就在最上面加：[日期, [[中文, English], …]]；同一天的寫在同一組、新的放前面。
 // 寫得到什麼好處，不寫檔名和做法（那些寫在 語言學習App_改動紀錄.md）。「今天」最下面的「更新日誌」打開，有新的會標「新」。
 const NEWS = [
+  ['2026-12-31', [
+    ['修正日文例句的黃底跑版', 'Fixed broken highlighting in Japanese examples'],
+    ['「今天」的文字改得更清楚', 'Clearer wording on the Today page']
+  ]],
   ['2026-12-30', [
     ['「今天」最上面看得到連勝、最近七天和學會幾個字', 'Today now shows your streak, last 7 days and words learned'],
     ['加了這個更新日誌', 'Added this list of updates'],
@@ -5156,23 +5160,22 @@ const HOME_ICON = {
   say: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>'
 };
 const homeIcon = k => `<span class="hm-i ${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HOME_ICON[k]}</svg></span>`;
-// 今天還沒做的事，最該做的排最前面。{ k 圖示, t 標題, d 說明, b 按鈕, go: [分頁, 來源] 或函式, bar 進度 }
+// 今天還沒做的事，最該做的排最前面。{ k 圖示, t 標題, d 說明, b 按鈕, go: [分頁, 來源] 或函式 }。文字要直接說做什麼（2026-12-30 使用者要求）：不寫要挑幾個字，沒湊滿時練習頁會顯示鎖
 function homeSteps() {
   const c = libCounts(), out = [], open = Batch.ids(), pl = (n, a, b) => n === 1 ? a : b;
-  if (c.due) out.push({ k: 'due', n: c.due, t: RT(`複習 ${c.due} 個快忘記的字`, `Review ${c.due} ${pl(c.due, 'word', 'words')}`), d: RT('現在想起來，下次就能隔更久。', 'Recall them now and the next gap gets longer.'), b: RT('開始複習', 'Start review'), go: ['fill', 'due'] });
+  if (c.due) out.push({ k: 'due', n: c.due, t: RT(`複習 ${c.due} 個字`, `Review ${c.due} ${pl(c.due, 'word', 'words')}`), d: RT('這些字快忘記了，現在複習最有效。', 'You’re about to forget these. Now is the best time to review.'), b: RT('開始複習', 'Start review'), go: ['fill', 'due'] });
   if (open.size) {
     const fresh = [...open].filter(id => !getRec(id).n).length;   // 都還沒作答過：先用單選暖身
     out.push(fresh === open.size
-      ? { k: 'test', n: open.size, t: RT(`考這 ${open.size} 個字`, `Test yourself on ${open.size} ${pl(open.size, 'word', 'words')}`), d: RT('先用單選認一認，再到填空打出來。', 'Warm up with choices, then type them.'), b: RT('開始考', 'Start'), go: ['mc', 'learn'] }
-      : { k: 'test', n: open.size, t: RT(`用填空打出這 ${open.size} 個字`, `Type ${pl(open.size, 'this word', `these ${open.size} words`)}`), d: RT('自己打得出來，才算學會。', 'A word counts as learned once you can type it.'), b: RT('開始填空', 'Start typing'), go: ['fill', 'learn'] });
+      ? { k: 'test', n: open.size, t: RT(`考 ${open.size} 個新字`, `Test ${open.size} new ${pl(open.size, 'word', 'words')}`), d: RT('先做單選，再做填空。', 'Multiple choice first, then typing.'), b: RT('開始測驗', 'Start test'), go: ['mc', 'learn'] }
+      : { k: 'test', n: open.size, t: RT(`填空考 ${open.size} 個新字`, `Type ${open.size} new ${pl(open.size, 'word', 'words')}`), d: RT('填空答對，才算學會。', 'A word counts as learned once you type it correctly.'), b: RT('開始填空', 'Start typing'), go: ['fill', 'learn'] });
   }
   const wrong = c.fillW + c.mcW;
-  if (wrong) out.push({ k: 'wrong', n: wrong, t: RT(`把 ${wrong} 個錯題弄懂`, `Fix ${wrong} ${pl(wrong, 'mistake', 'mistakes')}`), d: RT('答對一次就會離開錯題。', 'Answer correctly once to clear it.'), b: RT('練錯題', 'Practise mistakes'), go: c.fillW ? ['fill', 'fillWrong'] : ['mc', 'mcWrong'] });
-  const left = wordPool('new').length, size = Batch.n(), q = open.size ? Math.max(0, c.queued - open.size) : c.queued, need = Math.max(1, size - q);
-  if (left && (!open.size || q < size)) out.push({ k: 'new', t: q ? RT(`再挑 ${Math.min(need, left)} 個新字`, `Pick ${Math.min(need, left)} more new ${pl(need, 'word', 'words')}`) : RT(`挑 ${Math.min(size, left)} 個新字`, `Pick ${Math.min(size, left)} new words`),
-    d: open.size ? RT('先挑好下一批，這批考完就能接著考。', 'Line up the next batch for when this one is done.') : RT(`湊滿 ${size} 個就能開始考。`, `Collect ${size} to unlock the test.`), b: RT('看字卡', 'Open cards'), go: ['card', 'new'], bar: open.size ? null : [q, size] });
-  for (const c in Duel.rooms) { const r = Duel.rooms[c]; if (Duel.state(r).k === 'mine') out.push({ k: 'duel', t: RT(`輪到你了：和 ${esc(Duel.name(r, Duel.other(r)))} 對戰`, `Your turn against ${esc(Duel.name(r, Duel.other(r)))}`), d: RT('只考你們都學會的字。', 'Only words you’ve both learned.'), b: RT('去對戰', 'Play'), go: () => { Duel.cur = c; showTab('duel'); } }); }
-  if (!Level.open() && Level.ready()) out.unshift({ k: 'exam', t: RT(`考 ${Level.name(2)} 升級測驗`, `Take the ${Level.name(2)} test`), d: RT(`${Level.name(1)} 的單字全部學會了！`, `You’ve learned every ${Level.name(1)} word!`), b: RT('開始測驗', 'Start test'), go: () => { showTab('lib'); Level.exam(); } });
+  if (wrong) out.push({ k: 'wrong', n: wrong, t: RT(`練習 ${wrong} 個錯題`, `Practise ${wrong} ${pl(wrong, 'mistake', 'mistakes')}`), d: RT('答對就會從錯題移除。', 'Answer correctly to clear it.'), b: RT('開始練習', 'Start'), go: c.fillW ? ['fill', 'fillWrong'] : ['mc', 'mcWrong'] });
+  const left = wordPool('new').length, size = Batch.n(), q = open.size ? Math.max(0, c.queued - open.size) : c.queued;
+  if (left && (!open.size || q < size)) out.push({ k: 'new', t: RT('挑新字', 'Pick new words'), d: RT('在字卡上選想學的字。', 'Choose the words you want to learn.'), b: RT('去挑字', 'Pick words'), go: ['card', 'new'] });
+  for (const c in Duel.rooms) { const r = Duel.rooms[c]; if (Duel.state(r).k === 'mine') out.push({ k: 'duel', t: RT(`輪到你：和 ${esc(Duel.name(r, Duel.other(r)))} 對戰`, `Your turn against ${esc(Duel.name(r, Duel.other(r)))}`), d: RT('只考你們都學會的字。', 'Only words you’ve both learned.'), b: RT('去對戰', 'Play'), go: () => { Duel.cur = c; showTab('duel'); } }); }
+  if (!Level.open() && Level.ready()) out.unshift({ k: 'exam', t: RT(`考 ${Level.name(2)} 升級測驗`, `Take the ${Level.name(2)} test`), d: RT(`${Level.name(1)} 單字全部學會了，通過就開放 ${Level.name(2)}。`, `You’ve learned every ${Level.name(1)} word. Pass to open ${Level.name(2)}.`), b: RT('開始測驗', 'Start test'), go: () => { showTab('lib'); Level.exam(); } });
   return out;
 }
 // 連勝和學習成果（me-card.js）在最上面；第一次用的人先看到大按鈕，那張卡放在下面
@@ -5180,27 +5183,26 @@ function renderHome() {
   const host = $('#tab-home'); Quiz.active = null;
   const first = PRAC_TABS[0], ja = PAGE_CODE === 'ja', P = PAGE.tour, isNew = P.fresh();
   let steps = homeSteps();
-  if (isNew) steps = [{ k: 'say', t: ja ? RT('先認識五十音', 'Start with kana') : RT('先聽聽字母怎麼唸', 'Start with the sounds'), d: RT('一次看幾個，會唸了再挑單字。', 'A few at a time. Then move on to words.'), b: ja ? RT('看五十音', 'Open kana') : RT('聽發音', 'Listen'), go: () => showTab(first) }].concat(steps);
+  if (isNew) steps = [{ k: 'say', t: ja ? RT('先學五十音', 'Start with kana') : RT('先學發音', 'Start with the sounds'), d: RT('會唸之後，再開始背單字。', 'Once you can read them, start on words.'), b: ja ? RT('看五十音', 'Open kana') : RT('聽發音', 'Listen'), go: () => showTab(first) }].concat(steps);
   const n = S.days[today()] || 0, g = goalN(), top = steps[0];
   const gid = gxNext(null), done = READ_IDS.filter(id => Read.isDone(id)).length;
   const more = [
-    (Duel.on || Duel.pending()) && { k: 'duel', t: RT('好友對戰', 'Friend battle'), s: RT('用你們都學會的字比一比', 'Compete on words you both know'), go: () => { Duel.cur = ''; showTab('duel'); } },
-    gid && { k: 'gram', t: RT('文法', 'Grammar'), s: `<span class="hm-gt">${esc(gramTitle(gid, PAGE.gram.title(gid)))}</span>`, go: () => openGram(gid) },
-    { k: 'read', t: RT('讀一篇短故事', 'Read a short story'), s: done ? RT(`讀完 ${done} 篇了`, `${done} read so far`) : RT('不懂的字點一下就有意思', 'Tap any word you don’t know'), go: () => showTab('read') },
-    !isNew && { k: 'say', t: ja ? RT('五十音', 'Kana') : RT('發音', 'Sounds'), s: ja ? RT('筆順、發音和認字練習', 'Strokes, sounds and practice') : RT('字母、規則和聽力練習', 'Letters, rules and listening'), go: () => showTab(first) },
+    (Duel.on || Duel.pending()) && { k: 'duel', t: RT('好友對戰', 'Friend battle'), s: RT('比賽兩人都學會的單字', 'Compete on words you both know'), go: () => { Duel.cur = ''; showTab('duel'); } },
+    gid && { k: 'gram', t: RT('文法', 'Grammar'), s: `<span class="hm-gt">${RT('下一課：', 'Next: ')}${esc(gramTitle(gid, PAGE.gram.title(gid)))}</span>`, go: () => openGram(gid) },
+    { k: 'read', t: RT('閱讀短故事', 'Short stories'), s: done ? RT(`已讀完 ${done} 篇`, `${done} read so far`) : RT('點單字可以查意思', 'Tap a word to see its meaning'), go: () => showTab('read') },
+    !isNew && { k: 'say', t: ja ? RT('五十音', 'Kana') : RT('發音', 'Sounds'), s: ja ? RT('筆順、發音、認字練習', 'Strokes, sounds and practice') : RT('字母、發音規則、聽力練習', 'Letters, rules and listening'), go: () => showTab(first) },
     { k: 'news', t: RT('更新日誌', 'What’s new') + (News.fresh() ? `<i class="nw-new">${RT('新', 'New')}</i>` : ''), s: `<span class="hm-gt">${esc(RT(...NEWS[0][1][0]))}</span>`, go: () => News.open() }
   ].filter(Boolean);
   const acts = [];
   const act = go => { acts.push(go); return acts.length - 1; };
   host.innerHTML = `${isNew ? '' : meCardHTML()}${top ? `<section class="card hm-top">
-      <p class="hm-now">${n >= g ? `${ICON.ok}${RT('今天的目標完成了，還想練的話', 'Goal reached. Want more?')}` : RT('現在做這個', 'Do this now')}</p>
+      <p class="hm-now">${n >= g ? `${ICON.ok}${RT('今天的目標已完成，可以繼續練', 'Goal reached. Keep going if you like')}` : RT('建議先做', 'Suggested next')}</p>
       <div class="hm-h">${homeIcon(top.k)}<div><h2>${top.t}</h2><p>${top.d}</p></div></div>
-      ${top.bar ? `<div class="gp-bar" role="img" aria-label="${top.bar[0]} / ${top.bar[1]}"><i style="width:${top.bar[0] / top.bar[1] * 100}%"></i></div>` : ''}
       <button class="btn solid block hm-go" data-act="${act(top.go)}">${top.b}</button></section>`
-    : `<section class="card hm-top"><div class="hm-h">${homeIcon('exam')}<div><h2>${RT('今天的都做完了', 'All done for today')}</h2><p>${RT('明天再來複習，或讀一篇故事放鬆一下。', 'Come back tomorrow, or relax with a story.')}</p></div></div>
+    : `<section class="card hm-top"><div class="hm-h">${homeIcon('exam')}<div><h2>${RT('今天的練習都完成了', 'All done for today')}</h2><p>${RT('明天再回來複習，也可以讀短故事。', 'Come back tomorrow, or relax with a story.')}</p></div></div>
       <button class="btn solid block hm-go" data-act="${act(() => showTab('read'))}">${RT('讀故事', 'Read a story')}</button></section>`}
-    ${isNew ? meCardHTML() : ''}${steps.length > 1 ? `<section class="hm-sec"><h3>${RT('接下來', 'Up next')}</h3><div class="hm-list">${steps.slice(1).map(x => `<button class="hm-row" data-act="${act(x.go)}">${homeIcon(x.k)}<span class="grow"><b>${x.t}</b></span><span class="hm-ar" aria-hidden="true">›</span></button>`).join('')}</div></section>` : ''}
-    <section class="hm-sec"><h3>${RT('換個口味', 'Something different')}</h3><div class="hm-list">${more.map(x => `<button class="hm-row" data-act="${act(x.go)}">${homeIcon(x.k)}<span class="grow"><b>${x.t}</b><span class="meta">${x.s}</span></span><span class="hm-ar" aria-hidden="true">›</span></button>`).join('')}</div></section>`;
+    ${isNew ? meCardHTML() : ''}${steps.length > 1 ? `<section class="hm-sec"><h3>${RT('其他待辦', 'Also to do')}</h3><div class="hm-list">${steps.slice(1).map(x => `<button class="hm-row" data-act="${act(x.go)}">${homeIcon(x.k)}<span class="grow"><b>${x.t}</b></span><span class="hm-ar" aria-hidden="true">›</span></button>`).join('')}</div></section>` : ''}
+    <section class="hm-sec"><h3>${RT('其他功能', 'More')}</h3><div class="hm-list">${more.map(x => `<button class="hm-row" data-act="${act(x.go)}">${homeIcon(x.k)}<span class="grow"><b>${x.t}</b><span class="meta">${x.s}</span></span><span class="hm-ar" aria-hidden="true">›</span></button>`).join('')}</div></section>`;
   bindMe();
   $$('[data-act]', host).forEach(b => b.onclick = () => { const go = acts[b.dataset.act]; Array.isArray(go) ? goPractice(...go) : go(); });
 }
