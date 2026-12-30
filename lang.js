@@ -41,6 +41,8 @@
 
   // ---- 打開 App 時回到上次學的語言 ----
   const params = new URLSearchParams(location.search);
+  // 好友對戰的邀請連結（index.html?duel=邀請碼）：先記下來，登入後在 shared/duel.js 加入
+  if (params.get('duel')) { store.set('langs:join', params.get('duel').slice(0, 12)); params.delete('duel'); const q0 = params.toString(); try { history.replaceState(null, '', location.pathname + (q0 ? '?' + q0 : '') + location.hash); } catch (e) {} }
   if (WELCOME) {
     // 還沒選語言：不要自動跳到上次的語言
   } else if (params.get('l')) {

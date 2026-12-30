@@ -82,6 +82,7 @@ n5work/               目前網站上的所有檔案（build.js 的輸出）
   - `shared/home-tab.js`：**今天（首頁）**和分頁列。底部 5 個分頁：今天、練習、文法、閱讀、單字庫；「練習」裡的五十音（發音）、字卡、單選、填空在上方的 `#subnav` 切換。`UI.tab` 的值是 home、kana／pron、card、mc、fill、gram、read、lib。`homeSteps()` 決定最該做的事（到期 → 考這一批 → 錯題 → 挑新字），`goPractice(分頁, 來源)` 直接進某個練習，`startTab()`：重新打開 App 到「今天」，同一次使用中重新整理留在原分頁。瀏覽器測試要停在存好的分頁時用 `e2e-stay.js`。測試 `node n5src/home-e2e.js n5work`。
   - `shared/due-badge.js`：到期數字。「今天」分頁上的小數字（所有裝置），和主畫面圖示的數字（`SET.badge`，用 setAppBadge；iPad／iPhone 要加到主畫面並允許通知，Android 不支援）。
   - `shared/report.js`：回報錯誤。先存 `langs:reports`，登入後寫到 `users/{uid}/p/rep` 的 `r.{編號}`（放在 p 底下，現有規則就能寫；沒有 items，同步會當成空的），後台「回報的錯誤」列出來。測試 `node n5src/report-e2e.js n5work`，假的 Firebase 在 `e2e-firebase.js`。
+  - `shared/duel.js`：好友對戰（非同步）。資料在 Firestore `duels/{8 碼邀請碼}`：`uids`（最多兩人）、`names`、`known.{uid}.{語言}`（學會的單字 id，不放 `my:` 自訂字）、`rounds.{id}`＝`{l, w, by, r:{uid:[[對錯, 毫秒]…]}}`。一輪 10 題，兩人共同學會的字要 5 個以上；答對而且比較快的人得分；不寫進學習紀錄。讀 `duels` 被拒絕（規則還沒貼）時 `Duel.on` 是 false，首頁不顯示入口。邀請連結 `?duel=邀請碼` 由 lang.js 收進 `langs:join`。規則文字在 admin.html 的 `duelRules`，改資料格式時要一起改，而且要請使用者重貼。
   - `shared/sheet.js`：拉起式面板 Sheet（open、close、isOpen）。
   - `shared/recent.js`：「最近學過」的範圍（選單＝目前的範圍＋自訂天數／字數的面板、recentIds、recentCtl）。
   - `shared/dict.js`：線上查字典（給 mine.js 的表單用）：英文解釋（英文維基詞典）＋中文（中文維基詞典 → AI → 機器翻譯）。
@@ -163,7 +164,7 @@ n5work/               目前網站上的所有檔案（build.js 的輸出）
    - ~~最後：把 index.html 拆成 n5src/ja/，由 build.js 產生~~（已完成）。之後可以繼續把兩邊還重複的小工具（posChips、bindPos、progressLine、roundDone、renderChoice、點字查詢面板…）搬到 shared/。
    每一步都要跑：各語言的 test.js、core-test.js、sync-test.js，並在手機寬度實際點過日文頁和至少一個語言頁。
 
-1. **好友對戰**（使用者的點子）：用邀請碼加好友，從兩人都學會的字出題，先做非同步挑戰，再做即時對戰。只用邀請碼，不開放隨機配對陌生人和聊天。需要寫好 Firestore 安全規則。
+1. **好友即時對戰**：非同步對戰已完成（shared/duel.js，2026-12-30）。還沒做的是兩人同時答題的版本；一樣只用邀請碼，不開放隨機配對陌生人和聊天。
 2. **通知**：定時推播需要 Firebase Blaze（要綁付款方式，需要家長協助）＋ Cloud Functions。比較簡單的替代：主畫面圖示顯示到期字數、App 內提醒。
 3. ~~假名筆順動畫~~（已完成，見改動紀錄）。之後可以考慮：在「練習」加描寫題。
 4. ~~義、西、德填空加特殊字母按鈕~~（已完成：各語言 config.js 的 `keys`，畫面是 lang-app.js 的 letterKeys，按鍵處理在 fill-tab.js）。
