@@ -914,6 +914,18 @@ details.lst .set-more>summary{padding:0}
 .rp-k{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rp-k .chip{min-height:48px;white-space:normal;justify-content:center}
 .rp-k .chip[aria-pressed="true"]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
 .rp textarea{width:100%;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);padding:10px 12px;font:inherit;font-size:16px;resize:vertical}
+/* 好友對戰（shared/duel.js） */
+.hm-i.duel{background:var(--c2);color:var(--c2-ink)}
+.du-h h2{margin:0;font-size:24px}.du-h p{margin:6px 0 0;line-height:1.6;color:var(--muted)}
+.du-c{display:flex;flex-direction:column;gap:12px}.du-c h3{margin:0;font-size:19px;line-height:1.4}.du-c p{margin:0;line-height:1.6}
+.du-c>input{min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);padding:0 14px;font-size:18px;width:100%}
+.du-msg{margin:0;color:var(--ng);font-weight:600}.du-msg:empty{display:none}
+.du-code{font-size:34px;font-weight:800;letter-spacing:.06em;text-align:center;font-variant-numeric:tabular-nums;user-select:all}
+.du-t{font-style:normal;font-size:13px;font-weight:700;background:var(--pri);color:var(--pri-ink);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.du-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center}
+.du-vs div{display:flex;flex-direction:column;min-width:0}.du-vs b{font-size:18px;overflow-wrap:anywhere}.du-vs strong{font-size:36px;font-variant-numeric:tabular-nums;color:var(--pri)}
+.du-r{width:100%;border-collapse:collapse;font-size:15px}.du-r th{font-size:13px;color:var(--muted);font-weight:600}.du-r th,.du-r td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;overflow-wrap:anywhere}.du-r th:first-child,.du-r td:first-child{text-align:left}.du-r .win{font-weight:700;color:var(--ok)}
+.du-del{align-self:center;color:var(--muted);font-weight:400}
 
 /* 語言頁（義大利文、西班牙文、德文、俄文…）：沿用日文 App 的樣式（建置時從 ../index.html 抽出），這裡只補語言頁需要的部分 */
 :root{--font-ja:var(--font-ui);--font-kana:var(--font-ui)}
@@ -1138,6 +1150,7 @@ body.hide-gen .sent{line-height:1.75}
 
 <main id="main"><div class="wrap">
   <section class="tab" id="tab-home" hidden></section>
+  <section class="tab" id="tab-duel" hidden></section>
   <section class="tab" id="tab-pron" hidden></section>
   <section class="tab" id="tab-mc" hidden></section>
   <section class="tab" id="tab-card" hidden></section>
@@ -4954,7 +4967,7 @@ function pickWordDistractors(target, qmode, n = 3) {
 
 // ================= 分頁 =================
 const PAGE_CODE = LC.id;
-const TABS = ['home', 'pron', 'mc', 'card', 'fill', 'gram', 'read', 'lib'];
+const TABS = ['home', 'duel', 'pron', 'mc', 'card', 'fill', 'gram', 'read', 'lib'];
 function showTab(t) {
   if (!TABS.includes(t)) t = 'home';
   UI.tab = t; saveUI(); Usage.hit(LC.id, t);
@@ -4962,7 +4975,7 @@ function showTab(t) {
   paintNav(t);
   document.body.classList.remove('typing');
   Quiz.active = null; Sheet.close(); Read.stop();
-  ({ home: renderHome, pron: renderPron, mc: renderMC, card: renderCard, fill: renderFill, gram: renderGram, read: renderRead, lib: renderLib })[t]();
+  ({ home: renderHome, duel: renderDuel, pron: renderPron, mc: renderMC, card: renderCard, fill: renderFill, gram: renderGram, read: renderRead, lib: renderLib })[t]();
   window.scrollTo(0, 0);
   VerbTip.tab();   // 字卡、單選、填空：題目下面放動詞變化，放不下就置中（shared/verb-tip.js）
 }
@@ -4973,9 +4986,10 @@ function showTab(t) {
 const PRAC_TABS = [PAGE_CODE === 'ja' ? 'kana' : 'pron', 'card', 'mc', 'fill'];
 // 換分頁時更新底部分頁和練習的分頁列（showTab 呼叫）
 function paintNav(t) {
+  if (t !== 'duel') duelLeave();   // 對戰答到一半離開
   const prac = PRAC_TABS.includes(t);
   if (prac && UI.prac !== t) { UI.prac = t; saveUI(); }
-  $$('.tabbar button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === t || (b.dataset.tab === 'prac' && prac) ? 'page' : 'false'));
+  $$('.tabbar button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === (t === 'duel' ? 'home' : t) || (b.dataset.tab === 'prac' && prac) ? 'page' : 'false'));
   const sn = $('#subnav'); sn.hidden = !prac;
   $$('button', sn).forEach(b => b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'));
 }
@@ -5008,6 +5022,7 @@ const HOME_ICON = {
   exam: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 20h8"/>',
   gram: '<path d="M4 6h16M4 12h10M4 18h7"/>',
   read: '<path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2z"/><path d="M12 6v14"/>',
+  duel: '<circle cx="8" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.6"/><path d="M2.5 19c.4-3.4 2.6-5.4 5.5-5.4s5.1 2 5.5 5.4M15.5 14.3c3 0 5.3 1.5 5.8 4.7"/>',
   say: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>'
 };
 const homeIcon = k => `<span class="hm-i ${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HOME_ICON[k]}</svg></span>`;
@@ -5026,6 +5041,7 @@ function homeSteps() {
   const left = wordPool('new').length, size = Batch.n(), q = open.size ? Math.max(0, c.queued - open.size) : c.queued, need = Math.max(1, size - q);
   if (left && (!open.size || q < size)) out.push({ k: 'new', t: q ? RT(`再挑 ${Math.min(need, left)} 個新字`, `Pick ${Math.min(need, left)} more new ${pl(need, 'word', 'words')}`) : RT(`挑 ${Math.min(size, left)} 個新字`, `Pick ${Math.min(size, left)} new words`),
     d: open.size ? RT('先挑好下一批，這批考完就能接著考。', 'Line up the next batch for when this one is done.') : RT(`湊滿 ${size} 個就能開始考。`, `Collect ${size} to unlock the test.`), b: RT('看字卡', 'Open cards'), go: ['card', 'new'], bar: open.size ? null : [q, size] });
+  for (const c in Duel.rooms) { const r = Duel.rooms[c]; if (Duel.state(r).k === 'mine') out.push({ k: 'duel', t: RT(`輪到你了：和 ${esc(Duel.name(r, Duel.other(r)))} 對戰`, `Your turn against ${esc(Duel.name(r, Duel.other(r)))}`), d: RT('只考你們都學會的字。', 'Only words you’ve both learned.'), b: RT('去對戰', 'Play'), go: () => { Duel.cur = c; showTab('duel'); } }); }
   if (!Level.open() && Level.ready()) out.unshift({ k: 'exam', t: RT(`考 ${Level.name(2)} 升級測驗`, `Take the ${Level.name(2)} test`), d: RT(`${Level.name(1)} 的單字全部學會了！`, `You’ve learned every ${Level.name(1)} word!`), b: RT('開始測驗', 'Start test'), go: () => { showTab('lib'); Level.exam(); } });
   return out;
 }
@@ -5037,6 +5053,7 @@ function renderHome() {
   const n = S.days[today()] || 0, g = goalN(), top = steps[0];
   const gid = gxNext(null), done = READ_IDS.filter(id => Read.isDone(id)).length;
   const more = [
+    (Duel.on || Duel.pending()) && { k: 'duel', t: RT('好友對戰', 'Friend battle'), s: RT('用你們都學會的字比一比', 'Compete on words you both know'), go: () => { Duel.cur = ''; showTab('duel'); } },
     gid && { k: 'gram', t: RT('文法', 'Grammar'), s: `<span class="hm-gt">${esc(gramTitle(gid, PAGE.gram.title(gid)))}</span>`, go: () => openGram(gid) },
     { k: 'read', t: RT('讀一篇短故事', 'Read a short story'), s: done ? RT(`讀完 ${done} 篇了`, `${done} read so far`) : RT('不懂的字點一下就有意思', 'Tap any word you don’t know'), go: () => showTab('read') },
     !isNew && { k: 'say', t: ja ? RT('五十音', 'Kana') : RT('發音', 'Sounds'), s: ja ? RT('筆順、發音和認字練習', 'Strokes, sounds and practice') : RT('字母、規則和聽力練習', 'Letters, rules and listening'), go: () => showTab(first) }
@@ -5138,6 +5155,177 @@ const Report = {
   }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-report]'); if (b) { e.preventDefault(); e.stopPropagation(); Report.open(b.dataset.report); } });
+// ================= 好友對戰（日文頁和語言頁共用：n5src/shared/duel.js） =================
+// 兩個人一間，用 8 碼邀請碼加入（不開放配對陌生人，也沒有聊天）。題目只出兩人都學會的字，不用同時在線上：
+// 一個人先答，另一個人之後再答，兩人都答完才看得到結果。同一題都答對時，比較快的人得分。作答不影響自己的學習紀錄。
+// 資料在 Firestore duels/{邀請碼}：
+//   uids: [開房的人, 加入的人], names: {uid: 暱稱}, known: {uid: {de: [學會的字的 id…]}},
+//   rounds: {編號: { l 語言, w: [字的 id], by, r: {uid: [[答對 1／0, 毫秒]…]} }}, updated
+// 要先在 Firebase 貼規則（admin.html「好友對戰」那一區有），沒貼時 Duel.on 是 false，App 裡不會出現入口。
+// 答到一半離開：記在 langs:duel，回來接著答，離開時正在看的那題算沒答對（不能重看題目）。
+const DUEL_N = 10, DUEL_MIN = 5, DUEL_KNOWN = 300, DUEL_KEEP = 30;
+const DUEL_AB = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const DUEL_LANG = { ja: ['日文', 'Japanese'], it: ['義大利文', 'Italian'], es: ['西班牙文', 'Spanish'], de: ['德文', 'German'], ru: ['俄文', 'Russian'], en: ['英文', 'English'] };
+const duelLang = l => RT(...(DUEL_LANG[l] || [esc(String(l)), esc(String(l))]));
+const Duel = {
+  on: false, wait: false, uid: null, unsub: null, rooms: {}, cur: '', sure: '', play: null, msg: '', failed: '',
+  norm: c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8),
+  fmt: c => c.slice(0, 4) + '-' + c.slice(4),
+  newCode() { const a = crypto.getRandomValues(new Uint32Array(8)); return [...a].map(x => DUEL_AB[x % DUEL_AB.length]).join(''); },
+  pending() { return this.norm(store.get('langs:join', '')); },
+  nick() { return String(SET.nick || '').trim(); },
+  col() { return Cloud.fb.db.collection('duels'); },
+  put(code, data) { const b = Cloud.fb.db.batch(); b.set(this.col().doc(code), Object.assign(data, { updated: Date.now() }), { merge: true }); return b.commit(); },
+  // 登入狀態變了就重新聽（renderAuth 會呼叫）
+  sync() {
+    const u = Cloud.user ? Cloud.user.uid : null; if (u === this.uid) return;
+    if (this.unsub) { try { this.unsub(); } catch (e) {} } this.unsub = null; this.uid = u; this.rooms = {}; this.on = false;
+    if (!u || !Cloud.fb) return this.redraw();
+    this.wait = true;
+    try {
+      this.unsub = this.col().where('uids', 'array-contains', u).onSnapshot(qs => {
+        this.on = true; this.wait = false; this.rooms = {}; qs.docs.forEach(d => { this.rooms[d.id] = d.data(); });
+        const go = store.get('langs:duelgo', ''); if (go) { store.set('langs:duelgo', ''); if (this.rooms[go]) { this.cur = go; if (UI.tab !== 'duel') return showTab('duel'); } }
+        if (this.pending() && UI.tab === 'home') return showTab('duel');
+        this.redraw();
+      }, () => { this.on = false; this.wait = false; this.redraw(); });   // 規則還沒貼：不出現入口
+    } catch (e) { this.on = false; this.wait = false; }
+  },
+  redraw() { if (this.play || document.activeElement?.matches?.('#duNick, #duCode')) return;   // 正在打字就先不重畫
+    if (UI.tab === 'duel') renderDuel(); else if (UI.tab === 'home') renderHome(); },
+  other(d) { return (d.uids || []).find(x => x !== this.uid) || ''; },
+  name(d, u) { return String((d.names || {})[u] || RT('朋友', 'Friend')).slice(0, 12); },
+  rounds(d) { return Object.entries(d.rounds || {}).filter(([, r]) => r && Array.isArray(r.w)).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([id, r]) => Object.assign({ id }, r, { r: r.r || {} })); },
+  // 每題的得分：1 我、-1 對方、0 都沒有
+  point(a, b) { const x = a && a[0], y = b && b[0]; return x && y ? (a[1] <= b[1] ? 1 : -1) : x ? 1 : y ? -1 : 0; },
+  score(d, r) { const a = r.r[this.uid] || [], b = r.r[this.other(d)] || [], p = r.w.map((_, i) => this.point(a[i], b[i])); return { p, me: p.filter(x => x > 0).length, ot: p.filter(x => x < 0).length }; },
+  state(d) {
+    if ((d.uids || []).length < 2) return { k: 'wait' };
+    const R = this.rounds(d), o = this.other(d), mine = R.find(r => !r.r[this.uid]), theirs = R.find(r => !r.r[o]);
+    return mine ? { k: 'mine', r: mine } : theirs ? { k: 'theirs', r: theirs } : { k: 'ready', r: R[R.length - 1] };
+  },
+  // 我學會的字（每個語言最近的 DUEL_KNOWN 個）；自己新增的字不放
+  known() {
+    const by = {};
+    for (const id in S.items) { const r = S.items[id]; if (!r || r.s !== 'learned') continue; const m = id.match(/^(it|es|de|ru|en|v):(.*)$/s); if (!m || /^(@|my:|gx:)/.test(m[2])) continue; const l = m[1] === 'v' ? 'ja' : m[1]; (by[l] = by[l] || []).push([r.t || 0, id]); }
+    for (const l in by) by[l] = by[l].sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? -1 : 1)).slice(0, DUEL_KNOWN).map(x => x[1]);
+    return by;
+  },
+  common(d) { const k = ((d.known || {})[this.other(d)] || {})[PAGE_CODE], o = new Set(Array.isArray(k) ? k : []); return WORDS.filter(w => !w.custom && getRec(w.id).s === 'learned' && o.has(w.id) && PAGE.level.mc(w)); },
+  share(code) {
+    const url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'index.html?duel=' + code;
+    const text = RT(`來 Langern 跟我比單字！點連結加入，或輸入邀請碼 ${this.fmt(code)}`, `Play me on Langern! Open the link, or enter code ${this.fmt(code)}`);
+    if (navigator.share) return navigator.share({ text, url }).catch(() => {});
+    try { navigator.clipboard.writeText(text + '\n' + url).then(() => toast(RT('已複製，貼給朋友就可以', 'Copied. Send it to your friend')), () => toast(this.fmt(code))); } catch (e) { toast(this.fmt(code)); }
+  },
+  async create() { const code = this.newCode(), d = { v: 1, uids: [this.uid], names: { [this.uid]: this.nick() }, known: { [this.uid]: this.known() }, rounds: {} }; await this.put(code, d); if (!this.rooms[code]) this.rooms[code] = d; this.cur = code;   // 不等雲端通知，直接打開
+    Usage.hit(PAGE_CODE, 'duelNew'); },
+  async join(code) {
+    if (this.rooms[code]) { this.cur = code; return; }
+    let snap; try { snap = await this.col().doc(code).get(); } catch (e) { if (e && e.code === 'permission-denied') throw new Error('none'); throw e; }   // 沒有這間、或已經滿了，規則都不給看
+    const d = snap && snap.exists ? snap.data() : null; if (!d || !Array.isArray(d.uids)) throw new Error('none'); if (d.uids.length !== 1) throw new Error('full');
+    await this.put(code, { uids: [d.uids[0], this.uid], names: { [this.uid]: this.nick() }, known: { [this.uid]: this.known() } });
+    if (!this.rooms[code]) this.rooms[code] = Object.assign({}, d, { uids: [d.uids[0], this.uid], names: Object.assign({}, d.names, { [this.uid]: this.nick() }) }); this.cur = code;
+  },
+  // 學會的字變多了就更新，對方出題才抽得到
+  freshen(code) { const d = this.rooms[code], k = this.known(); if (d && JSON.stringify((d.known || {})[this.uid] || {}) !== JSON.stringify(k)) this.put(code, { known: { [this.uid]: k } }).catch(() => {}); },
+  async start(code) {
+    const d = this.rooms[code], pool = this.common(d); if (pool.length < DUEL_MIN) return;
+    const id = Date.now().toString(36), r = { l: PAGE_CODE, w: shuffle(pool).slice(0, DUEL_N).map(w => w.id), by: this.uid, r: {} }, rounds = { [id]: r };
+    this.rounds(d).slice(0, -DUEL_KEEP + 1).forEach(x => { rounds[x.id] = firebase.firestore.FieldValue.delete(); });   // 只留最近 30 輪
+    await this.put(code, { rounds }); const now = this.rooms[code]; if (now) (now.rounds = now.rounds || {})[id] = now.rounds[id] || r; this.begin(code, Object.assign({ id }, r));
+  },
+  begin(code, r) {
+    const old = store.get('langs:duel', null), same = old && old.c === code && old.id === r.id && Array.isArray(old.res);
+    this.play = { c: code, r, res: same ? old.res : [] };
+    if (same && old.open) this.play.res.push([0, 0]);   // 離開時正在看的那題
+    if (UI.tab !== 'duel') showTab('duel'); else renderDuel();
+  },
+  async finish() {
+    const P = this.play; this.play = null; store.set('langs:duel', Object.assign({ c: P.c, id: P.r.id, res: P.res, open: false }));
+    const d = this.rooms[P.c]; if (d && d.rounds && d.rounds[P.r.id]) { d.rounds[P.r.id].r = Object.assign({}, d.rounds[P.r.id].r, { [this.uid]: P.res }); }
+    this.cur = P.c; renderDuel();
+    try { await this.put(P.c, { rounds: { [P.r.id]: { r: { [this.uid]: P.res } } } }); store.set('langs:duel', null); Usage.hit(PAGE_CODE, 'duelDone'); }
+    catch (e) { this.failed = P.r.id; this.msg = RT('成績還沒送出去，連上網路後再打開這裡會重送。', 'Your score hasn’t been sent. Open this page again when you’re online.'); if (d) delete d.rounds[P.r.id].r[this.uid]; renderDuel(); }
+  }
+};
+// 換到別的分頁：答到一半的先收起來（進度在 langs:duel）
+function duelLeave() { Duel.sure = ''; if (Duel.play) { Duel.play = null; Quiz.active = null; } }
+function renderDuel() {
+  const host = $('#tab-duel'); Quiz.active = null;
+  if (Duel.play) return duelQuestion(host);
+  const back = (t, id) => `<button class="linkbtn rd-back" id="${id}">‹ ${t}</button>`;
+  const d = Duel.on && Duel.rooms[Duel.cur];
+  if (d) { duelRoom(host, Duel.cur, d, back); return; }
+  if (!Duel.wait) Duel.cur = '';   // 還在讀取：留著要打開的那間
+  const pend = Duel.pending(), list = Object.entries(Duel.rooms).sort((a, b) => (b[1].updated || 0) - (a[1].updated || 0));
+  const top = `${back(RT('今天', 'Today'), 'duHome')}<div class="du-h"><h2>${RT('好友對戰', 'Friend battle')}</h2><p>${RT('題目只出你們兩個都學會的字。不用同時在線上，同一題都答對時，比較快的人得分。', 'Only words you have both learned. No need to be online together. If you both get it right, the faster one scores.')}</p></div>`;
+  if (!Cloud.user) {
+    host.innerHTML = top + `<section class="card du-c"><h3>${pend ? RT('朋友找你對戰！', 'A friend invited you!') : RT('先登入', 'Sign in first')}</h3><p>${RT('用 Google 登入，才能知道你學會哪些字，也才能存成績。', 'Sign in with Google so we know which words you’ve learned and can save scores.')}</p>${Cloud.mode === 'google' ? `<button class="btn solid block" id="duIn">${RT('用 Google 登入', 'Sign in with Google')}</button>` : `<p class="meta">${RT('現在連不上登入，請確認網路。', 'Can’t reach sign-in. Check your connection.')}</p>`}</section>`;
+    if ($('#duIn', host)) $('#duIn', host).onclick = () => Cloud.signIn();
+  } else if (Duel.wait) host.innerHTML = top + `<div class="card empty"><p>${RT('讀取中…', 'Loading…')}</p></div>`;
+  else if (!Duel.on) host.innerHTML = top + `<div class="card empty"><p>${RT('好友對戰還沒開放，或現在連不上網路。', 'Friend battle isn’t open yet, or you’re offline.')}</p></div>`;
+  else {
+    host.innerHTML = top + `${list.length ? `<div class="hm-list">${list.map(([c, r]) => { const st = Duel.state(r), W = duelWins(r); return `<button class="hm-row" data-room="${c}">${homeIcon('duel')}<span class="grow"><b>${st.k === 'wait' ? RT('等朋友加入', 'Waiting for a friend') : esc(Duel.name(r, Duel.other(r)))}</b><span class="meta">${duelStateText(st, r)}${st.k === 'wait' ? '' : `　${RT(`${W.w} 勝 ${W.l} 敗`, `${W.w}–${W.l}`)}`}</span></span>${st.k === 'mine' ? `<i class="du-t">${RT('輪到你', 'Your turn')}</i>` : ''}<span class="hm-ar" aria-hidden="true">›</span></button>`; }).join('')}</div>` : ''}
+      <section class="card du-c"><label class="label" for="duNick">${RT('你的暱稱（朋友會看到）', 'Your nickname (your friend sees it)')}</label><input id="duNick" type="text" maxlength="12" autocomplete="off" value="${esc(Duel.nick())}">
+        <button class="btn solid block" id="duNew">${RT('邀請朋友', 'Invite a friend')}</button>
+        <label class="label" for="duCode" style="margin-top:8px">${RT('朋友給你的邀請碼', 'Code from a friend')}</label><div class="answerrow"><input id="duCode" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="9" placeholder="ABCD-EFGH" value="${pend ? Duel.fmt(pend) : ''}"><button class="btn ${pend ? 'solid' : 'quiet'}" id="duJoin">${RT('加入', 'Join')}</button></div>
+        <p class="du-msg" id="duMsg" role="status"></p><p class="meta">${RT('朋友會看到你的暱稱、成績和你學會哪些單字，看不到你的 email。', 'Your friend sees your nickname, scores and which words you’ve learned, never your email.')}</p></section>`;
+    const say = t => { $('#duMsg', host).textContent = t; };
+    const nickOK = () => { const n = $('#duNick', host).value.trim().slice(0, 12); if (!n) { say(RT('先取一個暱稱', 'Pick a nickname first')); $('#duNick', host).focus(); return false; } SET.nick = n; saveSet(); return true; };
+    const run = async (b, f) => { if (b.disabled) return; b.disabled = true; try { await f(); renderDuel(); } catch (e) { b.disabled = false; const m = e && e.message; say(m === 'none' ? RT('找不到這個邀請碼，或已經有人加入了', 'No such code, or someone has already joined') : m === 'full' ? RT('這間已經滿了', 'This battle is full') : RT('連不上，請再試一次', 'Couldn’t connect. Try again')); } };
+    $('#duNew', host).onclick = e => { if (nickOK()) run(e.currentTarget, () => Duel.create()); };
+    $('#duJoin', host).onclick = e => { const c = Duel.norm($('#duCode', host).value); if (c.length !== 8) return say(RT('邀請碼是 8 個字', 'The code has 8 characters')); if (nickOK()) run(e.currentTarget, async () => { try { await Duel.join(c); } finally { store.set('langs:join', ''); } }); };
+    $$('[data-room]', host).forEach(b => b.onclick = () => { Duel.cur = b.dataset.room; renderDuel(); window.scrollTo(0, 0); });
+  }
+  $('#duHome', host).onclick = () => { store.set('langs:join', ''); showTab('home'); };
+}
+const duelWins = d => { let w = 0, l = 0; for (const r of Duel.rounds(d)) if (r.r[Duel.uid] && r.r[Duel.other(d)]) { const s = Duel.score(d, r); if (s.me > s.ot) w++; else if (s.ot > s.me) l++; } return { w, l }; };
+const duelStateText = (st, d) => ({ wait: RT('把邀請碼傳給朋友', 'Send them the code'), mine: RT('換你作答', 'Your turn to answer'), theirs: RT('等對方作答', 'Waiting for them'), ready: st.r ? RT('可以再比一輪', 'Ready for another round') : RT('可以開始了', 'Ready to start') })[st.k];
+function duelRoom(host, code, d, back) {
+  const o = Duel.other(d), on = esc(Duel.name(d, o)), st = Duel.state(d), W = duelWins(d);
+  Duel.freshen(code);
+  // 上次成績沒送出去：現在補送
+  const un = store.get('langs:duel', null); if (un && un.c === code && un.id !== Duel.failed && un.open === false && st.k === 'mine' && st.r.id === un.id && un.res.length >= st.r.w.length) { Duel.play = { c: code, r: st.r, res: un.res }; Duel.finish(); return; }
+  let main;
+  if (st.k === 'wait') main = `<h3>${RT('把邀請碼傳給朋友', 'Send your friend this code')}</h3><p class="du-code" data-noi18n>${Duel.fmt(code)}</p><button class="btn solid block" id="duShare">${RT('傳給朋友', 'Share')}</button><p class="meta">${RT('朋友加入後，這裡會自動更新。', 'This page updates once they join.')}</p>`;
+  else if (st.k === 'mine') main = `<h3>${RT(`輪到你了：${st.r.w.length} 題${duelLang(st.r.l)}`, `Your turn: ${st.r.w.length} ${duelLang(st.r.l)} questions`)}</h3><p>${RT('開始後就會計時，中途離開的那題算沒答對。', 'The clock starts right away. If you leave, the question on screen counts as missed.')}</p>` + (st.r.l === PAGE_CODE ? `<button class="btn solid block" id="duPlay">${RT('開始作答', 'Start')}</button>` : `<button class="btn solid block" id="duLang">${RT(`切換到${duelLang(st.r.l)}`, `Switch to ${duelLang(st.r.l)}`)}</button>`);
+  else if (st.k === 'theirs') { const a = st.r.r[Duel.uid]; main = `<h3>${RT(`等 ${on} 作答`, `Waiting for ${on}`)}</h3><p>${RT(`你答對 ${a.filter(x => x[0]).length} / ${a.length} 題。對方答完就能看到結果。`, `You got ${a.filter(x => x[0]).length} of ${a.length}. You’ll see the result once they finish.`)}</p>`; }
+  else { const c = Duel.common(d).length; main = c >= DUEL_MIN ? `<h3>${st.r ? RT('再比一輪？', 'Another round?') : RT(`${on} 加入了！`, `${on} joined!`)}</h3><p>${RT(`你們在${duelLang(PAGE_CODE)}都學會的字有 ${c} 個，這輪出 ${Math.min(c, DUEL_N)} 題。`, `You share ${c} learned ${duelLang(PAGE_CODE)} words. This round has ${Math.min(c, DUEL_N)} questions.`)}</p><button class="btn solid block" id="duStart">${RT('開始這一輪', 'Start a round')}</button>`
+    : `<h3>${RT('都學會的字還不夠', 'Not enough shared words yet')}</h3><p>${RT(`你們在${duelLang(PAGE_CODE)}都學會的字有 ${c} 個，要 ${DUEL_MIN} 個才能比。先多學幾個，或從左上角換一個語言。`, `You share ${c} learned ${duelLang(PAGE_CODE)} words and need ${DUEL_MIN}. Learn a few more, or switch language at the top left.`)}</p>`; }
+  const last = Duel.rounds(d).filter(r => r.r[Duel.uid] && r.r[o]).pop();
+  host.innerHTML = `${back(RT('所有對戰', 'All battles'), 'duBack')}
+    ${st.k === 'wait' ? '' : `<div class="du-vs"><div><b>${esc(Duel.name(d, Duel.uid))}</b><span class="meta">${RT('你', 'You')}</span></div><div class="du-n"><strong>${W.w} : ${W.l}</strong><span class="meta">${RT('贏幾輪', 'Rounds won')}</span></div><div><b>${on}</b><span class="meta">${RT('對手', 'Friend')}</span></div></div>`}
+    ${Duel.msg ? `<p class="du-msg">${Duel.msg}</p>` : ''}
+    <section class="card du-c">${main}</section>${last ? duelResult(d, last, o) : ''}
+    <button class="linkbtn du-del" id="duDel">${Duel.sure === code ? RT('兩個人的紀錄都會刪掉，再按一次確定', 'This removes it for both of you. Tap again to delete') : RT('刪除這個對戰', 'Delete this battle')}</button>`;
+  Duel.msg = '';
+  $('#duBack', host).onclick = () => { Duel.cur = Duel.sure = ''; renderDuel(); window.scrollTo(0, 0); };
+  const bind = (id, f) => { const b = $('#' + id, host); if (b) b.onclick = f; };
+  bind('duShare', () => Duel.share(code)); bind('duPlay', () => Duel.begin(code, st.r));
+  bind('duLang', () => { store.set('langs:duelgo', code); if (window.AppLangs) AppLangs.open(); });
+  bind('duStart', async e => { const b = e.currentTarget; b.disabled = true; try { await Duel.start(code); } catch (x) { b.disabled = false; toast(RT('連不上，請再試一次', 'Couldn’t connect. Try again')); } });
+  bind('duDel', async () => { if (Duel.sure !== code) { Duel.sure = code; return renderDuel(); } Duel.sure = ''; try { await Duel.col().doc(code).delete(); delete Duel.rooms[code]; Duel.cur = ''; renderDuel(); } catch (x) { toast(RT('連不上，請再試一次', 'Couldn’t connect. Try again')); } });
+}
+function duelResult(d, r, o) {
+  const s = Duel.score(d, r), a = r.r[Duel.uid], b = r.r[o], sec = x => x && x[0] ? (x[1] / 1000).toFixed(1) + RT(' 秒', 's') : RT('沒答對', 'missed');
+  const h = s.me > s.ot ? RT('你贏了！', 'You won!') : s.me < s.ot ? RT(`${esc(Duel.name(d, o))} 贏了`, `${esc(Duel.name(d, o))} won`) : RT('平手', 'It’s a tie');
+  return `<section class="card du-c"><h3>${RT(`上一輪：${h}（${s.me} : ${s.ot}）`, `Last round: ${h} (${s.me}\u00a0:\u00a0${s.ot})`)}</h3><table class="du-r"><thead><tr><th>${RT('單字', 'Word')}</th><th>${RT('你', 'You')}</th><th>${esc(Duel.name(d, o))}</th></tr></thead><tbody>${r.w.map((id, i) => { const w = r.l === PAGE_CODE && WMAP[id], t = w ? (w.title || w.word) : id.replace(/^\w+:/, '').split('|')[0]; return `<tr><td lang="${esc(r.l)}">${esc(t)}</td><td class="${s.p[i] > 0 ? 'win' : ''}">${s.p[i] > 0 ? '★ ' : ''}${sec(a[i])}</td><td class="${s.p[i] < 0 ? 'win' : ''}">${s.p[i] < 0 ? '★ ' : ''}${sec(b[i])}</td></tr>`; }).join('')}</tbody></table><p class="meta">${RT('★ 是這題得分的人', '★ marks who scored')}</p></section>`;
+}
+function duelQuestion(host) {
+  const P = Duel.play, i = P.res.length, n = P.r.w.length;
+  const save = open => store.set('langs:duel', { c: P.c, id: P.r.id, res: P.res, open });
+  if (i >= n) return Duel.finish();
+  const w = WMAP[P.r.w[i]]; if (!w) { P.res.push([0, 0]); return duelQuestion(host); }   // 單字庫改版後沒有這個字
+  save(true);
+  host.innerHTML = `<div class="qhead du-q"><span class="qprog"><i style="width:${i / n * 100}%"></i></span><span class="meta">${RT(`第 ${i + 1} / ${n} 題`, `${i + 1} of ${n}`)}</span></div><div id="duq"></div>`;
+  const W = PAGE.mc.word, mode = PAGE.pop[i % 2 ? 'rev' : 'mode'], t0 = performance.now();
+  renderChoice($('#duq', host), {
+    head: '', promptHTML: W.prompt(w, mode), options: shuffle([w, ...W.distractors(w, mode)]).map(o => Object.assign(W.option(o, mode), { correct: o.id === w.id })),
+    onAnswer: ok => { P.res.push([ok ? 1 : 0, Math.min(99900, Math.round(performance.now() - t0))]); save(false); },
+    afterHTML: () => W.after(w)
+  }, () => { if (Duel.play === P) duelQuestion(host); });
+}
 bindNav();
 $('#themeBtn').onclick = () => { SET.theme = SET.theme === 'dark' ? 'light' : 'dark'; saveSet(); applyTheme(); };
 {
@@ -7263,7 +7451,7 @@ function doSearch(qs) {
 }
 
 // ================= 帳號同步（和日文頁同一份資料） =================
-const Cloud = makeCloud({ getS: () => S, setS: v => { S = v; }, saveLocal, merge: mergeState, refresh: refreshPassive, toast, renderAuth: () => { renderAuthBox(); if (Cloud.state === 'synced') Report.flush(); }, reload: reloadShared });   // 程式在 sync.js（所有語言頁共用）
+const Cloud = makeCloud({ getS: () => S, setS: v => { S = v; }, saveLocal, merge: mergeState, refresh: refreshPassive, toast, renderAuth: () => { renderAuthBox(); if (Cloud.state === 'synced') Report.flush(); Duel.sync(); }, reload: reloadShared });   // 程式在 sync.js（所有語言頁共用）
 const GOOGLE_G = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 function renderAuthBox() {
   const top = $('#authTop');
