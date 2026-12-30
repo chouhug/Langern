@@ -62,7 +62,7 @@ const code = uid => { let h = 0x811c9dc5; for (const c of uid) { h ^= c.codePoin
 // 單字 id：日文 v:單字|…、h:／k:（五十音）；其他語言 de:單字|詞性。自己新增的字（含 my:）不統計
 function parseId(id) {
   const m = id.match(/^(it|es|de|ru|en):(.*)$/s), lang = m ? m[1] : 'ja', rest = m ? m[2] : id;
-  if (/^(v:)?my:/.test(rest)) return null;
+  if (/^(v:)?my:/.test(rest) || /^(v:)?@/.test(rest)) return null;   // @lv2 升級測驗、@rd 讀過的故事
   if (lang === 'ja' && /^[hk]:/.test(rest)) return null;
   return { lang, word: rest.replace(/^v:/, '').split('|')[0] };
 }
