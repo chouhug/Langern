@@ -303,9 +303,8 @@ const D = {
 // ---- 文法關卡、範例、練習題（shared/gram-tab.js；日文頁和語言頁共用）----
 '文法關卡': 'Grammar stages', '全部過關了！': 'All stages cleared!', '過關！': 'Passed!', '已過關': 'Passed', '全對，': 'Perfect! ',
 '這個文法你會了。': 'You’ve got this grammar point.', '差一點，看一下說明再練一次。': 'Almost — read the explanation and try again.', '先看說明，再回來試試。': 'Read the explanation first, then try again.', '看說明': 'Explanation', 'N4 文法': 'N4 grammar', 'A2 文法': 'A2 grammar', 'C1 文法': 'C1 grammar', '差一點，看一下範例再練一次。': 'Almost — look at the examples and try again.',
-'先看範例拆解，再回來試試。': 'Look at the example breakdowns first, then try again.', '再練一次': 'Try again', '看範例': 'Examples', '一句話': 'In short', '待考湊滿幾個字才考': 'Words needed before a test', '一次多考幾個字，要自己想才答得出來，比看一個考一個記得牢。這一批在填空全部答對後，後來加的字才會開考。': 'Testing several words at once makes you recall them, which sticks better than testing one at a time. Words added later open only after you get this whole batch right in Fill-in.', '怎麼用': 'How it works', '小心': 'Watch out', '記法': 'Memory tip', '試一題': 'Try one', '完整規則（想查細節再看）': 'Full rules (for the details)', '錯': 'Wrong', '對': 'Right', '看範例拆解': 'See example breakdowns',
+'先看範例拆解，再回來試試。': 'Look at the example breakdowns first, then try again.', '再練一次': 'Try again', '看範例': 'Examples', '一句話': 'In short', '照順序學，練習題答對八成就過關。鎖住的關也可以點開先看。': 'Learn in order. Get 80% of the exercises right to pass. You can open locked stages to look ahead.', '新增單字': 'Add a word', '＋ 新增': '+ Add', '待考湊滿幾個字才考': 'Words needed before a test', '一次多考幾個字，要自己想才答得出來，比看一個考一個記得牢。這一批在填空全部答對後，後來加的字才會開考。': 'Testing several words at once makes you recall them, which sticks better than testing one at a time. Words added later open only after you get this whole batch right in Fill-in.', '怎麼用': 'How it works', '小心': 'Watch out', '記法': 'Memory tip', '試一題': 'Try one', '完整規則（想查細節再看）': 'Full rules (for the details)', '錯': 'Wrong', '對': 'Right', '看範例拆解': 'See example breakdowns',
 '文法練習': 'Grammar practice', '文法分頁': 'Grammar sections', '說明': 'Explanation', '練習題': 'Practice', '文法列表': 'Grammar list', '‹ 文法列表': '‹ Grammar list',
-'照順序學，後面的文法會用到前面的。每個文法點看完說明和範例，練習題答對八成就過關；一關全部過關，下一關就會打開。': 'Learn in order — later points build on earlier ones. Read each point’s explanation and examples; get 80% of the practice right to pass (5 of 6). Clear a whole stage to unlock the next.',
 '全部關卡都過了': 'all stages cleared',
 '文法排列': 'Grammar view', '關卡（照順序學）': 'Stages (in order)', '分類': 'By topic', '實際變化例子': 'Real examples',
 '找不到符合的文法。': 'No matching grammar.', '搜尋文法': 'Search grammar',
@@ -324,7 +323,6 @@ R(/^第 (\d+) 關・(.+)$/, (m, n, x) => `Stage ${n} · ${tc(x)}`);
 R(/^繼續學：(.+)$/, (m, x) => `Continue: ${tc(x)}`);
 R(/^下一個：(.+)$/, (m, x) => `Next: ${tc(x)}`);
 R(/^已過關 (\d+) \/ (\d+)$/, 'Passed $1 / $2');
-R(/^完成上一關就會打開・先偷看這關的 (\d+) 個文法$/, 'Opens when you finish the previous stage · peek at its $1 grammar points');
 R(/^練習題答對 (\d+) 題就過關$/, 'Get $1 right to pass');
 R(/^想了 (\d+) 秒才開始寫，這次先不拉長間隔。下次複習：(.+)$/, 'Took $1 s to start, so the interval stays the same. Next review: $2');
 R(/^答錯的 (\d+) 個字，這一輪已經再考過了$/, 'Missed words asked again this round: $1');
