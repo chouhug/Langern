@@ -18,7 +18,7 @@ const D = {
 '先念一次、想想意思再看答案，會比直接看記得牢。': 'Saying the word and recalling its meaning before you see it helps you remember it better.', '字卡的意思：直接顯示': 'Card meaning: shown', '字卡的意思：先遮住': 'Card meaning: hidden first',
 // ---- 通用 ----
 '答對了': 'Correct', '答錯了': 'Wrong', '答錯了（看了答案）': 'Wrong (answer shown)', '（看了答案）': ' (answer shown)', '答對': 'Correct', '答錯': 'Wrong',
-'下一題（Enter）': 'Next (Enter)', '下一題': 'Next', '送出': 'Submit', '看答案': 'Show answer', '正確答案：': 'Answer: ',
+'下一題（Enter）': 'Next (Enter)', '特殊字母': 'Special letters', '下一題': 'Next', '送出': 'Submit', '看答案': 'Show answer', '正確答案：': 'Answer: ',
 '這一輪完成了': 'Round complete', '再來一輪': 'Another round', '播放例句': 'Play sentence', '播放單字': 'Play word', '播放發音': 'Play sound',
 '發音': 'Sound', '例字': 'Example', '例句': 'Example', '單字': 'Word', '題型': 'Question type', '題目來源': 'Source', '範圍': 'Range',
 '詞性': 'Part of speech', '全部': 'All', '名詞': 'Noun', '動詞': 'Verb', 'い形容詞': 'i-adjective', 'な形容詞': 'na-adjective', '副詞': 'Adverb',
