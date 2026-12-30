@@ -80,6 +80,8 @@ n5work/               目前網站上的所有檔案（build.js 的輸出）
   - `shared/mc-tab.js`：單選分頁的回合管理（mcRound、MC_SRCS、renderMC、nextMCQ）、三種基本題型（看單字選意思、看意思選單字、聽發音選意思），和 emptyWords（沒有題目時的提示，單選、填空、聽寫共用）。一輪的設定用 `PAGE.mc.roundKey()` 判斷（設定變了就重新出題）。特殊題型留在各頁：日文的漢字讀音（nextReadQ）、助詞（nextPartQ）、詞性變化（nextConjQ），語言頁的冠詞／格與性別、介係詞練習句、動詞變化（在 PAGE.mc.question 和 special 裡）。日文頁換日→中／中→日／聽→中會接著同一輪（resetOnMode: false），語言頁換題型會重新出題。
   - `shared/gram-tab.js`：文法關卡（gxKey、gxNeed、gxStages、gxNext、gxRecord、gxPathHTML、gxWhere）、練習題流程（startGxQuiz）、文法點頁（renderGramPoint：說明／看範例／練習題、例句卡片）、openGram 和 data-gram 的點擊。文法列表、變化規則頁、範例拆解（gxExamplesHTML）還是各頁自己的；一題練習題怎麼畫在 `PAGE.gram.quizQ`。gramPane、gramPaneId、gramShow 由各頁宣告。
   - `shared/home-tab.js`：**今天（首頁）**和分頁列。底部 5 個分頁：今天、練習、文法、閱讀、單字庫；「練習」裡的五十音（發音）、字卡、單選、填空在上方的 `#subnav` 切換。`UI.tab` 的值是 home、kana／pron、card、mc、fill、gram、read、lib。`homeSteps()` 決定最該做的事（到期 → 考這一批 → 錯題 → 挑新字），`goPractice(分頁, 來源)` 直接進某個練習，`startTab()`：重新打開 App 到「今天」，同一次使用中重新整理留在原分頁。瀏覽器測試要停在存好的分頁時用 `e2e-stay.js`。測試 `node n5src/home-e2e.js n5work`。
+  - `shared/due-badge.js`：到期數字。「今天」分頁上的小數字（所有裝置），和主畫面圖示的數字（`SET.badge`，用 setAppBadge；iPad／iPhone 要加到主畫面並允許通知，Android 不支援）。
+  - `shared/report.js`：回報錯誤。先存 `langs:reports`，登入後寫到 `users/{uid}/p/rep` 的 `r.{編號}`（放在 p 底下，現有規則就能寫；沒有 items，同步會當成空的），後台「回報的錯誤」列出來。測試 `node n5src/report-e2e.js n5work`，假的 Firebase 在 `e2e-firebase.js`。
   - `shared/sheet.js`：拉起式面板 Sheet（open、close、isOpen）。
   - `shared/recent.js`：「最近學過」的範圍（選單＝目前的範圍＋自訂天數／字數的面板、recentIds、recentCtl）。
   - `shared/dict.js`：線上查字典（給 mine.js 的表單用）：英文解釋（英文維基詞典）＋中文（中文維基詞典 → AI → 機器翻譯）。
