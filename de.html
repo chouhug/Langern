@@ -902,6 +902,18 @@ details.lst .set-more>summary{padding:0}
 .hm-gt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm-ar{color:var(--muted);font-size:20px}
 .hm-done{width:100%;max-width:340px;margin-top:4px}
+.tabbar button{position:relative}
+.nb{position:absolute;top:5px;left:calc(50% + 8px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ng);color:#fff;font-size:12px;font-weight:700;font-style:normal;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
+:root[data-theme="dark"] .nb{color:#2a0b08}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nb{color:#2a0b08}}
+/* 回報錯誤（shared/report.js） */
+.ex-zh{display:flex;align-items:flex-start;gap:10px}.ex-zh .zhline{flex:1;min-width:0}
+.rp-btn{flex:none;border:0;background:none;color:var(--muted);font-size:13px;line-height:1.6;padding:12px 6px;margin:-12px -6px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.rp{display:flex;flex-direction:column;gap:12px}.rp p{margin:0}
+.rp-s{background:var(--surface2);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;line-height:1.6}.rp-s b{font-weight:600;font-size:17px}
+.rp-k{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rp-k .chip{min-height:48px;white-space:normal;justify-content:center}
+.rp-k .chip[aria-pressed="true"]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.rp textarea{width:100%;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);padding:10px 12px;font:inherit;font-size:16px;resize:vertical}
 
 /* 語言頁（義大利文、西班牙文、德文、俄文…）：沿用日文 App 的樣式（建置時從 ../index.html 抽出），這裡只補語言頁需要的部分 */
 :root{--font-ja:var(--font-ui);--font-kana:var(--font-ui)}
@@ -4598,7 +4610,7 @@ function renderGoal() {
   $('#goalText').innerHTML = `<span class="gpre">今日 </span>${n}/${g}<span class="gunit"> 題</span>${n >= g ? ' ✓' : ''}`;
   $('#goalText').classList.toggle('done', n >= g);
   $('#goalBar').style.width = Math.min(100, n / g * 100) + '%';
-  renderStreak();
+  renderStreak(); DueBadge.soon();
 }
 // ================= 每日目標＋連勝（日文頁和語言頁共用：n5src/shared/streak.js） =================
 // build.js 會把這個檔複製進兩邊的頁面（見 lib-tab.js 開頭的說明）。
@@ -4694,7 +4706,7 @@ function sentHTML(s, o = {}) {
   return out;
 }
 function exampleBlock(w) {
-  return `<div class="example"><div class="ex-row"><div class="sent" lang="${LC.id}">${sentHTML(w.sent)}</div>${iconPlay(w.sent, '播放例句')}</div><div class="zhline">${esc(w.sentZh)}</div></div>`;
+  return `<div class="example"><div class="ex-row"><div class="sent" lang="${LC.id}">${sentHTML(w.sent)}</div>${iconPlay(w.sent, '播放例句')}</div><div class="ex-zh"><div class="zhline">${esc(w.sentZh)}</div>${reportBtn(w)}</div></div>`;
 }
 // 很長的字（здравствуйте、Entschuldigung）縮小字級，避免在字中間斷行
 // 字卡單字下面的時態按鈕（俄文動詞）：按了把上面的字換成那個時態的樣子，再按一次（或按別的）回原型
@@ -5226,6 +5238,90 @@ function renderHome() {
     <section class="hm-sec"><h3>${RT('換個口味', 'Something different')}</h3><div class="hm-list">${more.map(x => `<button class="hm-row" data-act="${act(x.go)}">${homeIcon(x.k)}<span class="grow"><b>${x.t}</b><span class="meta">${x.s}</span></span><span class="hm-ar" aria-hidden="true">›</span></button>`).join('')}</div></section>`;
   $$('[data-act]', host).forEach(b => b.onclick = () => { const go = acts[b.dataset.act]; Array.isArray(go) ? goPractice(...go) : go(); });
 }
+// ================= 到期數字（日文頁和語言頁共用：n5src/shared/due-badge.js） =================
+// 兩個地方：底部「今天」分頁上的小數字（這個語言，所有裝置都有），和主畫面 App 圖示上的數字（正在學的語言加總，SET.badge === 'on' 才有）。
+// 圖示數字用 navigator.setAppBadge：iPhone／iPad 要加到主畫面並允許通知，電腦要安裝成 App；Android 不支援。
+// App 沒打開時不會自己更新，所以離開 App 時再寫一次。
+const BADGE_OK = 'setAppBadge' in navigator && !/Android/i.test(navigator.userAgent);
+function dueByLang() {
+  const t = today(), out = {}, cap = SET.dueCap === 'all' ? Infinity : (Number(SET.dueCap) || DUE_DEF);
+  for (const id in S.items) {
+    const r = S.items[id]; if (!r || r.s !== 'learned' || !r.due || r.due > t) continue;
+    const m = id.match(/^(it|es|de|ru|en|v):(.*)$/s); if (!m || m[2][0] === '@') continue;
+    const l = m[1] === 'v' ? 'ja' : m[1]; out[l] = (out[l] || 0) + 1;
+  }
+  for (const l in out) out[l] = Math.min(out[l], cap);
+  return out;
+}
+const DueBadge = {
+  timer: 0,
+  on() { return BADGE_OK && SET.badge === 'on'; },
+  soon() { clearTimeout(this.timer); this.timer = setTimeout(() => this.draw(), 200); },
+  draw() {
+    const by = dueByLang(), b = $('.tabbar [data-tab="home"]'), n = dueToday().size;
+    if (b) {
+      let i = $('.nb', b); if (!n) { if (i) i.remove(); b.removeAttribute('aria-label'); }
+      else { if (!i) { i = document.createElement('i'); i.className = 'nb'; i.setAttribute('data-noi18n', ''); b.append(i); } i.textContent = n > 99 ? '99+' : n; b.setAttribute('aria-label', RT(`今天，${n} 個字到期`, `Today, ${n} due`)); }
+    }
+    if (!BADGE_OK) return;
+    const cfg = store.get('langs:v1', {}) || {}, act = cfg.lock === false || !Array.isArray(cfg.active) ? Object.keys(by) : cfg.active;
+    const all = this.on() ? act.reduce((a, l) => a + (by[l] || 0), 0) : 0;
+    try { (all ? navigator.setAppBadge(all) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
+  },
+  async set(v) {
+    if (v === 'on' && 'Notification' in window && Notification.permission !== 'granted') {
+      let p = 'denied'; try { p = await Notification.requestPermission(); } catch (e) {}
+      if (p !== 'granted') { SET.badge = 'off'; saveSet(); toast(RT('要允許通知才能在圖示上顯示數字', 'Allow notifications to show the number on the icon')); return this.draw(); }
+    }
+    SET.badge = v; saveSet(); this.draw(); toast(v === 'on' ? RT('圖示會顯示到期字數', 'The icon will show words due') : RT('圖示不顯示數字', 'Number hidden'));
+  },
+  // 設定裡的那一區
+  html() {
+    return `<label class="label" for="badgeSel">${RT('主畫面圖示顯示到期字數', 'Words due on the app icon')}</label>
+          <select id="badgeSel"${BADGE_OK ? '' : ' disabled'}><option value="on"${this.on() ? ' selected' : ''}>${RT('顯示', 'Show')}</option><option value="off"${this.on() ? '' : ' selected'}>${RT('不顯示', 'Hide')}</option></select>
+          <div class="meta">${BADGE_OK ? RT('要先把 Langern 加到主畫面，並允許通知。Langern 不會傳通知給你，數字在打開或離開 App 時更新。', 'Add Langern to your home screen and allow notifications first. Langern won’t send any; the number updates when you open or leave the app.') : RT('這台裝置不支援（Android 目前都不支援）。App 裡「今天」分頁上的數字照樣看得到。', 'Not supported on this device (no Android support yet). You can still see the number on the Today tab.')}</div>`;
+  },
+  bind() { const s = $('#badgeSel'); if (s) s.onchange = async () => { await this.set(s.value); s.value = this.on() ? 'on' : 'off'; }; }
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) DueBadge.draw(); });
+// ================= 回報錯誤（日文頁和語言頁共用：n5src/shared/report.js） =================
+// 例句旁邊的「回報」：選哪裡怪、可以加一句話。先存在這台裝置（langs:reports），登入 Google 後寫到 users/{uid}/p/rep 的 r.{編號}，
+// 寫在 p 底下是因為現有的 Firestore 規則已經允許每個人寫自己的 p（sync.js 看到沒有 items 的文件會當成空的）。後台 admin.html 會列出來。
+// 自己新增的單字不能回報（內容是私人的）。
+const REPORT_KINDS = [['zh', '中文翻譯怪怪的', 'Translation is off'], ['sent', '例句有錯', 'Mistake in the sentence'], ['read', '讀音或發音不對', 'Wrong reading or sound'], ['other', '其他', 'Something else']];
+const reportBtn = w => w.custom ? '' : `<button type="button" class="rp-btn" data-report="${esc(w.id)}">${RT('回報錯誤', 'Report')}</button>`;
+const Report = {
+  busy: false,
+  load() { const a = store.get('langs:reports', []); return Array.isArray(a) ? a : []; },
+  save(a) { store.set('langs:reports', a); },
+  open(id) {
+    const w = WMAP[id]; if (!w) return;
+    let kind = '';
+    const el = Sheet.open(RT('回報錯誤', 'Report a mistake'), `<div class="rp">
+      <div class="rp-s"><b lang="${PAGE_CODE}">${esc(w.sent)}</b><span>${esc(w.sentZh)}</span></div>
+      <div class="rp-k" role="group" aria-label="${RT('哪裡有問題', 'What is wrong')}">${REPORT_KINDS.map(([k, z, e]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="false">${RT(z, e)}</button>`).join('')}</div>
+      <label class="label" for="rpNote">${RT('想補充的話（可以不填）', 'Anything to add? (optional)')}</label>
+      <textarea id="rpNote" maxlength="300" rows="2"></textarea>
+      <p class="meta">${Cloud.user ? RT('會傳給開發者：這個單字、例句，和你寫的內容。不會顯示你的名字。', 'Sent to the developer: this word, its sentence and your note. Your name is not shown.') : RT('你還沒登入，會先存在這台裝置，登入 Google 後自動送出。', 'You’re not signed in. This stays on your device and is sent once you sign in with Google.')}</p>
+      <button class="btn solid block" id="rpGo" disabled>${RT('送出', 'Send')}</button></div>`);
+    $$('[data-k]', el).forEach(b => b.onclick = () => { kind = b.dataset.k; $$('[data-k]', el).forEach(x => x.setAttribute('aria-pressed', String(x === b))); $('#rpGo', el).disabled = false; });
+    $('#rpGo', el).onclick = () => {
+      const a = this.load(); a.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), l: PAGE_CODE, w: id.slice(0, 120), s: w.sent.slice(0, 200), z: w.sentZh.slice(0, 200), k: kind, n: $('#rpNote', el).value.trim().slice(0, 300), t: Date.now() });
+      while (a.length > 50) a.shift();
+      this.save(a); Sheet.close(); toast(Cloud.user ? RT('謝謝，已經送出', 'Thanks, sent') : RT('已存下來，登入後會送出', 'Saved. It will be sent after you sign in')); this.flush();
+    };
+  },
+  async flush() {
+    const u = Cloud.user, a = this.load(); if (!u || !Cloud.fb || !a.length || this.busy || navigator.onLine === false) return;
+    this.busy = true;
+    try {
+      const r = {}; for (const { id, ...x } of a) r[id] = x;
+      const batch = Cloud.fb.db.batch(); batch.set(Cloud.fb.db.collection('users').doc(u.uid).collection('p').doc('rep'), { r }, { merge: true });
+      await batch.commit(); this.save(this.load().filter(x => !r[x.id]));   // 送成功才刪
+    } catch (e) {} finally { this.busy = false; }
+  }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-report]'); if (b) { e.preventDefault(); e.stopPropagation(); Report.open(b.dataset.report); } });
 bindNav();
 $('#themeBtn').onclick = () => { SET.theme = SET.theme === 'dark' ? 'light' : 'dark'; saveSet(); applyTheme(); };
 {
@@ -6779,6 +6875,7 @@ function renderLib() {
           <select id="dueCapSel">${DUE_CAPS.map(n => `<option value="${n}"${String(SET.dueCap || DUE_DEF) === String(n) ? ' selected' : ''}>${n === 'all' ? '不限' : n + ' 個'}</option>`).join('')}</select>
           <div class="meta">每個字照遺忘曲線排：常錯的隔得短，一直答對的越隔越久，快忘記的先考。</div>
           <div class="meta">到期的字很多時，先出最容易忘的（剛學的、晚很多天的）；今天沒做到的明天接著做。每天學 10 個新字，大約要選 50 個才不會一直積。答錯一次只降兩級，不會整個重來；想超過 10 秒才答對，下次間隔不會拉長。</div>
+          ${DueBadge.html()}
           <label class="label" for="goalSel">每日目標</label>
           <select id="goalSel">${GOAL_OPTS.map(n => `<option value="${n}"${goalN() === n ? ' selected' : ''}>${n} 題</option>`).join('')}</select>
           <div class="meta">上方「今日」的目標題數（單選不算）。連勝只要一天做 ${STREAK_MIN} 題就算，跟目標無關。</div>
@@ -6831,7 +6928,8 @@ function renderLib() {
   renderVoiceBox(); renderAuthBox();
   $('#batchSel').onchange = e => { Batch.set(e.target.value); toast(LVT(`湊滿 ${Batch.n()} 個字才考`, `Test every ${Batch.n()} words`)); };
   $('#roundSel').onchange = e => { SET.round = e.target.value === 'all' ? 'all' : Number(e.target.value); saveSet(); mcRound = null; fillRound = null; deck = null; if (P.resetRounds) P.resetRounds(); toast(SET.round === 'all' ? '每輪：全部' : `每輪 ${SET.round} 題`); };
-  $('#dueCapSel').onchange = e => { SET.dueCap = e.target.value === 'all' ? 'all' : Number(e.target.value); saveSet(); fillRound = null; toast(SET.dueCap === 'all' ? '到期複習：不限' : `到期複習：每天最多 ${SET.dueCap} 個`); };
+  $('#dueCapSel').onchange = e => { SET.dueCap = e.target.value === 'all' ? 'all' : Number(e.target.value); saveSet(); fillRound = null; DueBadge.soon(); toast(SET.dueCap === 'all' ? '到期複習：不限' : `到期複習：每天最多 ${SET.dueCap} 個`); };
+  DueBadge.bind();
   $('#flipSaySel').onchange = e => { SET.flipSay = e.target.value; saveSet(); };
   $('#flipSel').onchange = e => { SET.flip = e.target.value; saveSet(); toast(SET.flip === 'off' ? '字卡的意思：直接顯示' : '字卡的意思：先遮住'); };
   $('#goalSel').onchange = e => { SET.goal = Number(e.target.value); saveSet(); renderGoal(); toast(`每日目標：${SET.goal} 題`); };
@@ -7349,7 +7447,7 @@ function doSearch(qs) {
 }
 
 // ================= 帳號同步（和日文頁同一份資料） =================
-const Cloud = makeCloud({ getS: () => S, setS: v => { S = v; }, saveLocal, merge: mergeState, refresh: refreshPassive, toast, renderAuth: renderAuthBox, reload: reloadShared });   // 程式在 sync.js（所有語言頁共用）
+const Cloud = makeCloud({ getS: () => S, setS: v => { S = v; }, saveLocal, merge: mergeState, refresh: refreshPassive, toast, renderAuth: () => { renderAuthBox(); if (Cloud.state === 'synced') Report.flush(); }, reload: reloadShared });   // 程式在 sync.js（所有語言頁共用）
 const GOOGLE_G = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 function renderAuthBox() {
   const top = $('#authTop');
