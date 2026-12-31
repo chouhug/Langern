@@ -729,6 +729,9 @@ body.hide-furi #gloss rt,body.hide-furi .furibtn rt{visibility:visible}
 .pop-go span{position:relative}
 @keyframes popfill{to{width:100%}}
 .hl-warn{background:var(--amb);border:1px solid var(--amb-edge);color:var(--amb-ink);border-radius:10px;padding:8px 12px;font-size:15px}
+/* 填空填了同義字（算對）的說明 */
+.hl-syn{background:var(--tea);border:1px solid var(--tea-edge);color:var(--tea-ink);border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.6}
+.hl-syn .meta{color:inherit;opacity:.85}
 /* 我的單字表單：「更多」和英文解釋收起來 */
 .mymore,.dict-en{border-top:1px solid var(--line);padding-top:6px}
 .mymore>summary,.dict-en>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600;color:var(--pri)}
@@ -5071,6 +5074,7 @@ function paintMe() { const c = $('#meCard'); if (c) { c.outerHTML = meCardHTML()
 // 寫得到什麼好處，不寫檔名和做法（那些寫在 語言學習App_改動紀錄.md）。「今天」最下面的「更新日誌」打開，有新的會標「新」。
 const NEWS = [
   ['2026-12-31', [
+    ['日文填空：填了意思一樣的字（例如 警官 填 お巡りさん）也算對，還會說明兩個字的差別', 'Japanese fill-in: a word with the same meaning (e.g. omawarisan for keikan) now counts, with a note on the difference'],
     ['修正日文例句的黃底跑版', 'Fixed broken highlighting in Japanese examples'],
     ['「今天」的文字改得更清楚', 'Clearer wording on the Today page']
   ]],
