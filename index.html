@@ -727,6 +727,9 @@ body.hide-furi #gloss rt,body.hide-furi .furibtn rt{visibility:visible}
 .pop-go span{position:relative}
 @keyframes popfill{to{width:100%}}
 .hl-warn{background:var(--amb);border:1px solid var(--amb-edge);color:var(--amb-ink);border-radius:10px;padding:8px 12px;font-size:15px}
+/* 填空填了同義字（算對）的說明 */
+.hl-syn{background:var(--tea);border:1px solid var(--tea-edge);color:var(--tea-ink);border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.6}
+.hl-syn .meta{color:inherit;opacity:.85}
 /* 我的單字表單：「更多」和英文解釋收起來 */
 .mymore,.dict-en{border-top:1px solid var(--line);padding-top:6px}
 .mymore>summary,.dict-en>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600;color:var(--pri)}
@@ -2190,6 +2193,37 @@ function checkFill(w, input) {
   if ((w.ans === w.word || w.ansR === w.reading) && romaNorm(raw) === romaNorm(w.romaji)) return true;
   return mixedOK(w.ans, w.ansR, normKana(raw));
 }
+// 意思一樣、放進題目的句子也通順的字：填空填了同一組的另一個字也算對，答完提示這題原本要的字。
+// 每組是 [寫法, 讀音, 說明]；不在單字庫裡的字也可以放（警察）。只收在每個字的例句裡都能直接換的組合，
+// 「多い／たくさん」這種意思近、但句型不同的不要放。說明的英文在 i18n-ui.js。
+const FILL_SYN = [
+  [['警官', 'けいかん', '比較正式，新聞、公文常用'], ['お巡りさん', 'おまわりさん', '親切的口語說法'], ['警察', 'けいさつ', '最通用的說法']],
+  [['お手洗い', 'おてあらい', '比較客氣'], ['トイレ', 'トイレ', '最常用']],
+  [['今晩', 'こんばん', ''], ['今夜', 'こんや', '']],
+  [['試験', 'しけん', '比較正式'], ['テスト', 'テスト', '比較口語，小考也用']],
+  [['服', 'ふく', ''], ['洋服', 'ようふく', '原本指西式衣服']],
+  [['車', 'くるま', '最常用'], ['自動車', 'じどうしゃ', '比較正式']],
+  [['ドア', 'ドア', '西式的門'], ['戸', 'と', '日式的門、拉門']],
+  [['電気', 'でんき', '最常用'], ['電灯', 'でんとう', '比較正式']],
+  [['どうして', 'どうして', '比較口語'], ['なぜ', 'なぜ', '比較正式']]
+];
+// 填的是這題的同義字：回傳 { word, reading, note（填的字的說明）, ansNote（這題的字的說明） }，不是就 null。
+// 只在空格是原形時（名詞、副詞）才算；自己新增的字（my:）不套用。
+function fillSynOf(w, input) {
+  if (!w || !w.ans || String(w.id || '').startsWith('my:')) return null;
+  if (w.ans !== w.word && w.ansR !== w.reading) return null;
+  const raw = String(input).trim().replace(/[。.]$/, '');
+  if (!raw) return null;
+  const keys = [normKana(raw)];
+  if (/[a-z]/i.test(raw)) keys.push(normKana(romaToKana(raw, true)));
+  for (const g of FILL_SYN) {
+    const me = g.find(x => x[0] === w.word);
+    if (!me) continue;
+    const hit = g.find(x => x !== me && (keys.includes(normKana(x[0])) || keys.includes(normKana(x[1]))));
+    if (hit) return { word: hit[0], reading: hit[1], note: hit[2], ansNote: me[2] };
+  }
+  return null;
+}
 // 填空填的是單字庫裡的另一個字（或它的變化形）：回傳 [{ w: 那個字, f: 是哪個形（原形是空字串） }]，最多 3 個。
 // 填的是這題的字本身的其他形（變化錯了）不算，回傳空陣列。漢字、假名、拼音都認得。
 let OTHER_IDX = null, OTHER_SRC = null;
@@ -2332,7 +2366,7 @@ function pickParticleDistractors(p, rnd = Math.random) {
   return a.slice(0, 3);
 }
 
-if (typeof module !== 'undefined') module.exports = { buildKana, romaToKana, kanaToRoma, normKana, align, prepWords, checkFill, kanaLen, applyAnswer, addDays, ymd, SRS, pickRound, pickWordDistractors, pickKanaDistractors, confuseMap, mergeState, sameMeaning, segsRomaji, toHira, toKata, blankRec, readingVariants, pickReadingDistractors, pickParticleDistractors, PART_DISTRACT, PARTICLES, hasKanji };
+if (typeof module !== 'undefined') module.exports = { buildKana, romaToKana, kanaToRoma, normKana, align, prepWords, checkFill, fillSynOf, FILL_SYN, kanaLen, applyAnswer, addDays, ymd, SRS, pickRound, pickWordDistractors, pickKanaDistractors, confuseMap, mergeState, sameMeaning, segsRomaji, toHira, toKata, blankRec, readingVariants, pickReadingDistractors, pickParticleDistractors, PART_DISTRACT, PARTICLES, hasKanji };
 
 // ===== 句子斷詞與點字查義 =====
 
@@ -4578,6 +4612,7 @@ function paintMe() { const c = $('#meCard'); if (c) { c.outerHTML = meCardHTML()
 // 寫得到什麼好處，不寫檔名和做法（那些寫在 語言學習App_改動紀錄.md）。「今天」最下面的「更新日誌」打開，有新的會標「新」。
 const NEWS = [
   ['2026-12-31', [
+    ['日文填空：填了意思一樣的字（例如 警官 填 お巡りさん）也算對，還會說明兩個字的差別', 'Japanese fill-in: a word with the same meaning (e.g. omawarisan for keikan) now counts, with a note on the difference'],
     ['修正日文例句的黃底跑版', 'Fixed broken highlighting in Japanese examples'],
     ['「今天」的文字改得更清楚', 'Clearer wording on the Today page']
   ]],
@@ -6338,6 +6373,13 @@ const Sheet = {
 };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && Sheet.isOpen()) { e.stopPropagation(); Sheet.close(); } }, true);
 // @end shared/sheet.js
+// 填空填了同義字（算對）：說明填的字和這題原本要的字有什麼不同
+function synNoteHTML(w, s) {
+  if (!s) return '';
+  const rd = (word, r) => r && r !== word ? `<span class="meta">（${esc(r)}）</span>` : '';
+  const note = t => t ? `<span>：${esc(t)}</span>` : '';
+  return `<div class="hl-syn"><span>你寫的 </span><b class="ja">${esc(s.word)}</b>${rd(s.word, s.reading)}${note(s.note)}<span>，意思一樣，也對！</span><br><span>這題原本的答案是 </span><b class="ja">${esc(w.word)}</b>${rd(w.word, w.reading)}${note(s.ansNote)}</div>`;
+}
 const PAGE = {
   read: {
     code: 'ja', html: ms => { const x = readToks(ms); return rubyHTML(x.segs, { toks: x.toks }); }, text: ms => ms.map(m => m[0]).join(''),
@@ -6515,10 +6557,11 @@ const PAGE = {
           blank.textContent = v ? conv : blankEmpty;
           $('#fillPrev').textContent = v && conv !== v ? `→ ${conv}` : '';
         },
-        check: v => checkFill(w, v) ? 'ok' : 'wrong',
+        // 填了意思一樣、句子也通順的另一個字（engine.js 的 FILL_SYN，例：警官 填 お巡りさん）也算對
+        check: v => checkFill(w, v) ? 'ok' : fillSynOf(w, v) ? 'syn' : 'wrong',
         reveal: blank => { blank.innerHTML = rubyHTML(w.segs.slice(w.a0, w.a1)); },
         hideButtons: () => { $('#fillShow').parentNode.hidden = true; },
-        verdict: (res, shown) => verdict(res !== 'wrong', shown ? '（看了答案）' : ''),
+        verdict: (res, shown, v) => verdict(res !== 'wrong', shown ? '（看了答案）' : '') + (res === 'syn' ? synNoteHTML(w, fillSynOf(w, v)) : ''),
         correct: (v, shown) => `<div>正確答案：<span class="ja" style="font-size:22px;font-weight:700">${esc(w.ans)}</span>（${esc(w.ansR)}）${v && !shown ? `<br><span class="meta">你的答案：${esc(v)}</span>` : ''}</div>`,
         // 填的是單字庫裡的另一個字（例：要填「箸」卻填了「橋」）：標出那個字和意思
         other(v) {
