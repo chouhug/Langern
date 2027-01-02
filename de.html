@@ -4420,22 +4420,52 @@ const Voice = {
     return this.list.slice().sort((a, b) => this.score(b) - this.score(a))[0] || null;
   },
   allRobotic() { const R = PAGE.voice.robotic; return !!R && this.list.length > 0 && this.list.every(R); },
+  // ---- 一次只唸一個，而且一定是最新要唸的那個 ----
+  // 手機的語音常常慢半拍才出聲，剛取消又馬上唸也可能唸到舊的。換字、換題、換分頁一定要呼叫 stop()，
+  // 不然會在新的字上聽到上一個字（例如畫面是六日，卻唸みっか）。過一下才要唸的用 later()，不要自己寫 setTimeout。
+  GAP: 80,   // 剛取消過，隔多久再唸（毫秒）
+  timer: 0, cutAt: -1e9, cur: null,
+  cancel() { try { if (speechSynthesis.speaking || speechSynthesis.pending) this.cutAt = performance.now(); speechSynthesis.cancel(); } catch (e) {} },
+  stop() {
+    clearTimeout(this.timer);
+    const c = this.cur; this.cur = null;
+    if (this.ok) this.cancel();
+    if (c && c.on.cut) c.on.cut();
+  },
+  later(text, ms) { this.stop(); this.timer = setTimeout(() => this.speak(text), ms); },
   // voiceOverride：指定用哪個聲音；rate：指定速度（例如慢速播放），沒給就用設定
+  // end：唸完接著做的事；也可以給 { start, word, end, cut }（cut＝還沒唸完就被停掉或換成別的字，這時不會呼叫 end）
   speak(text, voiceOverride, rate, end) {
     if (!this.ok || !text) { if (!this.ok) toast('這個瀏覽器不支援語音播放'); return; }
-    const P = PAGE.voice;
+    this.stop();
+    const c = this.cur = { on: typeof end === 'function' ? { end } : end || {}, u: null, started: false };
+    c.go = () => { if (this.cur === c) this.utter(c, text, voiceOverride, rate); };
+    const wait = this.cutAt + this.GAP - performance.now();
+    if (wait > 0) this.timer = setTimeout(c.go, wait); else c.go();
+  },
+  utter(c, text, voiceOverride, rate) {
+    const P = PAGE.voice, on = c.on;
     try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(P.text ? P.text(text) : text);
+      const u = c.u = new SpeechSynthesisUtterance(P.text ? P.text(text) : text);
       const v = voiceOverride || this.best();
       if (v) u.voice = v;
       u.lang = P.uLang(v);
       u.rate = rate || Number(SET.rate) || 0.9;
-      // end：唸完接著做的事（閱讀分頁一段接一段）；也可以給 { start, word, end }（標音節用，shared/syll.js）
-      const on = typeof end === 'function' ? { end } : end;
-      if (on) { u.onend = on.end; u.onerror = on.end; if (on.start) u.onstart = on.start; if (on.word) u.onboundary = e => { if (e.name === 'word') on.word(); }; }
+      const live = () => this.cur === c && c.u === u;
+      const done = () => { if (!live()) return; this.cur = null; if (on.end) on.end(); };
+      u.onstart = () => { if (!live()) return this.stale(); c.started = true; if (on.start) on.start(); };
+      u.onend = done; u.onerror = done;
+      u.onboundary = e => { if (live() && on.word && e.name === 'word') on.word(); };
       speechSynthesis.speak(u);
-    } catch (e) { toast('無法播放聲音'); }
+    } catch (e) { if (this.cur === c) this.cur = null; toast('無法播放聲音'); }
+  },
+  // 已經取消的字還是出聲了：馬上停掉；新的字還沒開始就重唸一次（上面的取消會把它一起取消）
+  stale() {
+    const c = this.cur;
+    if (c && c.started) return;
+    if (c) { c.u = null; clearTimeout(this.timer); }
+    this.cancel();
+    if (c) this.timer = setTimeout(c.go, this.GAP);
   }
 };
 // 設定裡的「發音」區：選語音、速度、試聽
@@ -4592,6 +4622,7 @@ const Syl = {
     const start = () => { if (my !== this.run || t0) return; t0 = performance.now(); show(0); };
     Voice.speak(text, null, null, {
       start,
+      cut: () => { if (my === this.run) this.clear(); },
       // 有的聲音會回報唸到第幾個字（例如 il gatto），拿來對齊
       word: () => { if (my !== this.run) return; start(); const n = words++; if (n) { const i = S.findIndex(x => x.w === n); if (i > 0 && !S[i].els[0].classList.contains('on')) show(i); } },
       end: () => {
@@ -5162,6 +5193,7 @@ function roundDone(host, R, again) {
 // ================= 通用選擇題（和日文頁一樣） =================
 const Quiz = { active: null };
 function renderChoice(host, q, onNext) {
+  Voice.stop();   // 上一題的發音不要留到這一題
   const letters = 'ABCD';
   host.innerHTML = `<div class="card qcard">${q.head}<div class="prompt">${q.promptHTML}</div>
     <div class="opts">${q.options.map((o, i) => `<button class="opt" data-i="${i}"${o.lang ? ` lang="${o.lang}"` : ''}><span class="k">${letters[i]}</span><span class="t">${o.html}</span></button>`).join('')}</div><div class="after"></div></div>`;
@@ -5257,6 +5289,7 @@ function paintMe() { const c = $('#meCard'); if (c) { c.outerHTML = meCardHTML()
 // 給使用者看的，每次更新有「使用者感覺得到的改變」就在最上面加：[日期, [[中文, English], …]]；同一天的寫在同一組、新的放前面。
 // 寫得到什麼好處，不寫檔名和做法（那些寫在 語言學習App_改動紀錄.md）。「今天」最下面的「更新日誌」打開，有新的會標「新」。
 const NEWS = [
+  ['2027-01-03', [['修正有時會唸到上一個字（例如看著「六日」卻唸「みっか」）', 'Fixed audio sometimes playing the previous word']]],
   ['2026-12-31', [
     ['日文填空：填了意思一樣的字（例如 警官 填 お巡りさん）也算對，還會說明兩個字的差別', 'Japanese fill-in: a word with the same meaning (e.g. omawarisan for keikan) now counts, with a note on the difference'],
     ['修正日文例句的黃底跑版', 'Fixed broken highlighting in Japanese examples'],
@@ -5713,7 +5746,7 @@ function openLetter(i) {
     <div class="an"><div class="grow"><b lang="${LC.id}" style="font-size:22px">${esc(w ? w.title : a[4])}</b>${w ? `<div class="meta">${meanW(w)}</div>` : ''}</div>${iconPlay(w ? w.title : a[4], '播放例字')}${w ? `<button class="btn quiet" data-word="${esc(w.id)}">詳細</button>` : ''}</div>`, a[0]);
   const cb = $('.cursv', el);
   if (cb) { cb.onclick = () => playCursive(cb); playCursive(cb); }
-  setTimeout(() => Voice.speak(a[1]), 150);
+  Voice.later(a[1], 150);
 }
 // 手寫體（IT.CURSIVE：每個字的筆畫，座標說明在 ru/cursive.js）：大寫、小寫各一格，一筆一筆畫出來
 function cursiveSVG(ch) {
@@ -5766,7 +5799,7 @@ function nextPronQ() {
     onAnswer: ok => { if (ok) R.right++; bumpDay(); },
     afterHTML: () => R.mode === 'listen' ? `<div class="say-chips">${q.options.map(o => `<button class="play" data-say="${esc(o)}">${ICON.play}<span lang="${LC.id}">${esc(o)}</span></button>`).join('')}</div>` : ''
   }, () => { R.idx++; nextPronQ(); });
-  if (R.mode === 'listen') setTimeout(() => Voice.speak(q.say), 250);
+  if (R.mode === 'listen') Voice.later(q.say, 250);
 }
 
 // ================= 單選 =================
@@ -5819,7 +5852,7 @@ const Read = {
     s.onload = () => end(true); s.onerror = () => end(false);
     document.head.append(s);
   },
-  stop() { this.run++; if (Voice.ok) try { speechSynthesis.cancel(); } catch (e) {} $$('.rd-p.on').forEach(x => x.classList.remove('on')); const b = $('#rdPlay'); if (b) { b.setAttribute('aria-pressed', 'false'); b.innerHTML = ICON.play + RT('整篇朗讀', 'Read aloud'); } },
+  stop() { this.run++; Voice.stop(); $$('.rd-p.on').forEach(x => x.classList.remove('on')); const b = $('#rdPlay'); if (b) { b.setAttribute('aria-pressed', 'false'); b.innerHTML = ICON.play + RT('整篇朗讀', 'Read aloud'); } },
   // 從第 i 段開始一段一段唸，唸到哪段就標出來
   play(i, one) {
     this.stop();
@@ -5834,7 +5867,7 @@ const Read = {
       if (el) { el.classList.add('on'); if (!one) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
       // 長段落切成一句一句唸：有些瀏覽器一次唸太久會自己停掉
       const parts = PAGE.read.text(st.p[k][0]).match(/[^.!?。！？…]+[.!?。！？…]*["'»”」』]*\s*/g) || [PAGE.read.text(st.p[k][0])];
-      const say = n => { if (my !== this.run) return; if (n >= parts.length) return step(k + 1); Voice.speak(parts[n].trim(), null, null, () => { if (my === this.run) setTimeout(() => say(n + 1), 120); }); };
+      const say = n => { if (my !== this.run) return; if (n >= parts.length) return step(k + 1); Voice.speak(parts[n].trim(), null, null, { end: () => { if (my === this.run) setTimeout(() => say(n + 1), 120); }, cut: () => { if (my === this.run) this.stop(); } }); };
       say(0);
     };
     step(i);
@@ -6226,7 +6259,7 @@ function renderCard() {
 }
 function showFlash() {
   const P = PAGE.card;
-  Syl.clear();
+  Syl.clear(); Voice.stop();   // 上一張的發音不要留到這一張
   const host = $('#fcHost');
   if (!deck.cards.length) {
     host.innerHTML = `<div class="card empty"><p style="color:var(--fg);font-weight:700">這一疊看完了</p><button class="btn solid" id="moreCards">再拿一疊</button></div>`;
@@ -6398,6 +6431,7 @@ function nextFillQ(keepFocus) {
 // 畫一題填空並處理作答（填空分頁和「突然考一題」共用）。R 要有 queue、idx、total、right、done；
 // 答完按「下一題」呼叫 next()。頁面上同時只能有一題填空（PAGE.fill 用固定的 id），所以突擊題會先清掉填空分頁。
 function fillQuestion(host, w, R, src, next, keepFocus) {
+  Voice.stop();
   const q = PAGE.fill.make(w, R);
   host.innerHTML = `<div class="card" id="fillCard">
     ${q.html}
@@ -6990,7 +7024,7 @@ const PAGE = {
         : `<button class="btn solid" data-say="${esc(w.title)}" style="min-width:160px">${ICON.play}播放發音</button><span class="meta">按下按鈕聽發音，再選出意思</span>`,
       option: (o, mode) => mode === 'zh2it' ? { html: esc(o.title), lang: LC.id } : { html: meanW(o) },
       after: w => mcWordAfter(w),
-      speak: (w, mode) => { if (mode === 'it2zh' || mode === 'listen') setTimeout(() => Voice.speak(w.title), 250); }
+      speak: (w, mode) => { if (mode === 'it2zh' || mode === 'listen') Voice.later(w.title, 250); }
     }
   },
   fill: {
