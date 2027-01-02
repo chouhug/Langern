@@ -93,7 +93,7 @@ n5work/               目前網站上的所有檔案（build.js 的輸出）
   - `shared/verb-tip.js`：動詞變化小提醒＋題目置中（VerbTip：tab、check、layout），各頁的 `PAGE.vtip`（pick、html、more）。
   - `shared/streak.js`：每日目標（goalN、GOAL_OPTS）和連勝（renderStreak、dayToast、openStreak）。連勝規則 `streakOf` 在 core.js。
   - `shared/pop-quiz.js`：突擊測驗（Pop：tick、start、plan、show），各頁的設定在 `PAGE.pop`（key、mode、rev、readQ）。填空題用 fill-tab.js 的 `fillQuestion(host, w, R, src, next)`（填空分頁和突擊測驗共用）。
-  - `shared/voice.js`：Voice（讀語音、挑聲音、念）和設定裡的語音區 renderVoiceBox。各語言怎麼挑聲音在 `PAGE.voice`（日文會避開 Ichiro、Haruka 這類很機械的舊語音；語言頁看語言代碼、Google 語音和 config.js 的 voiceNames）。`Voice.speak(text, voiceOverride, rate)`。
+  - `shared/voice.js`：Voice（讀語音、挑聲音、念）和設定裡的語音區 renderVoiceBox。各語言怎麼挑聲音在 `PAGE.voice`（日文會避開 Ichiro、Haruka 這類很機械的舊語音；語言頁看語言代碼、Google 語音和 config.js 的 voiceNames）。`Voice.speak(text, voiceOverride, rate, end)`。一次只唸最新的字：換字、換題、換分頁要呼叫 `Voice.stop()`，過一下才唸用 `Voice.later(text, ms)`，不要自己寫 setTimeout 或直接呼叫 speechSynthesis（測試 `node n5src/voice-e2e.js n5work`）。
 - 每個語言有自己的背景插畫（義大利：絲柏、托斯卡尼小鎮；西班牙：風車、橄欖樹；德國：阿爾卑斯雪山、城堡、桁架屋、冷杉；俄羅斯：洋蔥頂教堂、白樺樹、木屋；英文：鐘樓、拱橋、雙層巴士）。
 - 測試：`node n5src/it/test.js`（21061 項）、`node n5src/es/test.js`（20974 項）、`node n5src/de/test.js`（31429 項）、`node n5src/ru/test.js`（32586 項）、`node n5src/en/test.js`（19897 項），目前全部通過。
 - 單字格式：`[單字, 詞性, 性別, 複數或變化, 中文, 英文, 例句, 例句中文, 填空答案]`。
